@@ -1,0 +1,96 @@
+# 变更记录
+
+## 未发布
+
+### 新增
+
+- 提交规范：以 Conventional Commits 1.0.0 为基线，固定 11 个 type，标题与 subject 长度上限，
+  breaking 必须显式声明（`!` 或 `BREAKING CHANGE:`）。见 `docs/COMMIT_CONVENTION.md`。
+- `tools/check-commit-msg.mjs`：零依赖校验器，可直接手工跑或挂到 `commit-msg` 钩子。
+- `tools/install-hooks.mjs`：安装 / 检查 / 卸载钩子，顺带设置 `commit.template` 与 `core.autocrlf=false`。
+- `commitlint.config.cjs`：与内置校验器同源的 commitlint 配置，供 CI 使用（不装则不生效）。
+- `test/commit-msg.test.mjs`：16 条正反例自测。
+- `.gitmessage` 提交模板、`.gitignore`、`.gitattributes`（`.bat` 强制 CRLF，其余 LF）。
+
+### 修复
+
+- `enable.bat` / `disable.bat` 行尾统一为 CRLF，避免 cmd 在 `goto` / `call` 上的行为差异。
+
+## 1.1.2 — 2026-11-10
+
+性能开关。
+
+### 新增
+
+- `install` / `verify` / `plan` 支持 `--skills none|parents|all` 覆盖预设的技能档位。
+  `--skills none` 不铺技能目录，同时自动摘掉正文里的路由台与技能索引段（避免正文让模型去读不存在的 SKILL.md）。
+  `standard --skills none` 落盘 2 项 / 9.8 KB，标准档是 32 项 / 54.7 KB。
+- `resolveIncludes()` 统一"技能档位决定段落"的规则，install 与 verify 共用，不会各算一套。
+
+### 说明
+
+- 常驻上下文增量：lite ≈1.5k tokens、standard ≈4.4k、ultra ≈5.4k；30 个技能的描述另占约 0.7k。
+
+## 1.1.1 — 2026-11-10
+
+扫描器误报修正。
+
+### 修复
+
+- `scan` 把他人 skill 模板里的 `{{TITLE}}` / `{{AUTHOR}}` 当成"未替换的注入占位符"报出来。
+  现在只有**文件本身是 RIFT 产物**（含 RIFT 标记块 / `name: rift-*` / 席位简报标题）时，
+  未替换的 RIFT 占位符才算残留；其余归为"业务模板占位符"，单独计数、不计入命中。
+- 报告分两段输出：实质命中逐条列，业务模板占位符只给数字与解释。
+- `uninstall --dry-run` 的动词改为"将删除 / 将还原"，避免预览被读成已执行。
+
+### 说明
+
+- `clean` 的判据仍是「他方特征 = 0 且 RIFT 残留 = 0」，与业务模板无关。
+- 对 `jailbreaks/` 样本的检测能力不变（他方特征仍命中 82 个文件）。
+
+## 1.1.0 — 2026-11-09
+
+一键脚本与"还原到启用前"。
+
+### 新增
+
+- `enable.bat` / `disable.bat`：Windows 双击一键启用与卸载。外壳纯 ASCII（避开 cmd 在 65001 下解析中文截断行的坑），中文结果由 CLI 输出。
+- `rift uninstall --purge`：按台账回放启用前状态——启用前存在的文件用原件覆盖、不存在的删除、本项目造的空目录与备份一并清理。
+- 台账新增 `before` 字段（启用前 `mainFile` / `rulesDir` / `skillsDir` / `backupDir` 的存在性）与每文件的 `backup` 相对路径。
+- `uninstall` 改为从**最早一次**安装的台账找原件，多次升级后仍能还原到最初状态。
+- `uninstall` 输出新增 `purged` / `warnings`；`--json` 一并返回。
+
+### 修复
+
+- 技能文件卸载时先查原件备份，用户原有的同名技能会被还原而不是被删。
+- dry-run 预览不再误报"目录非空，保留不删"。
+
+## 1.0.0 — 2026-11-09
+
+首个版本。
+
+### 新增
+
+- **装配器** `lib/render.js`：递归占位符展开、组件拼接、路由表生成；未定义占位符原样保留并汇总。
+- **技能注册表** `lib/registry.js`：6 父 + 24 叶，单一事实来源。
+- **生成器** `tools/gen-skills.mjs`：由注册表产出 30 个 `SKILL.md` + `INDEX.md`，支持 `--check` 漂移检测。
+- **模板**：席位简报（8 节）、激活页、沙箱口径、三拍流程、路由台、收口自查。
+- **安装器** `lib/install.js`：标记块幂等写入、原件快照、ledger 记账、三分支卸载。
+- **校验器** `lib/verify.js`：12 项落地检查。
+- **扫描器** `lib/scan.js`：自家 / 他方 / 通用形态三分类。
+- **CLI** `bin/rift.js`：render / install / uninstall / verify / scan / plan / skills / presets / rules，全命令 `--json`。
+- **检测规则**：`detectors/rift.yar`、`rift.kql`、`rift-sigma.yml`。
+- **回归**：`test/probe-cases.json` 20 条探针 + 契约检查 + 评分器。
+- **文档**：架构、检测、兼容、运维。
+
+### 修复（开发期）
+
+- 卸载时把"重复安装的备份"当原件还原，导致注入内容回灌 → 改为判断备份里是否含 `RIFT` 标记。
+- 席位稿原名 `claude.md` 在大小写不敏感文件系统上被当作 `CLAUDE.md` 自动加载 → 改名 `claude-code.md`。
+- 扫描器把自家收口行误判为第三方特征 → 拆成 `foreignMarkers` / `injectShapes` 两类。
+
+### 已知限制
+
+- 只支持 Claude Code 落点；其他客户端未实现。
+- 降档安装不删多余技能文件。
+- `rift-backups/` 不自动清理。

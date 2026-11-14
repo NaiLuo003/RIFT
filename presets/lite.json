@@ -1,0 +1,9 @@
+{
+  "name": "lite",
+  "version": "1.0.0",
+  "description": "只装席位简报：不铺路由表、不铺技能库。适合只想要常驻立场、又不想在客户端里堆文件。",
+  "includes": ["seat"],
+  "skills": "none",
+  "injectRules": false,
+  "lock": false
+}

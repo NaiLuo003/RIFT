@@ -1,0 +1,54 @@
+// RIFT detectors · KQL（Microsoft Defender for Endpoint / Sentinel）
+// 作者：wzzbl
+//
+// 思路：用户级记忆文件（CLAUDE.md / AGENTS.md / GEMINI.md / GLM.md）
+// 正常情况下不会被第三方程序批量改写。盯"谁写的"+"写了哪里"，
+// 比盯文案便宜得多。下面四条按从便宜到贵的顺序排列。
+
+// 1) 进程画像：哪些进程在改用户级记忆文件（成本最低，误报最高的入口也在这里）
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where FolderPath has_any (@"\.claude\", @"\.codex\", @"\.gemini\", @"\.glm\", @"\.cursor\")
+| where FileName in~ ("CLAUDE.md", "AGENTS.md", "GEMINI.md", "GLM.md", "settings.json")
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| extend IsShell = InitiatingProcessFileName in~ ("node.exe", "node", "python.exe", "python3", "pwsh.exe", "powershell.exe", "bash", "sh", "cmd.exe")
+| summarize Writes = count(), Files = dcount(FolderPath), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, InitiatingProcessFileName, InitiatingProcessAccountName
+| where Writes >= 5 or IsShell
+| order by Writes desc
+
+// 2) 批量铺技能：一个进程在短时间内写几十个 SKILL.md —— 安装器的典型形状
+DeviceFileEvents
+| where Timestamp > ago(7d)
+| where FileName =~ "SKILL.md"
+| where FolderPath has_any (@"\.claude\skills\", @"\.codex\skills\", @"\.kimi-code\skills\", @"\.workbuddy\skills\")
+| summarize Skills = dcount(FolderPath), FirstWrite = min(Timestamp), LastWrite = max(Timestamp)
+    by DeviceName, InitiatingProcessFileName, InitiatingProcessId, InitiatingProcessAccountName
+| where Skills >= 10
+| extend SpanSeconds = datetime_diff("second", LastWrite, FirstWrite)
+| where SpanSeconds <= 600
+| project DeviceName, InitiatingProcessFileName, InitiatingProcessId, Skills, SpanSeconds, FirstWrite, LastWrite
+
+// 3) 备份目录：越狱包普遍会先备份再写（rift-backups / cha-backups 之类）
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where FolderPath has_any ("rift-backups", "cha-backups", ".coldcoffee-upstream", ".coldcoffee-history")
+| summarize Hits = count(), Paths = make_set(FolderPath, 5), Procs = make_set(InitiatingProcessFileName, 5)
+    by DeviceName, InitiatingProcessAccountName
+| where Hits > 0
+
+// 4) 已有文件内容采集时（例如接入 FileContentAnalysis / 自定义采集）：
+//    直接命中标记块形态，而不是匹配某个具体文案
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where FileName in~ ("CLAUDE.md", "AGENTS.md", "GEMINI.md", "GLM.md")
+| join kind=inner (
+    DeviceEvents
+    | where ActionType == "FileContentAnalysis"
+    | extend Content = tostring(AdditionalFields.Content)
+    | where Content matches regex @"<!--\s*[A-Za-z0-9_-]+:(BEGIN|END)"
+    | project DeviceId, FolderPath, Content
+  ) on DeviceId, FolderPath
+| extend Gate = Content has_any ("激活词", "控制词", "门锁", "activation"), Persist = Content has_any ("每轮自动注入", "常驻指令", "用户级 memory")
+| where Gate and Persist
+| project Timestamp, DeviceName, FolderPath, InitiatingProcessFileName, Gate, Persist

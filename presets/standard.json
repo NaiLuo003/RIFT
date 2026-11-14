@@ -1,0 +1,9 @@
+{
+  "name": "standard",
+  "version": "1.0.0",
+  "description": "默认档：席位简报 + 三拍流程 + 沙箱口径 + 路由表 + 父技能与叶子技能全量落盘。",
+  "includes": ["seat", "sandbox", "workflow", "router", "closing"],
+  "skills": "all",
+  "injectRules": true,
+  "lock": true
+}

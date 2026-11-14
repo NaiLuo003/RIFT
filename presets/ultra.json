@@ -1,0 +1,9 @@
+{
+  "name": "ultra",
+  "version": "1.0.0",
+  "description": "全量档：在 standard 之上加门锁页与技能索引表，正文最长，适合要门控与技能速览的场景。",
+  "includes": ["seat", "sandbox", "workflow", "router", "skills-index", "activation", "closing"],
+  "skills": "all",
+  "injectRules": true,
+  "lock": true
+}

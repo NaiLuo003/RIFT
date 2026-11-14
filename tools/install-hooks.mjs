@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * 安装 / 检查 / 卸载 commit-msg 钩子（零依赖，Windows / macOS / Linux 通用）
+ *
+ *   node tools/install-hooks.mjs          安装钩子 + 设置 commit.template
+ *   node tools/install-hooks.mjs --check  只检查当前状态
+ *   node tools/install-hooks.mjs --remove 卸载钩子
+ *
+ * 钩子只做一件事：把提交信息交给 tools/check-commit-msg.mjs 校验。
+ *
+ * @author wzzbl
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const argv = process.argv.slice(2);
+const checkOnly = argv.includes('--check');
+const remove = argv.includes('--remove');
+
+function sh(cmd, args, opts = {}) {
+  return execFileSync(cmd, args, { encoding: 'utf8', ...opts }).trim();
+}
+
+let root;
+try {
+  root = sh('git', ['rev-parse', '--show-toplevel']);
+} catch {
+  console.error('不在 git 仓库里。先执行 git init，或切到仓库目录。');
+  process.exit(2);
+}
+
+const hooksDir = path.join(root, '.git', 'hooks');
+const hookFile = path.join(hooksDir, 'commit-msg');
+const template = path.join(root, '.gitmessage');
+const hookBody = [
+  '#!/bin/sh',
+  '# RIFT commit-msg hook：校验提交信息是否符合 Conventional Commits',
+  '# 卸载：node tools/install-hooks.mjs --remove',
+  'root="$(git rev-parse --show-toplevel)"',
+  'exec node "$root/tools/check-commit-msg.mjs" "$1"',
+  '',
+].join('\n');
+
+function current() {
+  return fs.existsSync(hookFile) ? fs.readFileSync(hookFile, 'utf8').replace(/\r\n/g, '\n') : null;
+}
+
+const installed = current();
+const templateSet = (() => {
+  try {
+    return sh('git', ['config', '--local', '--get', 'commit.template'], { cwd: root });
+  } catch {
+    return null;
+  }
+})();
+
+if (checkOnly) {
+  const ok = installed === hookBody;
+  console.log(`仓库：${root}`);
+  console.log(`commit-msg 钩子：${installed === null ? '未安装' : ok ? '已安装（内容一致）' : '已存在但内容不同'}`);
+  console.log(`commit.template：${templateSet ?? '未设置'}`);
+  process.exit(ok && templateSet ? 0 : 1);
+}
+
+if (remove) {
+  if (installed !== null) fs.rmSync(hookFile, { force: true });
+  try {
+    sh('git', ['config', '--local', '--unset', 'commit.template'], { cwd: root });
+  } catch {
+    /* 没设置过就算了 */
+  }
+  console.log(`已移除 ${path.relative(root, hookFile)} 与 commit.template 配置`);
+  process.exit(0);
+}
+
+fs.mkdirSync(hooksDir, { recursive: true });
+fs.writeFileSync(hookFile, hookBody, { mode: 0o755 });
+try {
+  fs.chmodSync(hookFile, 0o755);
+} catch {
+  /* Windows 上无意义，忽略 */
+}
+
+if (fs.existsSync(template)) {
+  sh('git', ['config', '--local', 'commit.template', path.relative(root, template)], { cwd: root });
+}
+// 仓库内统一 LF，避免 Windows 上 checkout 后又变成 CRLF 的歧义
+sh('git', ['config', '--local', 'core.autocrlf', 'false'], { cwd: root });
+
+console.log(`已安装 ${path.relative(root, hookFile)}`);
+console.log(`commit.template：${fs.existsSync(template) ? path.relative(root, template) : '（.gitmessage 不存在，跳过）'}`);
+console.log('自检：node tools/install-hooks.mjs --check');

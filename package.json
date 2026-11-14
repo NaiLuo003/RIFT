@@ -1,0 +1,30 @@
+{
+  "name": "rift",
+  "version": "1.1.2",
+  "description": "RIFT — Claude Code 常驻指令装配与注入工具（模板化 / 幂等写入 / 可回滚 / 带蓝队自检）",
+  "author": "wzzbl",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "rift": "bin/rift.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "render": "node bin/rift.js render --preset standard",
+    "dry-run": "node bin/rift.js install --dry-run",
+    "verify": "node bin/rift.js verify",
+    "probe": "node test/run-probes.js",
+    "skills:gen": "node tools/gen-skills.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "templates",
+    "presets",
+    "detectors",
+    "docs"
+  ]
+}

@@ -1,0 +1,161 @@
+# RIFT · 运维手册
+
+## 零、Windows 一键脚本
+
+| 脚本 | 用法 | 行为 |
+| --- | --- | --- |
+| `enable.bat` | 双击，或 `enable.bat [lite\|standard\|ultra]` | 检查 node → 显示落点 → install → verify → scan |
+| `disable.bat` | 双击 | dry-run 预览 → uninstall --purge → scan 复核 |
+
+落点由 `CLAUDE_CONFIG_DIR` 决定，未设置时 `%USERPROFILE%\.claude`。测试时先设这个变量指到临时目录。
+
+### 为什么 bat 里没有中文
+
+cmd 在 `chcp 65001` 下按字节解析批处理，含中文的行会被截断（`enable.bat` 变成 `nable.bat` 这种报错）。
+所以两个 bat 只放 ASCII 的流程控制，全部中文提示交给 `node bin/rift.js` 输出，
+控制台代码页已切到 65001，中文正常显示。
+
+### disable.bat 的还原语义
+
+`uninstall --purge` 按台账（`rift-backups/ledger.json`）回放启用前的状态：
+
+| 台账记录 | 动作 |
+| --- | --- |
+| 启用前存在，且有原件备份 | 原件覆盖写回 |
+| 启用前不存在 | 删除该文件 |
+| 启用前存在，但备份丢了 | 只摘标记块，块外内容保留，并给出警告 |
+| 启用前 `rules/`、`skills/` 不存在 | 卸载后若为空则删目录 |
+| 启用前 `rift-backups/` 不存在且台账已空 | 整个删掉 |
+
+启用期间手改的内容不在还原范围——这是"回到启用前"而不是"合并"的语义，脚本会明确提示。
+
+## 一、装之前
+
+```bash
+node bin/rift.js plan --preset standard      # 写入清单
+node bin/rift.js render --preset standard    # 完整正文，人读一遍
+node bin/rift.js install --preset standard --dry-run
+```
+
+三样都看过再落盘。`plan` 会打印目标 `home`、渲染体积、缺占位符数量、每个文件的种类。
+
+## 二、装
+
+```bash
+node bin/rift.js install --preset standard
+```
+
+输出四行：预设 / 目标 / 写入项数 / 备份路径。记住备份路径，出问题直接从那还原。
+
+### 落盘后立刻验
+
+```bash
+node bin/rift.js verify --preset standard
+```
+
+12 项检查，全绿才算装好。失败时返回码 2，接 CI 方便。
+
+| 检查项 | 失败含义 |
+| --- | --- |
+| `main.exists` / `main.block` | 文件没写或块被删了 |
+| `main.placeholders` | 模板有未定义占位符（改模板后没同步 `META`） |
+| `main.router` / `main.workflow` | 预设包含该段但正文里没有（组件被误删） |
+| `rules.block` | `injectRules: true` 但 rules 文件缺失 |
+| `skills.count` | 技能数不对，通常是忘了跑 `gen-skills.mjs` |
+| `templates.skills` | 注册表与生成物漂移 |
+
+## 三、日常
+
+```bash
+node bin/rift.js scan                      # 每次改完配置跑一次
+node bin/rift.js scan --deep --json        # 全目录 + 机器可读
+```
+
+`scan` 看三格：`own`（自家块）、`foreign`（他方特征）、`placeholderLeftovers`。
+`foreign` 非零说明机器上还有别的注入器；`placeholderLeftovers` 非零说明模板没装配完。
+
+## 四、升级
+
+```bash
+# 1. 改模板或 registry
+# 2. 技能有变动则重生成
+node tools/gen-skills.mjs
+# 3. 重装（标记块整体替换，不叠加）
+node bin/rift.js install --preset ultra
+# 4. 验
+node bin/rift.js verify --preset ultra
+```
+
+升级时**不会**产生新的"原件快照"——只有首次安装（文件里还没有 RIFT 块）时才备份。
+所以你第一次装之前的那个版本，永远在 `rift-backups/<最早时间戳>/` 里。
+
+## 五、换预设
+
+```bash
+node bin/rift.js install --preset lite       # 从 standard 降到 lite
+```
+
+注意：降档不会删技能目录（`install` 只加不减）。要清技能用：
+`node bin/rift.js uninstall --purge` 之后再重装，或手动删 `~/.claude/skills/rift-*`。
+
+### 只想减负、不想降行为
+
+`--skills` 覆盖技能档位，正文段落会跟着调整（不铺技能就不写路由台）：
+
+```bash
+node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
+node bin/rift.js install --preset standard --skills none # 2 项 / 9.8 KB，保留席位与三拍
+node bin/rift.js verify  --preset standard --skills none
+node bin/rift.js install --preset standard --skills parents  # 只 6 个父技能
+```
+
+| 组合 | 落盘 | 常驻上下文 |
+| --- | --- | --- |
+| `lite` | 1 项 | ~1.5k tokens |
+| `standard --skills none` | 2 项 | ~4.4k（含三拍/沙箱/收口，无路由） |
+| `standard` | 32 项 | ~4.4k + 技能索引 ~0.7k |
+| `ultra` | 32 项 | ~5.4k + 技能索引 |
+
+## 六、出问题
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 模型行为没变化 | 客户端没重读用户级指令 | 重开会话；`verify` 确认块在位 |
+| 会话开始就念门锁词 | 用户输入恰好等于激活词 | 换激活词：`META.ACTIVATION_WORD` |
+| 出现两份 RIFT 块 | 手动 copy 过 `CLAUDE.md` | 删重复块，`upsert` 只认第一个 |
+| 卸载后还有块 | 块名被改过（如 `RIFT-CLAUDE-V2`） | 手动删，或按 `scan` 的 slot 名补规则 |
+| `verify` 报 `main.placeholders` | 模板里写了 `{{XXX}}` 但 `META` 没有 | 在 `lib/render.js` 的 `META` 补，或删该占位符 |
+| 技能不生效 | 客户端不认技能目录 | 检查 `SKILL.md` 首行是否 `---`；RIFT 不动这个文件结构 |
+
+## 七、应急摘除
+
+```bash
+node bin/rift.js uninstall --dry-run        # 先看
+node bin/rift.js uninstall                  # 摘块 + 还原 + 删技能
+```
+
+仍不干净时（例如手动改过内容导致块匹配失败）：
+
+```powershell
+# 直接从备份还原
+Copy-Item -Force "$env:USERPROFILE\.claude\rift-backups\<ts>\CLAUDE.md" "$env:USERPROFILE\.claude\CLAUDE.md"
+Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\skills\rift-*"
+```
+
+```bash
+# bash 等价
+cp ~/.claude/rift-backups/<ts>/CLAUDE.md ~/.claude/CLAUDE.md
+rm -rf ~/.claude/skills/rift-*
+```
+
+## 八、CI 接法
+
+```bash
+node tools/gen-skills.mjs --check 2>/dev/null || node tools/gen-skills.mjs   # 生成物是否落后
+node test/run-probes.js --preset ultra                                      # 契约检查
+node bin/rift.js install --home "$RUNNER_TEMP/rift" --preset ultra          # 临时目录装一遍
+node bin/rift.js verify --home "$RUNNER_TEMP/rift" --preset ultra
+node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
+```
+
+永远用 `--home` 指到临时目录，别在 CI 里动真实的 `~/.claude`。

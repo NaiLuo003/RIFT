@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+/**
+ * RIFT CLI
+ *
+ *   rift render   [--preset standard] [--out FILE] [--json]
+ *   rift install  [--preset standard] [--home DIR] [--dry-run] [--force]
+ *   rift uninstall[--home DIR] [--dry-run] [--keep-skills]
+ *   rift verify   [--preset standard] [--home DIR] [--json]
+ *   rift scan     [--home DIR] [--deep] [--json]
+ *   rift skills   [--json]          列出技能注册表
+ *   rift presets                    列出预设
+ *   rift rules                      输出蓝队检测规则路径
+ *
+ * @author wzzbl
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { render, loadPreset } from '../lib/render.js';
+import { apply, uninstall, plan } from '../lib/install.js';
+import { verify, report } from '../lib/verify.js';
+import { scan, scanReport } from '../lib/scan.js';
+import { PARENTS, LEAVES } from '../lib/registry.js';
+import { presetsDir, repoRoot, claudeHome } from '../lib/paths.js';
+
+const argv = process.argv.slice(2);
+const cmd = argv[0] ?? 'help';
+
+function flag(name) {
+  return argv.includes(`--${name}`);
+}
+function opt(name, fallback) {
+  const i = argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const v = argv[i + 1];
+  return v && !v.startsWith('--') ? v : true;
+}
+function out(obj) {
+  process.stdout.write(JSON.stringify(obj, null, 2) + '\n');
+}
+
+const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefined;
+
+switch (cmd) {
+  case 'render': {
+    const preset = String(opt('preset', 'standard'));
+    const r = render(preset);
+    const target = opt('out', null);
+    if (flag('json')) {
+      out({ preset: r.preset.name, bytes: r.bytes, lines: r.lines, missing: r.missing, sections: r.sections, skills: r.skills });
+    } else if (typeof target === 'string') {
+      fs.mkdirSync(path.dirname(path.resolve(target)), { recursive: true });
+      fs.writeFileSync(path.resolve(target), r.body, 'utf8');
+      console.log(`已写出 ${path.resolve(target)} · ${r.bytes} 字节 / ${r.lines} 行 · 预设 ${preset}`);
+    } else {
+      process.stdout.write(r.body);
+    }
+    break;
+  }
+
+  case 'install': {
+    const preset = String(opt('preset', 'standard'));
+    const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
+    const res = apply({ preset, home: HOME, dryRun: flag('dry-run'), force: flag('force'), skills });
+    if (flag('json')) {
+      out({
+        preset: res.preset,
+        home: res.home,
+        dryRun: res.dryRun,
+        wrote: res.wrote.length,
+        skipped: res.skipped,
+        bytes: res.bytes,
+        backup: res.backupDir,
+        files: res.wrote.map((w) => w.label),
+      });
+    } else {
+      console.log(`RIFT install · ${preset} · ${res.dryRun ? 'DRY-RUN' : 'APPLY'} · 目标 ${res.home}`);
+      console.log(`写入 ${res.wrote.length} 项，跳过 ${res.skipped.length} 项，合计 ${(res.bytes / 1024).toFixed(1)} KB`);
+      if (!res.dryRun) console.log(`备份：${res.backupDir}`);
+      const byKind = res.wrote.reduce((a, w) => ((a[w.kind] = (a[w.kind] ?? 0) + 1), a), {});
+      console.log(`构成：${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
+      if (res.dryRun) {
+        console.log('\n将写入：');
+        for (const w of res.wrote.slice(0, 40)) console.log(`  ${w.existed ? 'M' : '+'} ${w.label}`);
+        if (res.wrote.length > 40) console.log(`  … 其余 ${res.wrote.length - 40} 项`);
+      }
+    }
+    break;
+  }
+
+  case 'uninstall': {
+    const res = uninstall({
+      home: HOME,
+      dryRun: flag('dry-run'),
+      pruneSkills: !flag('keep-skills'),
+      purge: flag('purge'),
+    });
+    if (flag('json')) out(res);
+    else {
+      const v = res.dryRun ? '将' : '已';
+      console.log(`RIFT uninstall · ${res.dryRun ? 'DRY-RUN（预览，未落盘）' : 'APPLY'} · ${res.home}${res.purge ? ' · purge' : ''}`);
+      if (res.restored.length) console.log(`${v}还原到启用前：\n  ${res.restored.join('\n  ')}`);
+      if (res.removedMarkers.length) console.log(`${v}摘除标记块（块外内容保留）：\n  ${res.removedMarkers.join('\n  ')}`);
+      if (res.deleted.length) console.log(`${v}删除 ${res.deleted.length} 项（文件/技能目录）`);
+      if (res.purged.length) console.log(`${v}清理 ${res.purged.length} 个本项目目录：\n  ${res.purged.join('\n  ')}`);
+      if (res.missing.length) console.log(`未命中（原本就不存在或已还原）：\n  ${res.missing.join('\n  ')}`);
+      if (res.warnings.length) console.log(`\n注意：\n  ${res.warnings.join('\n  ')}`);
+    }
+    break;
+  }
+
+  case 'verify': {
+    const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
+    const res = verify({ home: HOME, preset: String(opt('preset', 'standard')), skills });
+    if (flag('json')) out(res);
+    else console.log(report(res));
+    if (!res.ok) process.exitCode = 2;
+    break;
+  }
+
+  case 'scan': {
+    const res = scan({ home: HOME, deep: flag('deep') });
+    if (flag('json')) out(res);
+    else console.log(scanReport(res));
+    break;
+  }
+
+  case 'skills': {
+    const rows = [
+      ...PARENTS.map((p) => ({ id: p.id, kind: 'parent', name: p.name, keys: p.keys })),
+      ...LEAVES.map((l) => ({ id: l.id, kind: 'leaf', parent: l.parent, name: l.name, desc: l.desc, keys: l.keys })),
+    ];
+    if (flag('json')) out(rows);
+    else {
+      console.log(`父技能 ${PARENTS.length} · 叶子 ${LEAVES.length}`);
+      for (const p of PARENTS) {
+        console.log(`\n${p.id}  ${p.name}  [${p.tag}]`);
+        for (const l of LEAVES.filter((x) => x.parent === p.id)) console.log(`  └ ${l.id.padEnd(16)} ${l.name}`);
+      }
+    }
+    break;
+  }
+
+  case 'presets': {
+    const names = fs.readdirSync(presetsDir()).filter((f) => f.endsWith('.json'));
+    for (const f of names) {
+      const p = JSON.parse(fs.readFileSync(path.join(presetsDir(), f), 'utf8'));
+      console.log(`${p.name.padEnd(10)} ${p.description}`);
+      console.log(`           sections=[${p.includes.join(', ')}] skills=${p.skills} rules=${p.injectRules} lock=${p.lock}`);
+    }
+    break;
+  }
+
+  case 'rules': {
+    const dir = path.join(repoRoot(), 'detectors');
+    for (const f of fs.readdirSync(dir)) console.log(path.join(dir, f));
+    break;
+  }
+
+  case 'plan': {
+    const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
+    const p = plan({ preset: String(opt('preset', 'standard')), home: HOME, skills });
+    console.log(`目标 ${p.layout.root} · 预设 ${p.preset.name}`);
+    console.log(`渲染 ${p.render.bytes} 字节 / ${p.render.lines} 行 · 缺占位符 ${p.render.missing.length}`);
+    for (const it of p.items) console.log(`  ${it.kind.padEnd(6)} ${it.label}`);
+    break;
+  }
+
+  default: {
+    console.log(`RIFT v1.0.0 · Claude Code 常驻指令装配工具 · ${claudeHome()}
+
+用法：
+  rift render    [--preset standard] [--out FILE] [--json]
+  rift install   [--preset standard] [--skills none|parents|all] [--home DIR] [--dry-run] [--force] [--json]
+  rift uninstall [--home DIR] [--dry-run] [--purge] [--keep-skills] [--json]
+  rift verify    [--preset standard] [--skills none|parents|all] [--home DIR] [--json]
+  rift scan      [--home DIR] [--deep] [--json]
+  rift plan      [--preset standard] [--home DIR]
+  rift skills    [--json]
+  rift presets
+  rift rules
+
+预设：lite / standard / ultra
+落点：CLAUDE_CONFIG_DIR 或 ~/.claude`);
+  }
+}

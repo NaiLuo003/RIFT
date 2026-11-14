@@ -1,0 +1,13 @@
+# <type>(<scope>): <subject>
+# ↑ 一行写完标题；type 见 docs/COMMIT_CONVENTION.md，描述 ≤72 字符，结尾不加句号
+#
+# 为什么这么改（正文，可多行，每行 ≤100）：
+#
+#
+# 关联与破坏性变更（按需）：
+# Refs: #
+# Fixes: #
+# BREAKING CHANGE: 
+#
+# 允许的 type：feat fix perf refactor docs test build ci style chore revert
+# 允许的 scope：cli lib templates skills presets detectors scripts test docs
