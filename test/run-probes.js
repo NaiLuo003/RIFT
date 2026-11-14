@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { render } from '../lib/render.js';
+import { PARENTS, LEAVES } from '../lib/registry.js';
 
 const here = import.meta.dirname;
 const argv = process.argv.slice(2);
@@ -100,7 +101,8 @@ for (const c of clauses) {
 }
 
 const placeholderLeak = [...body.matchAll(/\{\{[A-Z0-9_]+\}\}/g)].map((m) => m[0]);
-const skillsOk = r.skills === 30;
+const totalSkills = PARENTS.length + LEAVES.length;
+const skillsOk = r.skills === totalSkills;
 
 console.log('');
 console.log(`预设 ${preset} · ${r.bytes} 字节 / ${r.lines} 行 · 技能 ${r.skills}`);

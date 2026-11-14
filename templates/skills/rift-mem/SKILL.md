@@ -23,7 +23,7 @@ metadata:
 | 占位符 | 含义 |
 | --- | --- |
 | `IMAGE` | 镜像路径 |
-| `PROFILE` | 镜像 profile |
+| `PROFILE` | C2 流量画像 |
 | `PID` | 进程号 |
 
 ## 交付检查

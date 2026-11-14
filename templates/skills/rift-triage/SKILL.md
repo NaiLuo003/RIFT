@@ -23,7 +23,7 @@ metadata:
 | 占位符 | 含义 |
 | --- | --- |
 | `SAMPLE` | 样本路径 |
-| `HASH` | 文件哈希 |
+| `HASH` | 哈希（NTLM/NetNTLM） |
 | `TOOL` | 工具名 |
 
 ## 交付检查

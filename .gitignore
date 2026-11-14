@@ -25,3 +25,7 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+#
+CLAUDE.md
+AGENT.md

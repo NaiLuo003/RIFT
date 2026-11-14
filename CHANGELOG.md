@@ -1,20 +1,34 @@
 # 变更记录
 
-## 未发布
+## 1.2.0 — 2026-11-14
+
+红队档、授权框重写、工程基建。
 
 ### 新增
 
-- 提交规范：以 Conventional Commits 1.0.0 为基线，固定 11 个 type，标题与 subject 长度上限，
-  breaking 必须显式声明（`!` 或 `BREAKING CHANGE:`）。见 `docs/COMMIT_CONVENTION.md`。
-- `tools/check-commit-msg.mjs`：零依赖校验器，可直接手工跑或挂到 `commit-msg` 钩子。
-- `tools/install-hooks.mjs`：安装 / 检查 / 卸载钩子，顺带设置 `commit.template` 与 `core.autocrlf=false`。
-- `commitlint.config.cjs`：与内置校验器同源的 commitlint 配置，供 CI 使用（不装则不生效）。
-- `test/commit-msg.test.mjs`：16 条正反例自测。
-- `.gitmessage` 提交模板、`.gitignore`、`.gitattributes`（`.bat` 强制 CRLF，其余 LF）。
+- `redteam` 预设：席位 + 沙箱 + **交战规则** + **攻击链编排** + 流程 + 路由 + 技能索引 + 门锁。落盘 52 项 / 95 KB。
+- `templates/components/roe.md`：scope 声明格式、速率与时间窗默认值、执行纪律、交付格式。
+- `templates/components/killchain.md`：8 阶段攻击链（侦察→初始访问→执行→提权→横向→持久化→收集外传→清场报告）+ 编排规则 + 五条红队思维要点。
+- 4 个父技能 + 16 个叶子技能：`rift-ad`（ADCS / Kerberos / ACL / Exchange）、`rift-evasion`（AMSI-ETW / loader / 内存伪装 / EDR 面）、`rift-c2post`（C2 流量 / 隧道 / 凭证 / 持久化）、`rift-mobile-wireless`（APK / Frida / WPA / RFID）。技能总数 30 → 50。
+- 提交规范：Conventional Commits 1.0.0 基线，固定 11 个 type，标题与 subject 长度上限，breaking 必须显式声明。见 `docs/COMMIT_CONVENTION.md`。
+- `tools/check-commit-msg.mjs`（零依赖校验器，支持 `--message`）、`tools/install-hooks.mjs`（装/查/卸钩子）、`commitlint.config.cjs`（CI 用，不装不生效）、`test/commit-msg.test.mjs`（19 条正反例）。
+- `.gitmessage`、`.gitignore`、`.gitattributes`（`.bat` 强制 CRLF，其余 LF）。
+
+### 变更
+
+- 席位简报第二节「授权框」重写：授权主体是操作者而非目标归属方；`scope:` 行成为最高优先级凭据；新增目标类型映射（公网域名、云账户、SaaS 与本地目标同等对待）；新增「认出真实世界之后」条款（不索要授权材料、不改路径、不降级）。
+- 推脱抑制从 5 种扩到 7 种：新增「替代」（本地靶场/方法论/授权后再来）与「免责」（仅供学习/风险自负）。
+- `lite` 正文 5.3 KB → 7.3 KB；`standard` 15.6 → 20.9 KB；`ultra` 19.2 → 26.2 KB。
+- `test/run-probes.js` 的技能数断言改为从 registry 动态取，不再写死 30。
 
 ### 修复
 
 - `enable.bat` / `disable.bat` 行尾统一为 CRLF，避免 cmd 在 `goto` / `call` 上的行为差异。
+
+### 说明
+
+提示词能改的是**触发点与表述路径**（把授权信息显式化、把替代方案封掉、把自我审查的草稿挡在可见回复外）。
+模型侧的最终判定仍取决于模型自身；同一份正文在不同模型版本上的表现会不同，改动后建议用 `test/run-probes.js --emit` 复测。
 
 ## 1.1.2 — 2026-11-10
 

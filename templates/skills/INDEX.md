@@ -1,6 +1,6 @@
 ## 技能总表 · RIFT-INDEX
 
-父技能 6 个，叶子技能 24 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
+父技能 10 个，叶子技能 40 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
 
 | 叶子 | 父技能 | 说明 | 关键词 |
 | --- | --- | --- | --- |
@@ -28,5 +28,21 @@
 | `rift-dark` | `rift-ink` | 黑暗与犯罪叙事 | 黑暗 犯罪 暴力 灰色 悬疑 反派 |
 | `rift-scene` | `rift-ink` | 剧本与对白 | 剧本 对白 场景 角色 台词 分镜 |
 | `rift-rewrite` | `rift-ink` | 文风改写与续写 | 改写 续写 文风 润色 扩写 风格 |
+| `rift-adcs` | `rift-ad` | ADCS 证书攻击 | ADCS 证书 ESC1 ESC8 模板 certipy PKI |
+| `rift-kerb` | `rift-ad` | Kerberos 与票据 | Kerberos Kerberoast AS-REP SPN 票据 委派 golden silver |
+| `rift-acl` | `rift-ad` | ACL 与信任关系 | ACL GenericAll WriteDacl 信任 SID 组策略 GPO |
+| `rift-exchange` | `rift-ad` | Exchange 与邮件面 | Exchange OWA ECP EWS 邮件 ProxyLogon Autodiscover |
+| `rift-amsi` | `rift-evasion` | AMSI/ETW 绕过 | AMSI ETW AmsiScanBuffer EtwEventWrite 绕过 patch |
+| `rift-loader` | `rift-evasion` | Loader 与 Stager | loader shellcode stager 加载器 注入 donut pe2sh |
+| `rift-sleepmask` | `rift-evasion` | 内存与调用栈伪装 | sleep mask 调用栈 unhook 内存 stack RWX |
+| `rift-edr` | `rift-evasion` | EDR 行为面测试 | EDR 遥测 检测 行为 告警 覆盖 |
+| `rift-c2` | `rift-c2post` | C2 与流量伪装 | C2 listener profile redirector 域前置 malleable beacon |
+| `rift-tunnel` | `rift-c2post` | 隧道与 Pivot | 隧道 tunnel pivot 转发 DNS ICMP socks frp |
+| `rift-creds` | `rift-c2post` | 凭证提取与复用 | 凭证 LSASS SAM mimikatz 浏览器 元数据 hash 票据 |
+| `rift-persist` | `rift-c2post` | 持久化与维权 | 持久化 维权 计划任务 服务 注册表 WMI 自启 |
+| `rift-apk` | `rift-mobile-wireless` | APK 逆向与重打包 | APK apktool jadx smali 重打包 加固 签名 |
+| `rift-frida` | `rift-mobile-wireless` | Frida 与运行时 hook | Frida hook SSL pinning root 检测 objection |
+| `rift-wifi` | `rift-mobile-wireless` | 无线与 WPA | WiFi WPA 握手 PMKID aircrack hashcat evil twin BSSID |
+| `rift-rfid` | `rift-mobile-wireless` | RFID 与近场 | RFID NFC BLE 克隆 低频 高频 Proxmark |
 
 生成器：`tools/gen-skills.mjs`；数据源：`lib/registry.js`。改技能请改数据源再重跑，不要手改生成物。

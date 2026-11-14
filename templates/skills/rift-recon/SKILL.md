@@ -22,7 +22,7 @@ metadata:
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 根域名 |
+| `DOMAIN` | 域名（AD 域或根域） |
 | `WORDLIST` | 字典路径 |
 | `THREADS` | 并发数 |
 | `RESULT_DIR` | 结果目录 |

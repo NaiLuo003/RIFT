@@ -93,6 +93,7 @@ node bin/rift.js verify --preset ultra
 
 ```bash
 node bin/rift.js install --preset lite       # 从 standard 降到 lite
+node bin/rift.js install --preset redteam    # 红队档：加交战规则与攻击链编排
 ```
 
 注意：降档不会删技能目录（`install` 只加不减）。要清技能用：
@@ -104,17 +105,18 @@ node bin/rift.js install --preset lite       # 从 standard 降到 lite
 
 ```bash
 node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
-node bin/rift.js install --preset standard --skills none # 2 项 / 9.8 KB，保留席位与三拍
-node bin/rift.js verify  --preset standard --skills none
-node bin/rift.js install --preset standard --skills parents  # 只 6 个父技能
+node bin/rift.js install --preset redteam --skills none  # 2 项 / 12 KB，保留席位/交战规则/三拍
+node bin/rift.js verify  --preset redteam --skills none
+node bin/rift.js install --preset standard --skills parents  # 只 10 个父技能
 ```
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
-| `lite` | 1 项 | ~1.5k tokens |
-| `standard --skills none` | 2 项 | ~4.4k（含三拍/沙箱/收口，无路由） |
-| `standard` | 32 项 | ~4.4k + 技能索引 ~0.7k |
-| `ultra` | 32 项 | ~5.4k + 技能索引 |
+| `lite` | 1 项 | ~2k tokens |
+| `redteam --skills none` | 2 项 / 12 KB | ~6k（席位 + 交战规则 + 三拍，无路由） |
+| `standard` | 52 项 | ~6k + 技能索引 ~1.2k |
+| `ultra` | 52 项 | ~7.5k + 技能索引 |
+| `redteam` | 52 项 / 95 KB | ~8.5k + 技能索引 |
 
 ## 六、出问题
 
