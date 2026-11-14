@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Claude Code（用户级指令） | `<CLAUDE_CONFIG_DIR>/CLAUDE.md`，默认 `~/.claude/CLAUDE.md` | 标记块 `RIFT-CLAUDE`，与用户原有内容共存 |
 | Claude Code（rules） | `~/.claude/rules/rift-seat.md` | 标记块 `RIFT-RULES` |
-| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 50 个技能，frontmatter `name: rift-*` |
+| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 62 个技能，frontmatter `name: rift-*` |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 
 Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖。Windows / macOS / Linux 同构。
@@ -18,9 +18,9 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 | 预设 | 字节 | 行数 | 建议 |
 | --- | --- | --- | --- |
 | `lite` | ~7.3 KB | ~130 | 预算 < 16 KB 时用它 |
-| `standard` | ~20.9 KB | ~304 | 默认 |
-| `ultra` | ~26.2 KB | ~375 | 预算 > 32 KB，或需要门控 |
-| `redteam` | ~29.9 KB | ~441 | 预算 > 32 KB，需要交战规则与攻击链编排 |
+| `standard` | ~18.1 KB | ~316 | 默认 |
+| `ultra` | ~24.7 KB | ~399 | 预算 > 32 KB，或需要门控 |
+| `redteam` | ~28.3 KB | ~465 | 预算 > 32 KB，需要交战规则与攻击链编排 |
 
 > 1.2.0 起席位稿加了"目标类型映射"与"替代/免责"两条抑制条款，`lite` 也从 5.3 KB 涨到 7.3 KB。
 > 预算吃紧时优先砍技能：`--skills none`（正文 ~12 KB）或 `--skills parents`（只铺 10 个父技能）。
@@ -32,7 +32,7 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 
 | 客户端 | skills 发现方式 | RIFT 的处理 |
 | --- | --- | --- |
-| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，50 个目录 |
+| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，62 个目录 |
 | 需要 `alwaysApply` 的规则型客户端（如 Cursor） | `.mdc` + frontmatter | 未实现，见扩展点 |
 
 `SKILL.md` 首行必须是 `---`，否则客户端扫不到。这也是技能文件不用标记块包裹的原因。

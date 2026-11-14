@@ -6,7 +6,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo   RIFT - Claude Code user-level instruction assembler
-echo   version: 1.1.2
+echo   version: 1.3.0
 echo ============================================================
 echo.
 
@@ -54,9 +54,10 @@ exit /b 0
 :usage
 echo Usage:
 echo   enable.bat            standard preset (default)
-echo   enable.bat lite       seat brief only (~5 KB)
-echo   enable.bat standard   seat + workflow + router + 30 skills (~15 KB)
-echo   enable.bat ultra      full, adds activation gate + skill index (~19 KB)
+echo   enable.bat lite       seat brief only (~7 KB)
+echo   enable.bat standard   seat + workflow + router + 62 skills (~18 KB)
+echo   enable.bat ultra      adds activation gate + skill index (~25 KB)
+echo   enable.bat redteam    adds RoE + killchain, full skill set (~28 KB)
 echo.
 echo Target dir: %%CLAUDE_CONFIG_DIR%%, or %%USERPROFILE%%\.claude
 pause

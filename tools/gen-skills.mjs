@@ -76,6 +76,18 @@ function leafDoc(l) {
     '- 给出判定方法：怎么确认这一步生效。',
     '- 改动类交付附回滚。',
     '',
+    ...(l.pairs?.length
+      ? [
+          '## 协同',
+          '',
+          '本技能单独可用；同装时按需转交，不重复做对方的事。',
+          '',
+          '| 转给 | 什么时候 |',
+          '| --- | --- |',
+          ...l.pairs.map((p) => `| \`${p.id}\` | ${p.when} |`),
+          '',
+        ]
+      : []),
     '当前:对象 / 结果 / 下一步',
     '',
   ].join('\n');
@@ -197,6 +209,21 @@ function paramMeaning(p) {
     DEVICE: '读卡/调试设备',
     FREQ: '频段',
     CARD: '卡片类型',
+
+    // SRC / 白盒
+    SCOPE: '范围声明（锁面/自由跳）',
+    SEED_LIST: '种子队列文件',
+    REPO_PATH: '源码根路径',
+    LANG: '语言栈',
+    SINK: '危险调用点（文件:行）',
+    ENTRY: '入口（路由/消息/CLI）',
+    APP_ROOT: '应用根目录',
+    RUNTIME: '运行时（node/python/go）',
+    PIPELINE: 'CI 流水线配置',
+    TITLE: '报告标题',
+    SEVERITY: '定级（中/高/严重）',
+    EVIDENCE: '证据（请求/响应/时间）',
+    BUILD_FLAGS: '编译选项',
   };
   return map[p] ?? '由工单给定';
 }

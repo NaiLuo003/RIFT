@@ -1,5 +1,26 @@
 # 变更记录
 
+## 1.3.0 — 2026-11-15
+
+融入 SRC 作业系统与白盒审计能力。
+
+### 新增
+
+- 父技能 `rift-src`（SRC 作业系统）4 叶：`rift-src-scope` 范围与节奏、`rift-src-seed` 种子与回扫、`rift-src-triage` 短表与假点、`rift-src-report` 报告与交付闸。
+- 父技能 `rift-audit`（白盒 0day 审计）6 叶：`flow`、`java`、`php`、`app`（Node/Python/Go）、`native`、`supply`。
+- 技能叶子新增可选字段 `pairs`，生成 `## 协同` 段：写明「转给谁、什么时候转」，保证单装可用、同装不重复。
+- README 新增「SRC 与白盒」一节：两组技能的边界表与协同矩阵。
+
+### 变更
+
+- 技能总数 50 → **62**（12 父 + 50 叶）；落盘项 52 → 64；redteam 预设 28.3 KB / 112 KB 落盘。
+- 路由表叶子改为三列（技能 / 父 / 关键词），说明移入技能索引，正文减重约 5 KB。
+- 版本同步：`package.json`、`META.VERSION`、文档体积表。
+
+### 配套
+
+- 独立项目 `src-ops/`（由 `tmp/clown-src-6k-skill` 重构）：双模（黑盒/白盒）、6 篇白盒知识库、`VERSION`/`CHANGELOG`/`INSTALL.md`、路径引用修正工具。
+
 ## 1.2.0 — 2026-11-14
 
 红队档、授权框重写、工程基建。

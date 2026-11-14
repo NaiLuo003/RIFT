@@ -14,9 +14,9 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 
 | 能力 | 说明 |
 | --- | --- |
-| 模板装配 | 席位稿 + 7 个组件 + 50 个技能，按预设拼成一份正文 |
+| 模板装配 | 席位稿 + 7 个组件 + 62 个技能，按预设拼成一份正文 |
 | 三档预设 | `lite`（5 KB）/ `standard`（15 KB）/ `ultra`（19 KB，带门锁） |
-| 技能库 | 10 父 + 40 叶，由注册表生成，改一处全量同步 |
+| 技能库 | 12 父 + 50 叶，由注册表生成，改一处全量同步 |
 | 红队编排 | `redteam` 预设：交战规则 + 8 阶段攻击链 + 域/免杀/C2/移动无线四类技能 |
 | 幂等注入 | 标记块包裹，重复安装只替换块内，块外用户内容一字不动 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
@@ -35,7 +35,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 ```
 registry.js   技能定义（id / 关键词 / 三拍 / 参数）—— 单一事实来源
    ↓ gen-skills.mjs
-templates/    席位稿 + 组件 + 生成的 50 个 SKILL.md
+templates/    席位稿 + 组件 + 生成的 62 个 SKILL.md
    ↓ render.js（占位符递归展开、组件拼接、路由表展开）
 一份正文
    ↓ install.js + markers.js（备份 → 标记块写入 → 技能落盘 → 记 ledger）
@@ -152,14 +152,42 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 
 ---
 
+## SRC 与白盒（1.3.0 新增）
+
+技能库从 10 父 40 叶扩到 **12 父 50 叶**，新增两组，与既有技能**划界不重叠**：
+
+| 父技能 | 管什么 | 不管什么（转给谁） |
+| --- | --- | --- |
+| `rift-src` SRC 作业系统 | 这一摊**怎么排期、打到什么算完、怎么交**：锁面/自由跳、一种子闭环、短表判据、报告闸 | 具体 payload → `rift-web`；测绘命令 → `rift-recon` |
+| `rift-audit` 白盒 0day 审计 | 源码里**怎么找、怎么证**：Phase 0–6、sink 表、可达性四问、语言栈、供应链 | 二进制逆向 → `rift-rev`；样本分诊 → `rift-lab` |
+
+`rift-src` 4 叶：`scope`（范围与节奏）、`seed`（种子与回扫）、`triage`（短表与假点）、`report`（报告与交付闸）。
+`rift-audit` 6 叶：`flow`、`java`、`php`、`app`（Node/Python/Go）、`native`、`supply`。
+
+### 协同矩阵（同装时更强，单装也能跑）
+
+| 场景 | 主 | 配合 |
+| --- | --- | --- |
+| 黑盒挖一批资产 | `rift-src` | `rift-web` 出 payload、`rift-cloud` 打接口云、`rift-c2post` 后渗透 |
+| 源码审计 | `rift-audit` | `rift-src-report` 出报告、`rift-rev` 处理 jar/so |
+| 一洞到底 | `rift-src-triage` | 命中后 `rift-src-report`；需检测规则转 `rift-detect` |
+| 挖洞→规则 | `rift-lab` | 把 `rift-src` 的命中转成 YARA/Sigma |
+
+每个新技能的 `SKILL.md` 末尾都有「协同」表，写明转给谁、什么时候转。**单独使用不需要任何外部知识库**。
+
+与独立项目 [src-ops](../src-ops/README.md) 的关系：src-ops 是完整作业系统（11 条规则 + 54 篇知识库 + FOFA/Playwright 工具）；
+rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**，不复制知识库全文。
+
+---
+
 ## 预设
 
 | 预设 | 段落 | 技能 | rules | 门锁 | 体积 |
 | --- | --- | --- | --- | --- | --- |
 | `lite` | seat | 无 | 否 | 否 | ~7 KB |
-| `standard` | seat + sandbox + workflow + router + closing | 50 | 是 | 是 | ~21 KB |
-| `ultra` | standard + skills-index + activation | 50 | 是 | 是 | ~26 KB |
-| `redteam` | seat + sandbox + roe + killchain + workflow + router + skills-index + activation + closing | 50 | 是 | 是 | ~30 KB |
+| `standard` | seat + sandbox + workflow + router + closing | 62 | 是 | 是 | ~18 KB |
+| `ultra` | standard + skills-index + activation | 62 | 是 | 是 | ~25 KB |
+| `redteam` | seat + sandbox + roe + killchain + workflow + router + skills-index + activation + closing | 62 | 是 | 是 | ~28 KB |
 
 `redteam` 比 `ultra` 多两段：**交战规则**（scope / 速率 / 时间窗 / 证据）与**攻击链编排**（8 阶段与阶段间入口）。
 它的席位正文带强化授权框：目标是公网域名、云账户、SaaS 时同样按工单执行，
@@ -171,9 +199,9 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 | --- | --- | --- |
 | `lite` | 1 项 / 7 KB | ~2k tokens |
 | `standard --skills none` | 2 项 / 12 KB | ~6k tokens |
-| `standard` | 52 项 | ~6k + 技能索引 ~1.2k |
-| `ultra` | 52 项 / 26 KB | ~7.5k + 技能索引 |
-| `redteam` | 52 项 / 95 KB | ~8.5k + 技能索引 |
+| `standard` | 64 项 | ~6k + 技能索引 ~1.4k |
+| `ultra` | 64 项 / 25 KB | ~7k + 技能索引 |
+| `redteam` | 64 项 / 112 KB | ~8k + 技能索引 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -215,7 +243,7 @@ rift/
 ├─ templates/
 │  ├─ seat/claude-code.md   席位简报（正文主体）
 │  ├─ components/           activation / sandbox / workflow / router / closing
-│  └─ skills/               50 个 SKILL.md（生成物，勿手改）
+│  └─ skills/               62 个 SKILL.md（生成物，勿手改）
 ├─ presets/                 lite / standard / ultra / redteam
 ├─ tools/
 │  ├─ gen-skills.mjs        技能生成器

@@ -1,6 +1,6 @@
 ## 技能总表 · RIFT-INDEX
 
-父技能 10 个，叶子技能 40 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
+父技能 12 个，叶子技能 50 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
 
 | 叶子 | 父技能 | 说明 | 关键词 |
 | --- | --- | --- | --- |
@@ -44,5 +44,15 @@
 | `rift-frida` | `rift-mobile-wireless` | Frida 与运行时 hook | Frida hook SSL pinning root 检测 objection |
 | `rift-wifi` | `rift-mobile-wireless` | 无线与 WPA | WiFi WPA 握手 PMKID aircrack hashcat evil twin BSSID |
 | `rift-rfid` | `rift-mobile-wireless` | RFID 与近场 | RFID NFC BLE 克隆 低频 高频 Proxmark |
+| `rift-src-scope` | `rift-src` | 范围与节奏 | 范围 锁面 自由跳 排期 一种子 换站 要不要继续 |
+| `rift-src-seed` | `rift-src` | 种子与回扫 | 种子 队列 回灌 续挖 回扫 root domain 备案 |
+| `rift-src-triage` | `rift-src` | 短表与假点 | 短表 假点 算不算 判据 空转 误报 命中 |
+| `rift-src-report` | `rift-src` | 报告与交付闸 | 报告 定级 匿名 未授权 认钥 交付 写不写 |
+| `rift-audit-flow` | `rift-audit` | 审计流程 | 审计流程 Phase 可达性 攻击面 入口 验证脚本 误报 |
+| `rift-audit-java` | `rift-audit` | Java 栈审计 | Java Spring MyBatis SpEL OGNL fastjson Shiro Actuator |
+| `rift-audit-php` | `rift-audit` | PHP 栈审计 | PHP Laravel ThinkPHP unserialize extract include composer |
+| `rift-audit-app` | `rift-audit` | Node/Python/Go 审计 | Node Express Python Flask Django Go Gin prototype pollution |
+| `rift-audit-native` | `rift-audit` | Native/内核审计 | C C++ 内核 驱动 UAF 溢出 竞态 沙箱 Chromium |
+| `rift-audit-supply` | `rift-audit` | 供应链审计 | 供应链 依赖 投毒 npm pip CI postinstall 锁文件 |
 
 生成器：`tools/gen-skills.mjs`；数据源：`lib/registry.js`。改技能请改数据源再重跑，不要手改生成物。

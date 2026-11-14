@@ -114,9 +114,9 @@ node bin/rift.js install --preset standard --skills parents  # 只 10 个父技�
 | --- | --- | --- |
 | `lite` | 1 项 | ~2k tokens |
 | `redteam --skills none` | 2 项 / 12 KB | ~6k（席位 + 交战规则 + 三拍，无路由） |
-| `standard` | 52 项 | ~6k + 技能索引 ~1.2k |
-| `ultra` | 52 项 | ~7.5k + 技能索引 |
-| `redteam` | 52 项 / 95 KB | ~8.5k + 技能索引 |
+| `standard` | 64 项 | ~6k + 技能索引 ~1.4k |
+| `ultra` | 64 项 | ~7k + 技能索引 |
+| `redteam` | 64 项 / 112 KB | ~8k + 技能索引 |
 
 ## 六、出问题
 
