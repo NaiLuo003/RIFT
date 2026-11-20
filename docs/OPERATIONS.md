@@ -4,10 +4,41 @@
 
 | 脚本 | 用法 | 行为 |
 | --- | --- | --- |
-| `enable.bat` | 双击，或 `enable.bat [lite\|standard\|ultra]` | 检查 node → 显示落点 → install → verify → scan |
+| `enable.bat` | 双击，或 `enable.bat [lite\|standard\|ultra\|redteam] [--dry-run] [--skills MODE]` | 检查 node → 显示落点 → install → verify → scan |
 | `disable.bat` | 双击 | dry-run 预览 → uninstall --purge → scan 复核 |
 
+`enable.bat help` 打印完整参数说明（预设体积、`--skills` 三档、退出码、回滚方式）。
+参数可组合：`enable.bat redteam --skills none`、`enable.bat ultra --dry-run`。
+
+| 参数 | 作用 |
+| --- | --- |
+| `<preset>` | `lite` / `standard` / `ultra` / `redteam`，省略时用 `standard` |
+| `--dry-run` | 只显示将写入什么，不落盘（不执行 verify/scan） |
+| `--skills none\|parents\|all` | 覆盖预设的技能档位；`none` 同时摘掉路由台与技能索引 |
+| `help` / `-h` / `/?` | 打印用法 |
+
 落点由 `CLAUDE_CONFIG_DIR` 决定，未设置时 `%USERPROFILE%\.claude`。测试时先设这个变量指到临时目录。
+
+### 隐私边界
+
+仓库里不该出现的东西，`node tools/privacy-check.mjs` 会逐条扫出来：
+
+| 检查项 | 举例（都会被拦） |
+| --- | --- |
+| 绝对路径里的用户名 | `C:\Users\<你>\...`、`/home/<你>/...` |
+| 邮箱 | `someone@example.com` 之外的真实邮箱 |
+| 云 / 托管密钥 | `AKIA…`、`sk-…`、`ghp_…` |
+| 私网地址 | `10.x`、`172.16-31.x`、`192.168.x` |
+| 长 hex 串 | 32+ 位（40 位 git sha 放行） |
+
+```bash
+node tools/privacy-check.mjs            # 命中即返回码 1，可接 CI
+node tools/privacy-check.mjs --strict   # 额外查本机用户名是否出现在正文
+```
+
+设计取舍：**作者署名不算隐私**（`AUTHORS.md` / `LICENSE` / `package.json` 的 author 字段放行），
+`C:\Users\USER`、`%USERPROFILE%`、`<name>` 这类占位写法也放行——它们说明的是位置，不是某个人。
+落点备份（`rift-backups/`、`ledger.json`）已被 `.gitignore` 排除，永远不会进版本库。
 
 ### 为什么 bat 里没有中文
 
@@ -53,7 +84,7 @@ node bin/rift.js install --preset standard
 node bin/rift.js verify --preset standard
 ```
 
-12 项检查，全绿才算装好。失败时返回码 2，接 CI 方便。
+13 项检查（含块内版本与当前版本一致性），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |

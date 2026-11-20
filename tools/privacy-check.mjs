@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+/**
+ * 仓库隐私自查（零依赖）
+ *
+ *   node tools/privacy-check.mjs           扫描并报告
+ *   node tools/privacy-check.mjs --json    机器可读
+ *   node tools/privacy-check.mjs --strict  额外检查本机用户名是否出现在正文里
+ *
+ * 检查项（只报「不该进仓库」的东西，不报公开署名）：
+ *   1. 绝对路径里的用户名：C:\Users\<name>\ / /home/<name>/ / /Users/<name>/
+ *   2. 邮箱地址
+ *   3. 云与代码托管密钥：AKIA… / sk-… / ghp_…
+ *   4. 私网地址：10.x / 172.16-31.x / 192.168.x
+ *   5. 长 hex 串（32+，40 位 git sha 除外）
+ *   6. --strict：本机用户名出现在正文（署名文件白名单除外）
+ *
+ * 退出码：0 干净；1 命中；2 用法错误。
+ *
+ * @author wzzbl
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const argv = process.argv.slice(2);
+const asJson = argv.includes('--json');
+const strict = argv.includes('--strict');
+
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'backups']);
+const TARGET_EXT = /\.(md|mjs|js|cjs|json|bat|txt|ya?ml|yar|kql|toml)$/i;
+
+/** 公开署名文件：出现作者名不算泄露 */
+const AUTHOR_FILES = new Set(['AUTHORS.md', 'LICENSE', 'package.json', 'CHANGELOG.md']);
+
+const RULES = [
+  {
+    id: 'path-user',
+    re: /[A-Za-z]:\\Users\\[^\\\s"'`]+/g,
+    why: '绝对路径包含用户名',
+    // 占位写法不是隐私：C:\Users\<name>\、C:\Users\USER\、%USERPROFILE%
+    allow: [/<[^>]*>/, /\\USER\b/i, /^%/, /\$USER/i],
+  },
+  {
+    id: 'path-posix',
+    re: /\/(?:home|Users)\/([A-Za-z0-9._-]+)\//g,
+    why: 'POSIX 家目录包含用户名',
+    allow: [/<(?:name|user|you)[^>]*>/i, /\/(?:home|Users)\/(?:USER|user|yourname)\//],
+  },
+  { id: 'email', re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, why: '邮箱地址', allow: [/example\.(com|org|net)$/, /noreply@/] },
+  { id: 'cloud-key', re: /\b(?:AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36})\b/g, why: '云/托管平台密钥' },
+  { id: 'private-ip', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b/g, why: '私网地址', allow: [/^127\./, /^0\./] },
+  { id: 'long-hex', re: /\b[0-9a-fA-F]{32,}\b/g, why: '长 hex 串（可能是密钥或哈希）', allow: [/^[0-9a-f]{40}$/i] },
+];
+
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (SKIP_DIRS.has(e.name)) continue;
+      walk(p, out);
+    } else if (TARGET_EXT.test(e.name)) {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+function mask(s) {
+  if (s.length <= 8) return s[0] + '***';
+  return s.slice(0, 4) + '***' + s.slice(-2);
+}
+
+const hits = [];
+const me = process.env.USERNAME || process.env.USER || '';
+const meRe = me && me.length >= 3 ? new RegExp(`\\b${me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi') : null;
+
+for (const file of walk(root)) {
+  const rel = path.relative(root, file).replace(/\\/g, '/');
+  const text = fs.readFileSync(file, 'utf8');
+  const lines = text.split(/\r?\n/);
+
+  lines.forEach((line, i) => {
+    for (const rule of RULES) {
+      const re = new RegExp(rule.re.source, rule.re.flags);
+      let m;
+      while ((m = re.exec(line))) {
+        const val = m[0];
+        if (rule.allow?.some((a) => a.test(val))) continue;
+        hits.push({ file: rel, line: i + 1, rule: rule.id, why: rule.why, sample: mask(val) });
+      }
+    }
+    if (strict && meRe && !AUTHOR_FILES.has(rel)) {
+      const m = line.match(meRe);
+      if (m) hits.push({ file: rel, line: i + 1, rule: 'local-username', why: '本机用户名出现在正文', sample: mask(m[0]) });
+    }
+  });
+}
+
+if (asJson) {
+  console.log(JSON.stringify({ root, strict, count: hits.length, hits }, null, 2));
+} else {
+  console.log(`隐私自查 · ${root}`);
+  if (!hits.length) {
+    console.log('干净：未发现绝对路径用户名、邮箱、密钥、私网地址或长 hex 串。');
+  } else {
+    console.log(`命中 ${hits.length} 处：`);
+    for (const h of hits) console.log(`  ${h.file}:${h.line}  [${h.rule}] ${h.why} → ${h.sample}`);
+  }
+}
+process.exitCode = hits.length ? 1 : 0;

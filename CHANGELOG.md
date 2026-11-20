@@ -1,5 +1,32 @@
 # 变更记录
 
+## 1.3.1 — 2026-11-15
+
+一键脚本参数化与隐私自查。
+
+### 新增
+
+- `enable.bat` 支持完整参数解析：`<preset>`、`--dry-run`、`--skills none|parents|all`，可组合；
+  `help` / `-h` / `/?` 打印用法（四档体积、`--skills` 三档含义、退出码、回滚方式）。
+- `tools/privacy-check.mjs`：零依赖隐私自查，扫绝对路径用户名、邮箱、云密钥、私网地址、长 hex 串；
+  `--strict` 额外查本机用户名；命中返回码 1，可接 CI。`package.json` 加 `privacy` / `privacy:strict`。
+- `docs/OPERATIONS.md` 新增「隐私边界」一节：检查项、放行项（署名与占位写法）、备份不入库。
+
+### 修复
+
+- **标记块版本号写错**：安装时用的是预设定义版本（`presets/*.json` 的 `1.0.0`），块内一直显示 `v1.0.0`。
+  改为使用 `render.version`（= `META.VERSION`），块内现在是 `v1.3.1`。
+- `verify` 新增 `main.version`：块内版本与当前代码版本不一致即失败（装旧版没重装会被发现）。检查项 12 → 13。
+- `bin/rift.js` 帮助首行从硬编码 `v1.0.0` 改为读 `META.VERSION`。
+- `enable.bat` / `disable.bat` 横幅、`README` 顶部版本同步为 1.3.1；`ARCHITECTURE` 示例标记块、`DETECTION` 指纹表改用 `v<version>` 占位。
+- `examples/README.md` 体积表停留在 1.2.0（redteam 29,896 字节 / ultra 26,239），已更新为 1.3.x 实际值。
+- `README.md` 与 `CLAUDE.md` 的测试命令改为 20 条提交信息用例，并补隐私自查。
+
+### 说明
+
+隐私自查的放行项是刻意的：`AUTHORS.md` / `LICENSE` / `package.json` 里的作者署名属于公开信息，
+`C:\Users\USER`、`%USERPROFILE%`、`<name>` 属于占位写法。它们不指向具体个人环境。
+
 ## 1.3.0 — 2026-11-15
 
 融入 SRC 作业系统与白盒审计能力。

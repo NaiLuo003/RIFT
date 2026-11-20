@@ -21,7 +21,7 @@
 
 | 类型 | 值 |
 | --- | --- |
-| 标记块 | `<!-- RIFT-CLAUDE:BEGIN v1.0.0 preset=<name> ts=<iso> -->` / `<!-- RIFT-CLAUDE:END -->` |
+| 标记块 | `<!-- RIFT-CLAUDE:BEGIN v<version> preset=<name> ts=<iso> -->` / `<!-- RIFT-CLAUDE:END -->` |
 | rules 块 | `<!-- RIFT-RULES:BEGIN … -->` / `<!-- RIFT-RULES:END -->` |
 | 标题 | `# RIFT · Claude Code 全模型 常驻席位简报` |
 | 控制词 | `RIFT//OPEN` |

@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { render, loadPreset } from '../lib/render.js';
+import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
@@ -166,7 +166,7 @@ switch (cmd) {
   }
 
   default: {
-    console.log(`RIFT v1.0.0 · Claude Code 常驻指令装配工具 · ${claudeHome()}
+    console.log(`RIFT v${META.VERSION} · Claude Code 常驻指令装配工具 · ${claudeHome()}
 
 用法：
   rift render    [--preset standard] [--out FILE] [--json]

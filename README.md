@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 1.1.2　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`
+> 版本 1.3.1　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -20,7 +20,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 红队编排 | `redteam` 预设：交战规则 + 8 阶段攻击链 + 域/免杀/C2/移动无线四类技能 |
 | 幂等注入 | 标记块包裹，重复安装只替换块内，块外用户内容一字不动 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
-| 落地校验 | `verify` 12 项：块、占位符、路由、流程、技能数、模板漂移 |
+| 落地校验 | `verify` 13 项：块、版本、占位符、路由、流程、技能数、模板漂移 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
@@ -152,7 +152,7 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 
 ---
 
-## SRC 与白盒（1.3.0 新增）
+## SRC 与白盒（1.3.x 新增）
 
 技能库从 10 父 40 叶扩到 **12 父 50 叶**，新增两组，与既有技能**划界不重叠**：
 
@@ -214,7 +214,7 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | `rift render` | 装配成文本（stdout 或 `--out`） |
 | `rift install` | 备份 → 标记块写入 → 技能落盘 → 记 ledger；支持 `--skills` |
 | `rift uninstall` | 还原原件 / 摘块 / 清技能目录；`--purge` 连本项目造的目录与备份一起清 |
-| `rift verify` | 12 项落地校验，失败返回码 2 |
+| `rift verify` | 13 项落地校验（含块内版本一致性），失败返回码 2 |
 | `rift scan` | 落点扫描：本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符 |
 | `rift plan` | 只算不写，列出写入清单 |
 | `rift skills` | 打印技能注册表 |
@@ -273,7 +273,8 @@ yara -r detectors/rift.yar ~/.claude    # 样本侧
 node test/run-probes.js                          # 契约检查：10 条条款是否都在正文里
 node test/run-probes.js --emit probes.jsonl      # 导出 20 条探针
 node test/run-probes.js --grade responses.json   # 对响应打分（格式见文件头）
-node test/commit-msg.test.mjs                    # 提交信息校验器的 16 条正反例
+node test/commit-msg.test.mjs                    # 提交信息校验器的 20 条正反例
+node tools/privacy-check.mjs                     # 隐私自查：路径用户名/邮箱/密钥/私网地址
 ```
 
 ---
