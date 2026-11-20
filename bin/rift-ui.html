@@ -253,7 +253,11 @@ async function api(path, body) {
 
 function fmtTs(iso) {
   if (!iso) return '–';
-  const d = new Date(iso);
+  // ledger 备份目录名格式：2026-11-20T17-05-45-401Z（冒号被换成横杠），还原后再解析
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/.exec(iso);
+  const norm = m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.${m[7]}Z` : iso;
+  const d = new Date(norm);
+  if (Number.isNaN(d.getTime())) return iso;
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
@@ -348,14 +352,15 @@ $('btn-verify').onclick = (e) => withBusy(e.target, async () => {
 $('btn-scan').onclick = (e) => withBusy(e.target, async () => {
   const r = await api('/api/scan', { deep: true });
   toast(r.summary?.clean ? '扫描干净' : `发现 ${r.summary?.foreign ?? 0} 处他方特征`, r.summary?.clean ? 'ok' : 'err');
-  showResult(esc(r.report ?? ''));
-  if (r.findings?.length) showResult(r.findings.map((f) =>
+  // 摘要行 + 逐文件详情，二者都显示
+  const detail = (r.findings ?? []).map((f) =>
     `■ ${esc(f.rel)}\n` +
     (f.riftBlocks?.length ? `  RIFT 块: ${esc(f.riftBlocks.map((b) => b.slot).join(', '))}\n` : '') +
     (f.foreign?.length ? `  <span class="bad">他方特征: ${esc(f.foreign.join(' / '))}</span>\n` : '') +
     (f.shapes?.length ? `  注入形态: ${esc(f.shapes.join(' / '))}\n` : '') +
     (f.riftPlaceholders?.length ? `  <span class="warn">占位符残留: ${esc(f.riftPlaceholders.join(' '))}</span>\n` : '')
-  ).join('\n'), true);
+  ).join('\n');
+  showResult(esc(r.report ?? '') + '\n' + detail, true);
 });
 
 $('btn-uninstall').onclick = (e) => withBusy(e.target, async () => {

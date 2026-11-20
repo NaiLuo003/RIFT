@@ -68,13 +68,18 @@ function ledgerLogs(home) {
   const L = layout(home);
   try {
     const d = JSON.parse(fs.readFileSync(L.ledger, 'utf8'));
-    return (d.entries ?? []).map((e) => ({
-      ts: e.ts,
-      action: `install · ${e.preset}`,
-      detail: `${(e.files ?? []).length} 项写入 · 备份 ${e.backupDir ?? '无'}`,
-      ok: true,
-      ledger: true,
-    }));
+    return (d.entries ?? []).map((e) => {
+      // ts 有两种形态：ISO（entries 里的原始 ts）与备份目录名 2026-11-20T17-05-45-401Z（冒号被换横杠）
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/.exec(e.ts ?? '');
+      const ts = m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.${m[7]}Z` : e.ts;
+      return {
+        ts,
+        action: `install · ${e.preset}`,
+        detail: `${(e.files ?? []).length} 项写入 · 备份 ${e.backupDir ?? '无'}`,
+        ok: true,
+        ledger: true,
+      };
+    });
   } catch {
     return [];
   }
