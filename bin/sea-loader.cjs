@@ -13,6 +13,24 @@ const crypto = require('node:crypto');
 const Module = require('node:module');
 const path = require('node:path');
 
+// ── 反调试闸：inspector 附加 / 调试端口 / NODE_OPTIONS 注入，任一命中即拒绝执行 ──
+// RIFT_LOADER_TEST=1 豁免（仅构建期 smoke / dev 测试使用；分发 exe 无此变量）。
+// 说明：这挡的是 inspector 协议层的动态调试（VSCode attach、--inspect、chrome devtools）。
+// 原生调试器（x64dbg）不受此闸管，那层需要 native code（无编译环境，见 build-exe.mjs 注记）。
+(function antiDebug() {
+  if (process.env.RIFT_LOADER_TEST === '1') return;
+  try {
+    const inspector = require('node:inspector');
+    if (typeof inspector.url === 'function' && inspector.url()) fail();
+  } catch { /* 非调试环境 */ }
+  const bad = (process.env.NODE_OPTIONS ?? '').match(/--inspect|--debug|--check/) || process.execArgv.join(' ').match(/--inspect|--debug/);
+  if (bad) fail();
+  function fail() {
+    console.error('检测到调试环境，拒绝执行。');
+    process.exit(3);
+  }
+})();
+
 const MAGIC_NUMBER = Buffer.from([0xde, 0xc0]);
 const JSC_MAGIC = Buffer.from('RIFTJSC01', 'latin1'); // 加密 jsc 容器
 

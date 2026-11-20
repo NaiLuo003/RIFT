@@ -129,35 +129,7 @@ if (skipObf) {
   console.log('smoke：加密字节码执行 --help ✓');
 }
 
-// ── 4. 资源加密 resources.rift ──
-const files = [];
-function collect(dir, base = '') {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const rel = base ? `${base}/${e.name}` : e.name;
-    if (e.isDirectory()) collect(path.join(dir, e.name), rel);
-    else files.push({ name: rel, path: path.join(dir, e.name) });
-  }
-}
-// 带顶层目录名，与明文 resources/ 布局一致
-for (const d of ['templates', 'presets', 'detectors']) collect(path.join(root, d), d);
-files.push({ name: 'rift-ui.html', path: path.join(root, 'bin', 'rift-ui.html') });
-
-const chunks = [];
-for (const f of files) {
-  const nameBuf = Buffer.from(f.name, 'utf8');
-  const data = fs.readFileSync(f.path);
-  const l1 = Buffer.alloc(4); l1.writeUInt32LE(nameBuf.length, 0);
-  const l2 = Buffer.alloc(4); l2.writeUInt32LE(data.length, 0);
-  chunks.push(l1, nameBuf, l2, data);
-}
-const iv = crypto.randomBytes(12);
-const cipher = crypto.createCipheriv('aes-256-gcm', resKey, iv);
-const encData = Buffer.concat([cipher.update(Buffer.concat(chunks)), cipher.final()]);
-fs.writeFileSync(path.join(dist, 'resources.rift'),
-  Buffer.concat([Buffer.from('RIFTPKG1', 'latin1'), iv, cipher.getAuthTag(), encData]));
-console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM`);
-
-// ── 5. SEA ──
+// ── 4. SEA（先于资源加密：exe 哈希要做资源加密的 AAD）──
 // loader 密钥注入：SEA main 是静态文件 → build 时生成 dist/sea-loader-final.cjs（loader 源 + 密钥行前插）
 const seaMain = skipObf ? 'dist/rift-bundle.cjs' : 'dist/sea-loader-final.cjs';
 if (!skipObf) {
@@ -189,6 +161,36 @@ execFileSync(process.execPath, [
 ], { cwd: root, stdio: 'inherit' });
 
 const stat = fs.statSync(exe);
-console.log(`完成：dist\\rift-console.exe · ${(stat.size / 1024 / 1024).toFixed(1)} MB`);
-console.log('分发：rift-console.exe + resources.rift（两文件）');
+console.log(`exe 完成：${(stat.size / 1024 / 1024).toFixed(1)} MB`);
+
+// ── 6. 资源加密 resources.rift（exe 哈希做 GCM AAD —— 改 exe 即拒绝解密）──
+const files = [];
+function collect(dir, base = '') {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = base ? `${base}/${e.name}` : e.name;
+    if (e.isDirectory()) collect(path.join(dir, e.name), rel);
+    else files.push({ name: rel, path: path.join(dir, e.name) });
+  }
+}
+// 带顶层目录名，与明文 resources/ 布局一致
+for (const d of ['templates', 'presets', 'detectors']) collect(path.join(root, d), d);
+files.push({ name: 'rift-ui.html', path: path.join(root, 'bin', 'rift-ui.html') });
+
+const chunks = [];
+for (const f of files) {
+  const nameBuf = Buffer.from(f.name, 'utf8');
+  const data = fs.readFileSync(f.path);
+  const l1 = Buffer.alloc(4); l1.writeUInt32LE(nameBuf.length, 0);
+  const l2 = Buffer.alloc(4); l2.writeUInt32LE(data.length, 0);
+  chunks.push(l1, nameBuf, l2, data);
+}
+const exeHash = crypto.createHash('sha256').update(fs.readFileSync(exe)).digest();
+const iv = crypto.randomBytes(12);
+const cipher = crypto.createCipheriv('aes-256-gcm', resKey, iv);
+cipher.setAAD(exeHash);
+const encData = Buffer.concat([cipher.update(Buffer.concat(chunks)), cipher.final()]);
+fs.writeFileSync(path.join(dist, 'resources.rift'),
+  Buffer.concat([Buffer.from('RIFTPKG1', 'latin1'), iv, cipher.getAuthTag(), encData]));
+console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM · AAD=exe-sha256（完整性锚）`);
+console.log('分发：rift-console.exe + resources.rift（两文件，必须配对）');
 console.log('用法：rift-console.exe <cli 命令> ｜ rift-console.exe ui 启动控制台（127.0.0.1）');
