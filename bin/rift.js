@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
@@ -28,6 +29,16 @@ const cmd = argv[0] ?? 'help';
 
 function flag(name) {
   return argv.includes(`--${name}`);
+}
+/** bundle / SEA 环境检测：RIFT_BUNDLED 由 esbuild banner 注入；SEA 里 node:sea 可用 */
+function isBundled() {
+  if (globalThis.RIFT_BUNDLED) return true;
+  try {
+    const { isSea } = createRequire(process.cwd() + '/')('node:sea');
+    return isSea();
+  } catch {
+    return false;
+  }
 }
 function opt(name, fallback) {
   const i = argv.indexOf(`--${name}`);
@@ -44,13 +55,25 @@ const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefin
 switch (cmd) {
   case '--ui':
   case 'ui': {
-    // UI 控制台：默认端口 18090，--port/--home 透传
-    const { spawn } = await import('node:child_process');
-    const uiPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'rift-ui.js');
-    const extra = ['--port', String(opt('port', '18090'))];
-    if (HOME) extra.push('--home', HOME);
-    const child = spawn(process.execPath, [uiPath, ...extra], { stdio: 'inherit' });
-    child.on('exit', (c) => (process.exitCode = c ?? 0));
+    // UI 控制台：SEA / bundle 态直接同进程启动；开发态 spawn 独立文件
+    const port = Number(opt('port', '18090')) || 18090;
+    if (isBundled()) {
+      import('./rift-ui.js').then(({ startUi }) => startUi({ port, home: HOME }));
+    } else {
+      import('node:child_process').then(({ spawn }) => {
+        // 开发态：本文件在 <repo>/bin/ 下；bundle 态走不到这个分支（isBundled 已拦）
+        let here;
+        try {
+          here = path.dirname(fileURLToPath(import.meta.url));
+        } catch {
+          here = path.join(process.cwd(), 'bin');
+        }
+        const extra = ['--port', String(port)];
+        if (HOME) extra.push('--home', HOME);
+        const child = spawn(process.execPath, [path.join(here, 'rift-ui.js'), ...extra], { stdio: 'inherit' });
+        child.on('exit', (c) => (process.exitCode = c ?? 0));
+      });
+    }
     break;
   }
 

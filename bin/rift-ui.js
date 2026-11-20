@@ -20,6 +20,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
@@ -33,7 +34,7 @@ const opt = (n, d) => {
   return i === -1 ? d : (argv[i + 1] ?? true);
 };
 const PORT = Number(opt('port', 18090)) || 18090;
-const HOME_OVERRIDE = opt('home', null);
+let HOME_OVERRIDE = opt('home', null);
 
 /** 会话内操作日志（注入日志面板的第二来源） */
 const sessionLog = [];
@@ -177,30 +178,45 @@ async function api(req, res, pathname) {
   return json(res, 404, { ok: false, error: 'unknown endpoint' });
 }
 
-/** 单页控制台：开发态从源码目录读；打包态优先 exe 同目录 resources/ */
+/** 单页控制台：开发态从源码目录读；打包态优先 exe 同目录 resources/；SEA 态从 assets 读 */
 function page() {
   const candidates = [
     path.join(resourceRoot(), 'bin', 'rift-ui.html'),
     path.join(resourceRoot(), 'rift-ui.html'),
-    path.join(path.dirname(fileURLToPath(import.meta.url)), 'rift-ui.html'),
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   }
+  // SEA 嵌入资源（sea-config assets）
+  try {
+    const { getAsset } = createRequire(process.cwd() + '/')( 'node:sea');
+    return getAsset('rift-ui.html').toString('utf8');
+  } catch { /* 非 SEA */ }
   return '<h1>rift-ui.html 缺失</h1>';
 }
 
-const server = http.createServer(async (req, res) => {
-  const pathname = new URL(req.url, `http://127.0.0.1:${PORT}`).pathname;
-  if (pathname.startsWith('/api/')) return api(req, res, pathname);
-  if (pathname === '/' || pathname === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(page());
-  }
-  res.writeHead(404).end('not found');
-});
+/** 可被 import 复用（SEA bundle 入口直接调用 startUi，不走子进程） */
+export function startUi({ port = 18090, home } = {}) {
+  if (home) HOME_OVERRIDE = home;
+  const server = http.createServer(async (req, res) => {
+    const pathname = new URL(req.url, `http://127.0.0.1:${port}`).pathname;
+    if (pathname.startsWith('/api/')) return api(req, res, pathname);
+    if (pathname === '/' || pathname === '/index.html') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(page());
+    }
+    res.writeHead(404).end('not found');
+  });
+  return new Promise((resolve) => {
+    server.listen(port, '127.0.0.1', () => {
+      console.log(`RIFT 控制台 · http://127.0.0.1:${port} · 落点 ${homeOf()}`);
+      console.log('只监听本机回环，不接受外部连接。Ctrl+C 退出。');
+      resolve(server);
+    });
+  });
+}
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`RIFT 控制台 · http://127.0.0.1:${PORT} · 落点 ${homeOf()}`);
-  console.log('只监听本机回环，不接受外部连接。Ctrl+C 退出。');
-});
+// 独立运行（node bin/rift-ui.js）
+if (process.argv[1] && path.basename(process.argv[1]) === 'rift-ui.js') {
+  startUi({ port: PORT, home: HOME_OVERRIDE ?? undefined });
+}

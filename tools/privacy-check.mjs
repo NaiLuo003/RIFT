@@ -60,7 +60,8 @@ const RULES = [
       /example\.(com|org|net)/i, /\b(?:github|nodejs|npmjs|w3|anthropic|claude)\.(?:com|org|ai|io)/i,
       /claude\.ai/, /anthropic\.com/, /nodejs\.org/, /npmjs\.com/, /w3\.org/,
       /<[^>]*>/, /\bTARGET\b/, /yourname/i, /debian\.org/, /golang\.org/,
-      /localhost/i, /\.test$/i, /\btest\.com\b/,
+      /localhost/i, /\.test$/i, /\btest\.com\b/, /feross\.org/, /patreon\.com/, /gnu\.org/, /sqlite\.org/,
+      /opencollective\.com/, /sentry\.io/, /sponsors\.openjsf\.org/,
     ],
   },
 ];
