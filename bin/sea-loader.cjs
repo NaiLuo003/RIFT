@@ -9,10 +9,31 @@
 'use strict';
 const vm = require('node:vm');
 const zlib = require('node:zlib');
+const crypto = require('node:crypto');
 const Module = require('node:module');
 const path = require('node:path');
 
 const MAGIC_NUMBER = Buffer.from([0xde, 0xc0]);
+const JSC_MAGIC = Buffer.from('RIFTJSC01', 'latin1'); // 加密 jsc 容器
+
+function isBytecode(buf) {
+  return buf.subarray(2, 4).equals(MAGIC_NUMBER);
+}
+
+/** 加密 jsc 容器：[RIFTJSC01][iv 12][tag 16][aes-256-gcm(jsc)] → 内存解密，不落盘 */
+function decryptJsc(raw) {
+  if (raw.subarray(0, 9).equals(JSC_MAGIC)) {
+    const keyHexParts = globalThis.RIFT_JSC_KEY;
+    if (!keyHexParts) throw new Error('RIFT_JSC_KEY 未注入');
+    const key = Buffer.from(keyHexParts.join(''), 'hex');
+    const iv = raw.subarray(9, 21);
+    const tag = raw.subarray(21, 37);
+    const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(raw.subarray(37)), d.final()]);
+  }
+  return raw;
+}
 
 function isBytecode(buf) {
   return buf.subarray(2, 4).equals(MAGIC_NUMBER);
@@ -53,12 +74,12 @@ function runJsc(cachedData, filename) {
   return result === undefined ? mod.exports : result;
 }
 
-// SEA 入口：从 assets 读 bundle.jsc（require node:sea 只在 SEA 里可用）
+// SEA 入口：从 assets 读加密 jsc → 内存解密 → 执行（require node:sea 只在 SEA 里可用）
 // RIFT_LOADER_TEST=1 → 只导出 runJsc 供 dev 测试
 const inSea = (() => { try { return require('node:sea').isSea(); } catch { return false; } })();
 if (inSea) {
   const { getAsset } = require('node:sea');
-  const jsc = Buffer.from(getAsset('rift-bundle.jsc'));
+  const jsc = decryptJsc(Buffer.from(getAsset('rift-bundle.jsc')));
   runJsc(jsc, 'rift-bundle.jsc');
 }
 

@@ -90,9 +90,10 @@ if (!skipObf) {
   console.log(`混淆完成：${(Buffer.byteLength(finalSource) / 1024).toFixed(1)} KB`);
 }
 
-// ── 3. V8 字节码 ──
+// ── 3. V8 字节码 + 字节码再加密 ──
 const bytenode = (await import('bytenode')).default ?? (await import('bytenode'));
 const jscPath = path.join(dist, 'rift-bundle.jsc');
+let jscPlainPath = jscPath;
 if (skipObf) {
   // 排障模式保留明文源（SEA main 直接用源）
   fs.writeFileSync(path.join(dist, 'rift-bundle.cjs'), finalSource, 'utf8');
@@ -102,17 +103,30 @@ if (skipObf) {
   await bytenode.compileFile(obfSrc, jscPath);
   fs.rmSync(obfSrc, { force: true });
   console.log(`字节码完成：rift-bundle.jsc · ${(fs.statSync(jscPath).size / 1024).toFixed(1)} KB`);
+
+  // 字节码再加密：jsc 的字符串常量池（rc4 前的常量）也不能静态可读。
+  // 密钥独立于资源密钥，拆 4 片经 banner 进 loader（loader 自身极小、无业务逻辑）。
+  const jscKey = crypto.randomBytes(32);
+  const jscKeyParts = [jscKey.toString('hex').slice(0, 16), jscKey.toString('hex').slice(16, 32), jscKey.toString('hex').slice(32, 48), jscKey.toString('hex').slice(48, 64)];
+  globalThis.__JSC_KEY_PARTS__ = jscKeyParts.map((p) => p.split('').reverse().join(''));
+  const jscIv = crypto.randomBytes(12);
+  const jc = crypto.createCipheriv('aes-256-gcm', jscKey, jscIv);
+  const jscRaw = fs.readFileSync(jscPath);
+  const jscEnc = Buffer.concat([jc.update(jscRaw), jc.final()]);
+  fs.writeFileSync(jscPath, Buffer.concat([Buffer.from('RIFTJSC01', 'latin1'), jscIv, jc.getAuthTag(), jscEnc]));
+  jscPlainPath = null;
+  console.log(`字节码加密：jsc → RIFTJSC01 容器 · AES-256-GCM`);
 }
 
-// smoke：混淆字节码必须能跑（--help）
+// smoke：混淆加密字节码必须能跑（--help）
 {
   const smokeEnv = { ...process.env, RIFT_LOADER_TEST: '1' };
   const smokeScript = skipObf
-    ? `const m=new (require('module'));process.argv=[process.argv[0],'rift','--help'];new m().${'_compile'}(require('fs').readFileSync(${JSON.stringify(skipObf ? path.join(dist, 'rift-bundle.cjs') : jscPath)},'utf8'),'x.cjs');`
-    : `process.argv=[process.argv[0],'rift','--help'];const {runJsc}=require(${JSON.stringify(path.join(root, 'bin', 'sea-loader.cjs'))});runJsc(require('fs').readFileSync(${JSON.stringify(jscPath)}),'rift-bundle.jsc');`;
+    ? `const m=new (require('module'));process.argv=[process.argv[0],'rift','--help'];new m().${'_compile'}(require('fs').readFileSync(${JSON.stringify(path.join(dist, 'rift-bundle.cjs'))},'utf8'),'x.cjs');`
+    : `process.argv=[process.argv[0],'rift','--help'];globalThis.RIFT_JSC_KEY=${JSON.stringify(globalThis.__JSC_KEY_PARTS__.map(p=>p.split('').reverse().join('')))};const l=require(${JSON.stringify(path.join(root, 'bin', 'sea-loader.cjs'))});const raw=require('fs').readFileSync(${JSON.stringify(jscPath)});const c=require('node:crypto');const key=Buffer.from(globalThis.RIFT_JSC_KEY.join(''),'hex');const d=c.createDecipheriv('aes-256-gcm',key,raw.subarray(9,21));d.setAuthTag(raw.subarray(21,37));l.runJsc(Buffer.concat([d.update(raw.subarray(37)),d.final()]),'rift-bundle.jsc');`;
   const r = execFileSync(process.execPath, ['-e', smokeScript], { env: smokeEnv, encoding: 'utf8', timeout: 60000 });
   if (!r.includes('RIFT v')) throw new Error('smoke 失败：字节码产物未输出 --help');
-  console.log('smoke：字节码执行 --help ✓');
+  console.log('smoke：加密字节码执行 --help ✓');
 }
 
 // ── 4. 资源加密 resources.rift ──
@@ -144,7 +158,14 @@ fs.writeFileSync(path.join(dist, 'resources.rift'),
 console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM`);
 
 // ── 5. SEA ──
-const seaMain = skipObf ? 'dist/rift-bundle.cjs' : 'bin/sea-loader.cjs';
+// loader 密钥注入：SEA main 是静态文件 → build 时生成 dist/sea-loader-final.cjs（loader 源 + 密钥行前插）
+const seaMain = skipObf ? 'dist/rift-bundle.cjs' : 'dist/sea-loader-final.cjs';
+if (!skipObf) {
+  const loaderSrc = fs.readFileSync(path.join(root, 'bin', 'sea-loader.cjs'), 'utf8');
+  // __JSC_KEY_PARTS__ 存的是反转碎片；这里反转回原值写入（loader 端不反转）
+  const keyLine = `globalThis.RIFT_JSC_KEY=${JSON.stringify(globalThis.__JSC_KEY_PARTS__.map((p) => p.split('').reverse().join('')))};`;
+  fs.writeFileSync(path.join(dist, 'sea-loader-final.cjs'), keyLine + loaderSrc, 'utf8');
+}
 const seaAssets = skipObf ? {} : { 'rift-bundle.jsc': 'dist/rift-bundle.jsc' };
 const seaConfig = {
   main: seaMain,
