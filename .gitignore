@@ -36,3 +36,10 @@ Desktop.ini
 #
 CLAUDE.md
 AGENT.md
+
+# 构建中间产物（resources.rift 与 exe 是发布物，也不进仓库）
+dist/sea-config.json
+dist/rift-sea-prep.blob
+dist/rift-bundle.jsc
+dist/rift-bundle.cjs
+dist/rift-bundle.raw.cjs
