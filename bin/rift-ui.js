@@ -27,6 +27,7 @@ import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { claudeHome, layout, resourceRoot } from '../lib/paths.js';
+import { memList, memRead } from '../lib/enc-resources.js';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -105,8 +106,8 @@ async function api(req, res, pathname) {
   const home = homeOf();
 
   if (req.method === 'GET' && pathname === '/api/state') {
-    const presetsDir = path.join(resourceRoot(), 'presets');
-    const presets = fs.readdirSync(presetsDir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
+    const presets = (resourceRoot() === 'memfs://' ? memList('presets') : fs.readdirSync(path.join(resourceRoot(), 'presets')))
+      .filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
     const st = currentState(home);
     let skillsCount = 0;
     try {
@@ -183,20 +184,19 @@ async function api(req, res, pathname) {
   return json(res, 404, { ok: false, error: 'unknown endpoint' });
 }
 
-/** 单页控制台：开发态从源码目录读；打包态优先 exe 同目录 resources/；SEA 态从 assets 读 */
+/** 单页控制台：加密态从内存 FS 读；否则 exe 同目录 resources/；最后回落源码目录 */
 function page() {
-  const candidates = [
+  if (resourceRoot() === 'memfs://') {
+    const s = memRead('rift-ui.html');
+    if (s !== null) return s;
+  }
+  for (const c of [
     path.join(resourceRoot(), 'bin', 'rift-ui.html'),
     path.join(resourceRoot(), 'rift-ui.html'),
-  ];
-  for (const c of candidates) {
+    path.join(path.dirname(fileURLToPath(import.meta.url)), 'rift-ui.html'),
+  ]) {
     if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
   }
-  // SEA 嵌入资源（sea-config assets）
-  try {
-    const { getAsset } = createRequire(process.cwd() + '/')( 'node:sea');
-    return getAsset('rift-ui.html').toString('utf8');
-  } catch { /* 非 SEA */ }
   return '<h1>rift-ui.html 缺失</h1>';
 }
 

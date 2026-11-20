@@ -22,7 +22,10 @@ import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
-import { presetsDir, repoRoot, claudeHome } from '../lib/paths.js';
+import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
+import { memList, memRead } from '../lib/enc-resources.js';
+
+const isMemfs = () => resourceRoot() === 'memfs://';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] ?? 'help';
@@ -177,9 +180,10 @@ switch (cmd) {
   }
 
   case 'presets': {
-    const names = fs.readdirSync(presetsDir()).filter((f) => f.endsWith('.json'));
+    const names = isMemfs() ? memList('presets') : fs.readdirSync(presetsDir()).filter((f) => f.endsWith('.json'));
     for (const f of names) {
-      const p = JSON.parse(fs.readFileSync(path.join(presetsDir(), f), 'utf8'));
+      const src = isMemfs() ? memRead(`presets/${f}`) : fs.readFileSync(path.join(presetsDir(), f), 'utf8');
+      const p = JSON.parse(src);
       console.log(`${p.name.padEnd(10)} ${p.description}`);
       console.log(`           sections=[${p.includes.join(', ')}] skills=${p.skills} rules=${p.injectRules} lock=${p.lock}`);
     }
@@ -187,8 +191,13 @@ switch (cmd) {
   }
 
   case 'rules': {
-    const dir = path.join(repoRoot(), 'detectors');
-    for (const f of fs.readdirSync(dir)) console.log(path.join(dir, f));
+    if (isMemfs()) {
+      const rels = memList('detectors').filter((f) => !f.includes('/'));
+      for (const f of rels) console.log(`memfs://detectors/${f}`);
+    } else {
+      const dir = path.join(repoRoot(), 'detectors');
+      for (const f of fs.readdirSync(dir)) console.log(path.join(dir, f));
+    }
     break;
   }
 
