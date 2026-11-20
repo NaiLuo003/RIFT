@@ -1,0 +1,50 @@
+# CI：生成物新鲜度 + 契约检查 + 临时 home 安装/校验 + 隐私自查
+# 对应 docs/OPERATIONS.md 第八节；全部 --home 临时目录，不碰真实 ~/.claude
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 生成物是否落后（落后则失败，而不是自动重生成）
+      - name: gen-skills freshness
+        run: node tools/gen-skills.mjs --check
+
+      # 版本 / CHANGELOG / examples 同步
+      - name: sync check
+        run: node tools/check-sync.mjs
+
+      # 席位稿契约检查（10 条条款）
+      - name: probes
+        run: node test/run-probes.js --preset ultra
+
+      # 临时 home 走一遍 install → verify → uninstall
+      - name: install/verify cycle
+        run: |
+          node bin/rift.js install --preset ultra --home "$RUNNER_TEMP/rift"
+          node bin/rift.js verify --preset ultra --home "$RUNNER_TEMP/rift"
+          node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
+
+      # 隐私自查：用户名路径 / 邮箱 / 密钥 / 私网 / 真实域名
+      - name: privacy
+        run: node tools/privacy-check.mjs --strict
+
+      # 提交信息校验（PR 场景逐条校验 commit message）
+      - name: commit messages
+        if: github.event_name == 'pull_request'
+        run: |
+          set -e
+          for sha in $(git rev-list origin/${{ github.base_ref }}..HEAD); do
+            git log -1 --format=%B "$sha" > /tmp/msg.txt
+            node tools/check-commit-msg.mjs /tmp/msg.txt
+          done

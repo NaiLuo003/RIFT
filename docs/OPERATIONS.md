@@ -183,12 +183,18 @@ rm -rf ~/.claude/skills/rift-*
 
 ## 八、CI 接法
 
+已落地 `.github/workflows/ci.yml`，五步全部零依赖（Node 20）：
+
 ```bash
-node tools/gen-skills.mjs --check 2>/dev/null || node tools/gen-skills.mjs   # 生成物是否落后
-node test/run-probes.js --preset ultra                                      # 契约检查
-node bin/rift.js install --home "$RUNNER_TEMP/rift" --preset ultra          # 临时目录装一遍
+node tools/gen-skills.mjs --check                                             # 生成物是否落后
+node tools/check-sync.mjs                                                    # 版本 / CHANGELOG / examples 同步
+node test/run-probes.js --preset ultra                                       # 契约检查
+node bin/rift.js install --home "$RUNNER_TEMP/rift" --preset ultra           # 临时目录装一遍
 node bin/rift.js verify --home "$RUNNER_TEMP/rift" --preset ultra
 node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
+node tools/privacy-check.mjs --strict                                        # 隐私自查（含真实域名）
 ```
+
+PR 场景另加逐条 commit message 校验（`tools/check-commit-msg.mjs`）。
 
 永远用 `--home` 指到临时目录，别在 CI 里动真实的 `~/.claude`。

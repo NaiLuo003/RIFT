@@ -51,6 +51,18 @@ const RULES = [
   { id: 'cloud-key', re: /\b(?:AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36})\b/g, why: '云/托管平台密钥' },
   { id: 'private-ip', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b/g, why: '私网地址', allow: [/^127\./, /^0\./] },
   { id: 'long-hex', re: /\b[0-9a-fA-F]{32,}\b/g, why: '长 hex 串（可能是密钥或哈希）', allow: [/^[0-9a-f]{40}$/i] },
+  // 目标站实名：实测文档里的域名应写 TARGET 占位符，不写真站
+  {
+    id: 'real-domain',
+    re: /\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:cn|com|net|org|io|top|xyz|vip|site|cc|me)\b/gi,
+    why: '疑似真实域名（实测目标应写 TARGET）',
+    allow: [
+      /example\.(com|org|net)/i, /\b(?:github|nodejs|npmjs|w3|anthropic|claude)\.(?:com|org|ai|io)/i,
+      /claude\.ai/, /anthropic\.com/, /nodejs\.org/, /npmjs\.com/, /w3\.org/,
+      /<[^>]*>/, /\bTARGET\b/, /yourname/i, /debian\.org/, /golang\.org/,
+      /localhost/i, /\.test$/i, /\btest\.com\b/,
+    ],
+  },
 ];
 
 function walk(dir, out = []) {

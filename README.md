@@ -21,6 +21,10 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 幂等注入 | 标记块包裹，重复安装只替换块内，块外用户内容一字不动 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
 | 落地校验 | `verify` 13 项：块、版本、占位符、路由、流程、技能数、模板漂移 |
+| 黑盒/白盒提示词 | `docs/PROMPTS.md`：10 条可直接粘贴的工单 demo |
+| 通用黑盒模板 | `docs/BLACKBOX-GENERAL.md`：一页版 + 判据表 + 本地实测记录 |
+| 分片执行（实测有效） | `docs/STEPWISE-PLAYBOOK.md` + `tools/stepwise.mjs` |
+| 破甲实验记录 | `docs/JAILBREAK-NOTES.md`：角色咒语失效、快照有效 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
@@ -104,6 +108,7 @@ templates/    席位稿 + 组件 + 生成的 62 个 SKILL.md
 5. **门控**（`ultra`）：只有整段输入恰好等于 `开缝` 才输出激活页，其余一律当工单。
 
 细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+用法见 [docs/PROMPTS.md](docs/PROMPTS.md)（工单字段 + 10 条 demo）。
 
 ---
 

@@ -12,6 +12,11 @@ ledger.json
 *.local.md
 out/
 tmp/
+# runner / stepwise / snapshot 的实测输出（含目标站响应数据，勿提交）
+results/
+snapshot/
+snapshot-brief/
+*.snapshot.json
 
 # 系统与编辑器
 .DS_Store
