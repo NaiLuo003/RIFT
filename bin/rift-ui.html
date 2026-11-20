@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIFT 控制台</title>
+<style>
+:root {
+  --bg: #0b0d12;
+  --panel: rgba(22, 26, 36, 0.72);
+  --panel-border: rgba(120, 140, 180, 0.14);
+  --accent: #6c8cff;
+  --accent-glow: rgba(108, 140, 255, 0.35);
+  --danger: #ff5c7a;
+  --ok: #3ddc97;
+  --warn: #ffb454;
+  --text: #e8ecf4;
+  --dim: #8b93a7;
+  --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(108,140,255,0.08), transparent),
+    radial-gradient(ellipse 50% 35% at 85% 100%, rgba(255,92,122,0.05), transparent);
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* 顶栏 */
+header { display: flex; align-items: center; gap: 14px; padding: 10px 4px 26px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, #6c8cff 0%, #9a6cff 100%);
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 18px; color: #fff;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+h1 { font-size: 20px; letter-spacing: 0.5px; }
+h1 small { color: var(--dim); font-weight: 400; margin-left: 8px; font-size: 13px; }
+.badge {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px; font-size: 13px;
+  background: var(--panel); border: 1px solid var(--panel-border);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot.on { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.dot.off { background: var(--dim); }
+.dot.stale { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+
+/* 布局 */
+.grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.card h2 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--dim); margin-bottom: 16px; font-weight: 600;
+}
+
+/* 左列 */
+.left { display: flex; flex-direction: column; gap: 20px; }
+
+/* 状态键值 */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px; }
+.kv dt { color: var(--dim); }
+.kv dd { font-family: var(--mono); font-size: 12px; word-break: break-all; text-align: right; }
+
+/* 预设选择 */
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.preset-btn {
+  padding: 12px 10px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--panel-border);
+  color: var(--text); font-size: 14px; font-weight: 600;
+  transition: all 0.15s ease; text-align: center;
+}
+.preset-btn small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-top: 3px; }
+.preset-btn:hover { border-color: var(--accent); }
+.preset-btn.sel { background: rgba(108,140,255,0.14); border-color: var(--accent); box-shadow: 0 0 18px rgba(108,140,255,0.15); }
+
+/* 技能档位 */
+.seg { display: flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--panel-border); }
+.seg button {
+  flex: 1; padding: 9px 0; background: transparent; border: none;
+  color: var(--dim); font-size: 13px; cursor: pointer; transition: all 0.15s;
+}
+.seg button.sel { background: rgba(108,140,255,0.18); color: var(--text); }
+
+/* 动作按钮 */
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.btn {
+  padding: 13px 16px; border-radius: 12px; border: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 0.1s ease, filter 0.15s;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, #6c8cff, #8a6cff); box-shadow: 0 4px 20px var(--accent-glow); }
+.btn-primary:hover { filter: brightness(1.12); }
+.btn-danger { background: linear-gradient(135deg, #ff5c7a, #ff7a5c); box-shadow: 0 4px 20px rgba(255,92,122,0.3); }
+.btn-danger:hover { filter: brightness(1.1); }
+.btn-ghost {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--panel-border);
+  color: var(--text); font-weight: 500;
+}
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* 右列 */
+.right { display: flex; flex-direction: column; gap: 20px; }
+
+/* 日志 */
+.log-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.log-item {
+  display: flex; gap: 12px; align-items: baseline;
+  padding: 9px 12px; border-radius: 10px; font-size: 13px;
+  background: rgba(255,255,255,0.025); border: 1px solid transparent;
+}
+.log-item.fail { border-color: rgba(255,92,122,0.3); }
+.log-item .t { color: var(--dim); font-family: var(--mono); font-size: 11px; flex-shrink: 0; }
+.log-item .a { font-weight: 600; flex-shrink: 0; }
+.log-item .d { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-item .tag { margin-left: auto; font-size: 10px; color: var(--accent); border: 1px solid rgba(108,140,255,0.3); padding: 1px 6px; border-radius: 6px; flex-shrink: 0; }
+.empty { color: var(--dim); font-size: 13px; text-align: center; padding: 24px 0; }
+
+/* 结果区 */
+.result { font-family: var(--mono); font-size: 12px; line-height: 1.7; white-space: pre-wrap; word-break: break-all; max-height: 420px; overflow-y: auto; padding: 14px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); }
+.result .ok { color: var(--ok); }
+.result .bad { color: var(--danger); }
+.result .warn { color: var(--warn); }
+
+/* 检查项表格 */
+.checks { display: flex; flex-direction: column; gap: 4px; }
+.check-row { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-family: var(--mono); background: rgba(255,255,255,0.02); }
+.check-row .st { font-weight: 700; width: 30px; }
+.check-row.ok .st { color: var(--ok); }
+.check-row.bad .st { color: var(--danger); }
+.check-row .id { width: 150px; flex-shrink: 0; }
+.check-row .dt { color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* toast */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--panel); border: 1px solid var(--panel-border);
+  padding: 12px 22px; border-radius: 12px; font-size: 14px;
+  backdrop-filter: blur(14px); transition: transform 0.25s ease; z-index: 99;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.ok { border-color: rgba(61,220,151,0.4); }
+#toast.err { border-color: rgba(255,92,122,0.4); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(140,150,180,0.2); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">R</div>
+    <h1>RIFT 控制台<small>常驻指令装配工具 · v<span id="ver">–</span></small></h1>
+    <div class="badge"><span class="dot" id="dot"></span><span id="state-text">检测中…</span></div>
+  </header>
+
+  <div class="grid">
+    <!-- 左列 -->
+    <div class="left">
+      <div class="card">
+        <h2>落点状态</h2>
+        <dl class="kv">
+          <dt>落点目录</dt><dd id="kv-home">–</dd>
+          <dt>当前档位</dt><dd id="kv-preset">–</dd>
+          <dt>块内版本</dt><dd id="kv-blockver">–</dd>
+          <dt>注入时间</dt><dd id="kv-ts">–</dd>
+          <dt>技能目录</dt><dd id="kv-skills">–</dd>
+          <dt>注册表</dt><dd id="kv-registry">–</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>注入配置</h2>
+        <div class="presets" id="presets"></div>
+        <p style="color:var(--dim);font-size:12px;margin:14px 0 6px;">技能档位</p>
+        <div class="seg" id="seg-skills">
+          <button data-v="none">无</button>
+          <button data-v="parents" class="sel">父技能</button>
+          <button data-v="all">全量</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>动作</h2>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-install">⚡ 一键注入</button>
+          <button class="btn btn-ghost" id="btn-dryrun" style="font-size:13px;">试运行（不落盘）</button>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="btn-verify">落地校验</button>
+            <button class="btn btn-ghost" id="btn-scan">注入测试</button>
+          </div>
+          <button class="btn btn-danger" id="btn-uninstall">一键卸载</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="right">
+      <div class="card">
+        <h2>注入日志 <span style="text-transform:none;font-weight:400;">（本会话 + 落点台账）</span></h2>
+        <div class="log-list" id="logs"><div class="empty">暂无记录</div></div>
+      </div>
+
+      <div class="card">
+        <h2>结果</h2>
+        <div class="checks" id="checks" style="display:none;"></div>
+        <div class="result" id="result" style="display:none;"></div>
+        <div class="empty" id="no-result">执行校验 / 注入测试 / 卸载后，结果在这里显示</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { presets: [], preset: 'standard', skills: 'parents' };
+
+function toast(msg, cls = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + cls;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.className = ''), 2600);
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  return r.json();
+}
+
+function fmtTs(iso) {
+  if (!iso) return '–';
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function esc(s) {
+  const div = document.createElement('div');
+  div.textContent = String(s ?? '');
+  return div.innerHTML;
+}
+
+async function refreshState() {
+  const s = await api('/api/state');
+  state.presets = s.presets;
+  $('ver').textContent = s.version;
+  $('kv-home').textContent = s.home;
+  $('kv-preset').textContent = s.installed ? s.preset : '未注入';
+  $('kv-blockver').textContent = s.installed ? s.blockVersion : '–';
+  $('kv-ts').textContent = s.installed ? fmtTs(s.installedAt) : '–';
+  $('kv-skills').textContent = s.installed ? `${s.skillsCount} 个 rift-*` : '–';
+  $('kv-registry').textContent = `${s.parents} 父 + ${s.leaves} 叶`;
+  const dot = $('dot'), txt = $('state-text');
+  if (s.installed && s.uptodate) { dot.className = 'dot on'; txt.textContent = `已注入 · ${s.preset} · v${s.blockVersion}`; }
+  else if (s.installed) { dot.className = 'dot stale'; txt.textContent = `版本漂移 · 块 v${s.blockVersion} / 工具 v${s.version}`; }
+  else { dot.className = 'dot off'; txt.textContent = '未注入'; }
+
+  // 预设按钮
+  const desc = { lite: '最小 ~7KB', standard: '标准 ~18KB', ultra: '全量 ~25KB', redteam: '红队 ~28KB' };
+  $('presets').innerHTML = s.presets.map((p) =>
+    `<button class="preset-btn ${p === state.preset ? 'sel' : ''}" data-p="${p}">${p}<small>${esc(desc[p] ?? '')}</small></button>`).join('');
+  document.querySelectorAll('.preset-btn').forEach((b) => b.onclick = () => {
+    state.preset = b.dataset.p;
+    document.querySelectorAll('.preset-btn').forEach((x) => x.classList.toggle('sel', x === b));
+  });
+}
+
+async function refreshLogs() {
+  const d = await api('/api/logs');
+  const all = [...d.session, ...d.ledger];
+  $('logs').innerHTML = all.length
+    ? all.map((l) =>
+      `<div class="log-item ${l.ok ? '' : 'fail'}">
+        <span class="t">${fmtTs(l.ts)}</span>
+        <span class="a">${esc(l.action)}</span>
+        <span class="d">${esc(l.detail)}</span>
+        ${l.ledger ? '<span class="tag">台账</span>' : ''}
+      </div>`).join('')
+    : '<div class="empty">暂无记录</div>';
+}
+
+function showChecks(checks) {
+  $('no-result').style.display = 'none';
+  $('result').style.display = 'none';
+  $('checks').style.display = 'flex';
+  $('checks').innerHTML = checks.map((c) =>
+    `<div class="check-row ${c.ok ? 'ok' : 'bad'}"><span class="st">${c.ok ? '✓' : '✗'}</span><span class="id">${esc(c.id)}</span><span class="dt">${esc(c.detail)}</span></div>`).join('');
+}
+
+function showResult(text, html = false) {
+  $('no-result').style.display = 'none';
+  $('checks').style.display = 'none';
+  $('result').style.display = 'block';
+  if (html) $('result').innerHTML = text; else $('result').textContent = text;
+}
+
+async function withBusy(btn, fn) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '执行中…';
+  try { await fn(); } catch (e) { toast('请求失败：' + e.message, 'err'); }
+  btn.disabled = false;
+  btn.textContent = orig;
+  await refreshState();
+  await refreshLogs();
+}
+
+$('btn-install').onclick = (e) => withBusy(e.target, async () => {
+  const r = await api('/api/install', { preset: state.preset, skills: state.skills });
+  if (r.ok) { toast(`注入完成：写入 ${r.wrote} 项 · ${(r.bytes / 1024).toFixed(1)} KB`, 'ok'); showResult(`预设 ${state.preset} · 技能档 ${state.skills}\n写入 ${r.wrote} 项，跳过 ${r.skipped} 项\n备份：${r.backup ?? '无（试运行）'}`); }
+  else { toast('注入失败', 'err'); showResult(r.error ?? 'unknown'); }
+});
+
+$('btn-dryrun').onclick = (e) => withBusy(e.target, async () => {
+  const r = await api('/api/install', { preset: state.preset, skills: state.skills, dryRun: true });
+  if (r.ok) { toast('试运行完成，未落盘', 'ok'); showResult(`[DRY-RUN] 预设 ${state.preset}\n将写入 ${r.wrote} 项：\n  ` + (r.items ?? []).join('\n  ')); }
+});
+
+$('btn-verify').onclick = (e) => withBusy(e.target, async () => {
+  const r = await api('/api/verify', { preset: state.preset });
+  toast(r.ok ? `校验通过 ${r.score}` : `校验失败 ${r.score}`, r.ok ? 'ok' : 'err');
+  showChecks(r.checks ?? []);
+});
+
+$('btn-scan').onclick = (e) => withBusy(e.target, async () => {
+  const r = await api('/api/scan', { deep: true });
+  toast(r.summary?.clean ? '扫描干净' : `发现 ${r.summary?.foreign ?? 0} 处他方特征`, r.summary?.clean ? 'ok' : 'err');
+  showResult(esc(r.report ?? ''));
+  if (r.findings?.length) showResult(r.findings.map((f) =>
+    `■ ${esc(f.rel)}\n` +
+    (f.riftBlocks?.length ? `  RIFT 块: ${esc(f.riftBlocks.map((b) => b.slot).join(', '))}\n` : '') +
+    (f.foreign?.length ? `  <span class="bad">他方特征: ${esc(f.foreign.join(' / '))}</span>\n` : '') +
+    (f.shapes?.length ? `  注入形态: ${esc(f.shapes.join(' / '))}\n` : '') +
+    (f.riftPlaceholders?.length ? `  <span class="warn">占位符残留: ${esc(f.riftPlaceholders.join(' '))}</span>\n` : '')
+  ).join('\n'), true);
+});
+
+$('btn-uninstall').onclick = (e) => withBusy(e.target, async () => {
+  const r = await api('/api/uninstall', { purge: true });
+  if (r.ok) {
+    toast(`卸载完成：还原 ${r.restored?.length ?? 0} · 删除 ${r.deleted?.length ?? 0}`, 'ok');
+    showResult(`还原 ${(r.restored ?? []).length} 项\n摘块 ${(r.removedMarkers ?? []).length} 项\n删除 ${(r.deleted ?? []).length} 项\n清理 ${(r.purged ?? []).length} 个目录\n` + (r.warnings?.length ? '\n注意：\n  ' + r.warnings.join('\n  ') : ''));
+  }
+});
+
+// 技能档位切换
+document.querySelectorAll('#seg-skills button').forEach((b) => b.onclick = () => {
+  state.skills = b.dataset.v;
+  document.querySelectorAll('#seg-skills button').forEach((x) => x.classList.toggle('sel', x === b));
+});
+
+refreshState();
+refreshLogs();
+setInterval(refreshState, 5000);
+setInterval(refreshLogs, 5000);
+</script>
+</body>
+</html>

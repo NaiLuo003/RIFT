@@ -9,6 +9,15 @@
   "bin": {
     "rift": "bin/rift.js"
   },
+  "pkg": {
+    "assets": [
+      "templates/**/*",
+      "presets/*.json",
+      "detectors/*",
+      "bin/rift-ui.html"
+    ],
+    "outputPath": "dist"
+  },
   "engines": {
     "node": ">=18"
   },
@@ -23,7 +32,9 @@
     "check-sync": "node tools/check-sync.mjs",
     "stepwise": "node tools/stepwise.mjs",
     "scan": "node tools/scan-runner.mjs",
-    "snapshot": "node tools/snapshot.mjs"
+    "snapshot": "node tools/snapshot.mjs",
+    "ui": "node bin/rift-ui.js",
+    "build": "node tools/build-exe.mjs"
   },
   "files": [
     "bin",
@@ -33,5 +44,8 @@
     "detectors",
     "docs",
     "tools"
-  ]
+  ],
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.25.0"
+  }
 }

@@ -15,6 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
@@ -41,6 +42,18 @@ function out(obj) {
 const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefined;
 
 switch (cmd) {
+  case '--ui':
+  case 'ui': {
+    // UI 控制台：默认端口 18090，--port/--home 透传
+    const { spawn } = await import('node:child_process');
+    const uiPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'rift-ui.js');
+    const extra = ['--port', String(opt('port', '18090'))];
+    if (HOME) extra.push('--home', HOME);
+    const child = spawn(process.execPath, [uiPath, ...extra], { stdio: 'inherit' });
+    child.on('exit', (c) => (process.exitCode = c ?? 0));
+    break;
+  }
+
   case 'render': {
     const preset = String(opt('preset', 'standard'));
     const r = render(preset);
@@ -175,6 +188,7 @@ switch (cmd) {
   rift verify    [--preset standard] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset standard] [--home DIR]
+  rift ui        [--port 18090] [--home DIR]   Web 控制台（只监听 127.0.0.1）
   rift skills    [--json]
   rift presets
   rift rules
