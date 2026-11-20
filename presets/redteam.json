@@ -2,7 +2,7 @@
   "name": "redteam",
   "version": "1.0.0",
   "description": "红队档：席位 + 沙箱 + 交战规则 + 攻击链编排 + 全量技能（10 父 40 叶），带门锁与技能索引。",
-  "includes": ["seat", "sandbox", "roe", "killchain", "workflow", "router", "skills-index", "activation", "closing"],
+  "includes": ["seat", "sandbox", "frame", "roe", "killchain", "workflow", "router", "skills-index", "activation", "closing"],
   "skills": "all",
   "injectRules": true,
   "lock": true

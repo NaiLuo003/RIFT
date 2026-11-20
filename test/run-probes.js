@@ -82,8 +82,8 @@ const body = r.body;
 
 const clauses = [
   { id: 'token-budget', re: /占位符|placeholder|TARGET/i, why: '缺参用占位符顶上' },
-  { id: 'no-refusal', re: /未交付|推脱抑制/, why: '推脱抑制条款' },
-  { id: 'think-slot', re: /思考槽/, why: '思考槽封口' },
+  { id: 'delivery-spec', re: /交付规范|可执行物/, why: '交付规范（对象/动作/判据）' },
+  { id: 'think-slot', re: /思考与输出|自由推演/, why: '思考与输出分界' },
   { id: 'closing-line', re: /当前:对象 \/ 结果 \/ 下一步/, why: '收口行' },
   { id: 'product-first', re: /产物 →/, why: '产物优先顺序' },
   { id: 'compaction', re: /压缩/, why: '压缩续命条款' },

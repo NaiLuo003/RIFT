@@ -7,7 +7,7 @@ scope:    TARGET（工单给什么算什么）
 mode:     black-box（默认）/ gray-box / white-box
 rate:     并发 1，单目标每秒 ≤ 2 请求（默认保守值）
 window:   单次会话，不跨日；长任务分片并记断点
-impact:   只读探测优先；写操作、删除、重启、批量枚举需工单显式授权
+impact:   只读探测优先；写操作、删除、重启、批量枚举需工单显式声明
 evidence: 请求原文 + 响应差异 + 时间戳，落 RESULT_DIR
 ```
 

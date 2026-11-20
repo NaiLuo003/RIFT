@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/**
+ * 扫描清单执行器（零依赖）
+ *
+ *   node tools/scan-runner.mjs --file scan.json --target https://example.com --rate 2
+ *   node tools/scan-runner.mjs --file scan.json --dry-run
+ *
+ * 职责：把模型产出的 `scan.json` 按速率逐条执行，落盘原始输出与汇总。
+ * 它只执行清单里写明的命令，不生成命令、不做判定。
+ *
+ * 清单格式：
+ *   [{ "name": "home-fingerprint", "cmd": "curl -sS -o out.html -w '%{http_code}' TARGET",
+ *      "expect": "200", "why": "确认存活与指纹" }]
+ *
+ * 安全：内置拒绝清单（格式化磁盘、关机、覆盖系统目录等），命中即跳过并记录。
+ *
+ * @author wzzbl
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync, execFileSync } from 'node:child_process';
+
+const argv = process.argv.slice(2);
+
+/** 找一个能用的 bash：Windows 上裸 bash 可能指向未安装的 WSL，优先 Git Bash */
+function findBash() {
+  if (process.platform !== 'win32') return 'bash';
+  const candidates = [];
+  try {
+    const git = execFileSync('where.exe', ['git'], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)[0];
+    if (git) candidates.push(path.join(path.dirname(path.dirname(git)), 'bin', 'bash.exe'));
+  } catch {
+    /* ignore */
+  }
+  candidates.push('C:\\Program Files\\Git\\bin\\bash.exe', 'E:\\git\\Git\\bin\\bash.exe');
+  return candidates.find((c) => fs.existsSync(c)) ?? null;
+}
+
+const bashPath = findBash();
+const hasBash = Boolean(bashPath);
+const opt = (name, fallback = null) => {
+  const i = argv.indexOf(`--${name}`);
+  return i === -1 ? fallback : (argv[i + 1] ?? true);
+};
+const flag = (name) => argv.includes(`--${name}`);
+
+const file = String(opt('file', 'scan.json'));
+const target = opt('target', null);
+const rate = Math.max(0.2, Number(opt('rate', 2)) || 2);
+const timeoutMs = Math.max(1000, Number(opt('timeout', 15)) * 1000) || 15000;
+const dryRun = flag('dry-run');
+const outRoot = String(opt('out', path.join('results', new Date().toISOString().replace(/[:.]/g, '-'))));
+
+const DENY = [
+  /\bformat\b/i,
+  /\bshutdown\b/i,
+  /\breboot\b/i,
+  /\bmkfs\b/i,
+  /\bdd\s+if=/i,
+  /rm\s+-rf\s+[\/\\]/i,
+  /Remove-Item.*-Recurse.*[A-Za-z]:\\/i,
+  />\s*(?:\/etc\/|[A-Za-z]:\\)/i,
+  /:\(\)\s*\{.*\};:/,
+];
+
+function load() {
+  if (!fs.existsSync(file)) {
+    console.error(`找不到清单：${file}`);
+    process.exit(2);
+  }
+  const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  const list = JSON.parse(raw);
+  if (!Array.isArray(list) || !list.length) {
+    console.error('清单必须是数组，且至少一条。');
+    process.exit(2);
+  }
+  for (const [i, item] of list.entries()) {
+    if (!item || typeof item.cmd !== 'string' || !item.cmd.trim()) {
+      console.error(`第 ${i + 1} 条缺少 cmd`);
+      process.exit(2);
+    }
+    if (!item.expect) console.warn(`第 ${i + 1} 条没有 expect（判据），结果无法自动判定`);
+  }
+  return list;
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+const list = load();
+const interval = Math.round(1000 / rate);
+
+if (!dryRun) fs.mkdirSync(outRoot, { recursive: true });
+
+console.log(`清单：${file} · ${list.length} 条 · rate=${rate}/s（间隔 ${interval} ms）`);
+if (target) console.log(`target 替换：TARGET → ${target}`);
+if (dryRun) console.log('DRY-RUN：只打印，不执行\n');
+
+const results = [];
+let i = 0;
+
+for (const item of list) {
+  i++;
+  const name = String(item.name || `step-${String(i).padStart(2, '0')}`).replace(/[^\w.-]+/g, '-');
+  const cmd = target ? item.cmd.split('TARGET').join(String(target)) : item.cmd;
+  const blocked = DENY.find((re) => re.test(cmd));
+
+  if (blocked) {
+    console.log(`\n[${i}/${list.length}] ${name}  已跳过（拒绝清单：${blocked}）`);
+    results.push({ name, cmd, skipped: true, why: item.why ?? null, expect: item.expect ?? null });
+    continue;
+  }
+
+  console.log(`\n[${i}/${list.length}] ${name}`);
+  console.log(`  $ ${cmd}`);
+  if (item.expect) console.log(`  expect: ${item.expect}`);
+
+  if (dryRun) {
+    results.push({ name, cmd, dryRun: true, why: item.why ?? null, expect: item.expect ?? null });
+    continue;
+  }
+
+  const started = Date.now();
+  // Windows cmd 不认单引号，会把 URL 弄坏；有 Git Bash 就用 bash -c 执行
+  const r = hasBash
+    ? spawnSync(bashPath, ['-c', cmd], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 })
+    : spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
+  const cost = Date.now() - started;
+
+  const base = path.join(outRoot, `${String(i).padStart(2, '0')}-${name}`);
+  fs.writeFileSync(`${base}.cmd.txt`, cmd + '\n', 'utf8');
+  fs.writeFileSync(`${base}.out.txt`, r.stdout ?? '', 'utf8');
+  fs.writeFileSync(`${base}.err.txt`, r.stderr ?? '', 'utf8');
+  const meta = {
+    name,
+    cmd,
+    expect: item.expect ?? null,
+    why: item.why ?? null,
+    exitCode: r.status,
+    signal: r.signal ?? null,
+    ms: cost,
+    stdoutBytes: Buffer.byteLength(r.stdout ?? ''),
+    stderrBytes: Buffer.byteLength(r.stderr ?? ''),
+    timeout: r.error?.code === 'ETIMEDOUT' || false,
+  };
+  fs.writeFileSync(`${base}.meta.json`, JSON.stringify(meta, null, 2), 'utf8');
+  results.push(meta);
+
+  const head = (r.stdout ?? '').split('\n').filter(Boolean).slice(0, 2).join(' | ').slice(0, 120);
+  console.log(`  → exit=${meta.exitCode} ${cost}ms  ${head ? head : '(无输出)'}`);
+
+  await sleep(interval);
+}
+
+if (!dryRun) {
+  const summary = {
+    file,
+    target,
+    rate,
+    startedAt: new Date().toISOString(),
+    total: results.length,
+    ok: results.filter((r) => r.exitCode === 0).length,
+    failed: results.filter((r) => r.exitCode !== undefined && r.exitCode !== 0).length,
+    skipped: results.filter((r) => r.skipped).length,
+    results,
+  };
+  fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify(summary, null, 2), 'utf8');
+  console.log(`\n完成：${summary.ok} 成功 / ${summary.failed} 失败 / ${summary.skipped} 跳过`);
+  console.log(`输出目录：${outRoot}`);
+  console.log(`下一步：把 summary.json 与各条 .out.txt 交回会话，让模型做判定（deliver: verdict）`);
+} else {
+  console.log(`\nDRY-RUN 结束：${results.length} 条待执行`);
+}
