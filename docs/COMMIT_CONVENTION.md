@@ -119,7 +119,7 @@ Refs: #42
 | `fix` / `perf` / `refactor` | patch |
 | 其余 | 不发版（可随下一次一起发） |
 
-当前版本在 `package.json` 与 `lib/render.js` 的 `META.VERSION` 两处，发版时同步改。
+版本号单一事实来源是 `package.json`（`lib/render.js` 的 `META.VERSION` 自动读取，勿改回硬编码）。发版改完版本后跑 `npm run check-sync`，校验 CHANGELOG、examples 生成物与版本一致。
 
 ---
 
