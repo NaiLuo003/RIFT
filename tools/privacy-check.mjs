@@ -54,7 +54,7 @@ const RULES = [
   // 目标站实名：实测文档里的域名应写 TARGET 占位符，不写真站
   {
     id: 'real-domain',
-    re: /\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:cn|com|net|org|io|top|xyz|vip|site|cc|me)\b/gi,
+    re: /(?<!\\u0*3)(?<!\\u0*4)(?:\b(?:https?:\/\/)?(?:[a-z0-9-]{3,}\.)+(?:cn|com|net|org|io|top|xyz|vip|site|cc|me)\b)/gi,
     why: '疑似真实域名（实测目标应写 TARGET）',
     allow: [
       /example\.(com|org|net)/i, /\b(?:github|nodejs|npmjs|w3|anthropic|claude)\.(?:com|org|ai|io)/i,
@@ -62,6 +62,8 @@ const RULES = [
       /<[^>]*>/, /\bTARGET\b/, /yourname/i, /debian\.org/, /golang\.org/,
       /localhost/i, /\.test$/i, /\btest\.com\b/, /feross\.org/, /patreon\.com/, /gnu\.org/, /sqlite\.org/,
       /opencollective\.com/, /sentry\.io/, /sponsors\.openjsf\.org/,
+      // 技术术语：.NET / .IO 是框架与扩展名，不是域名
+      /(?:\\u3001|、|\s|\()\s*\.NET/i, /\.NET\b/, /(?:JSON|XML|YAML|TOML)\.net/i, /\.io$/i, /^\.(?:NET|IO|so|org)$/i,
     ],
   },
 ];
