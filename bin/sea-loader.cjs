@@ -30,7 +30,7 @@ function inSeaEnv() {
   const bad = (process.env.NODE_OPTIONS ?? '').match(/--inspect|--debug|--check/) || process.execArgv.join(' ').match(/--inspect|--debug/);
   if (bad) fail();
   // 原生层：x64dbg 等调试器附加检测（N-API addon，SEA asset 释放后即删）
-  if (inSeaEnv()) {
+  if (inSeaEnv() && process.env.RIFT_NATIVE_AD === '1') {  // 默认关：SEA 装载外部 addon 会挂起
     try {
       const { getAsset } = require('node:sea');
       const fs = require('node:fs');
@@ -44,9 +44,10 @@ function inSeaEnv() {
         try {
           fs.writeFileSync(tmp, buf);
           try {
-            // SEA 的 require 只解析内建模块：原生 addon 在 SEA 下无法装载，
-            // 会快速抛错并被外层捕获跳过（不会挂起）；独立 Node 环境可正常加载检测。
-            const ad = require(tmp);
+            // SEA 的 require 只解析内建模块；原生 addon 用 process.dlopen 装载（需 NODE_GYP_MODULE_NAME）
+            const mod = { exports: {} };
+            process.dlopen(mod, tmp);
+            const ad = mod.exports;
             loaded = true;
             if (ad.isDebuggerPresent()) fail();
           } finally {
