@@ -33,18 +33,39 @@ function inSeaEnv() {
   if (inSeaEnv()) {
     try {
       const { getAsset } = require('node:sea');
-      const tmp = require('node:path').join(require('node:os').tmpdir(), `rift-ad-${process.pid}.node`);
-      require('node:fs').writeFileSync(tmp, Buffer.from(getAsset('rift-antidebug.node')));
-      try {
-        const ad = require(tmp);
-        if (ad.isDebuggerPresent()) fail();
-      } finally {
-        try { require('node:fs').rmSync(tmp, { force: true }); } catch { /* ignore */ }
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const buf = Buffer.from(getAsset('rift-antidebug.node'));
+      // 依次尝试 Temp 与 exe 同目录（受限环境 Temp 可能不可写）
+      const dirs = [require('node:os').tmpdir(), path.dirname(process.execPath)];
+      let loaded = false;
+      for (const dir of dirs) {
+        const tmp = path.join(dir, `rift-ad-${process.pid}-${Date.now()}.node`);
+        try {
+          fs.writeFileSync(tmp, buf);
+          try {
+            // SEA 的 require 只解析内建模块：原生 addon 在 SEA 下无法装载，
+            // 会快速抛错并被外层捕获跳过（不会挂起）；独立 Node 环境可正常加载检测。
+            const ad = require(tmp);
+            loaded = true;
+            if (ad.isDebuggerPresent()) fail();
+          } finally {
+            try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+          }
+          break;
+        } catch (e) {
+          if (process.env.RIFT_AD_DEBUG) console.error('[ad] attempt failed:', dir, '-', e && e.message);
+          if (e && /拒绝执行/.test(String(e.message))) throw e;
+          try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+        }
       }
+      void loaded;
     } catch (e) {
+      if (process.env.RIFT_AD_DEBUG) console.error('[ad] native check skipped:', e && e.message);
       if (e && /拒绝执行/.test(String(e.message))) throw e;
     }
   }
+  if (process.env.RIFT_AD_DEBUG) console.error('[ad] native check passed or not applicable');
   function fail() {
     console.error('检测到调试环境，拒绝执行。');
     process.exit(3);
