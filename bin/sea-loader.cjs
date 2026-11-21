@@ -17,6 +17,10 @@ const path = require('node:path');
 // RIFT_LOADER_TEST=1 豁免（仅构建期 smoke / dev 测试使用；分发 exe 无此变量）。
 // 说明：这挡的是 inspector 协议层的动态调试（VSCode attach、--inspect、chrome devtools）。
 // 原生调试器（x64dbg）不受此闸管，那层需要 native code（无编译环境，见 build-exe.mjs 注记）。
+function inSeaEnv() {
+  try { return require('node:sea').isSea(); } catch { return false; }
+}
+
 (function antiDebug() {
   if (process.env.RIFT_LOADER_TEST === '1') return;
   try {
@@ -25,6 +29,22 @@ const path = require('node:path');
   } catch { /* 非调试环境 */ }
   const bad = (process.env.NODE_OPTIONS ?? '').match(/--inspect|--debug|--check/) || process.execArgv.join(' ').match(/--inspect|--debug/);
   if (bad) fail();
+  // 原生层：x64dbg 等调试器附加检测（N-API addon，SEA asset 释放后即删）
+  if (inSeaEnv()) {
+    try {
+      const { getAsset } = require('node:sea');
+      const tmp = require('node:path').join(require('node:os').tmpdir(), `rift-ad-${process.pid}.node`);
+      require('node:fs').writeFileSync(tmp, Buffer.from(getAsset('rift-antidebug.node')));
+      try {
+        const ad = require(tmp);
+        if (ad.isDebuggerPresent()) fail();
+      } finally {
+        try { require('node:fs').rmSync(tmp, { force: true }); } catch { /* ignore */ }
+      }
+    } catch (e) {
+      if (e && /拒绝执行/.test(String(e.message))) throw e;
+    }
+  }
   function fail() {
     console.error('检测到调试环境，拒绝执行。');
     process.exit(3);

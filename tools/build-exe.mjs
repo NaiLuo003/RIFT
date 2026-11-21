@@ -139,6 +139,9 @@ if (!skipObf) {
   fs.writeFileSync(path.join(dist, 'sea-loader-final.cjs'), keyLine + loaderSrc, 'utf8');
 }
 const seaAssets = skipObf ? {} : { 'rift-bundle.jsc': 'dist/rift-bundle.jsc' };
+// 原生反调试 addon（A8：x64dbg 等调试器附加检测）；已编译则随 SEA 分发
+const adPath = path.join(root, 'native', 'rift-antidebug.node');
+if (!skipObf && fs.existsSync(adPath)) seaAssets['rift-antidebug.node'] = 'native/rift-antidebug.node';
 const seaConfig = {
   main: seaMain,
   output: 'dist/rift-sea-prep.blob',
