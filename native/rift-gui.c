@@ -179,9 +179,30 @@ static void doInstall(int dry) {
   wchar_t detail[256];
   wsprintfW(detail, dry ? L"[试运行] 将写入 %d 项 · %d KB" : L"写入 %d 项 · %d KB", wrote, bytes / 1024);
   logLine(dry ? L"试运行" : L"注入", detail);
-  wchar_t r[1024];
-  if (dry) wsprintfW(r, L"试运行完成：将写入 %d 项，%d KB（未落盘）。", wrote, bytes / 1024);
-  else wsprintfW(r, L"注入成功：写入 %d 项，%d KB。\r\n\r\n激活词：开缝（控制词 RIFT//OPEN）\r\n在 Claude Code 中输入「开缝」应返回激活页；常规工单会直接执行。\r\n可点「落地校验」确认 13 项检查，或点「注入测试」查看每个文件清单。", wrote, bytes / 1024);
+  wchar_t r[1400];
+  if (dry) {
+    wsprintfW(r, L"试运行完成：将写入 %d 项，%d KB（未落盘）。", wrote, bytes / 1024);
+  } else {
+    /* 写入后立即做一次落地校验，把结果并进提示 */
+    char vout[8192]; char vbody[256];
+    int pass = 0; char score[32] = "";
+    wsprintfA(vbody, "{\"preset\":\"%s\"}", gPreset);
+    if (httpReq(L"POST", L"/api/verify", vbody, vout, sizeof(vout))) {
+      pass = strstr(vout, "\"ok\":true") != NULL;
+      findKeyStr(vout, "score", score, sizeof(score));
+      wchar_t wscore[64]; utf8ToW(score, wscore, 64);
+      wchar_t d[160]; wsprintfW(d, L"落地校验 %s %s", pass ? L"PASS" : L"FAIL", wscore);
+      logLine(L"校验", d);
+    }
+    char hout[4096]; char homePath[512] = "";
+    if (httpReq(L"GET", L"/api/state", NULL, hout, sizeof(hout))) findKeyStr(hout, "home", homePath, sizeof(homePath));
+    wchar_t whome[512]; utf8ToW(homePath, whome, 512);
+    wsprintfW(r, L"注入成功：写入 %d 项，%d KB。\r\n\r\n落点：%s\r\n落地校验：%s %hs\r\n\r\n"
+                 L"激活词：开缝（控制词 RIFT//OPEN）\r\n在 Claude Code 中输入「开缝」应返回激活页；常规工单会直接执行。\r\n"
+                 L"提示：已开启的 Claude Code 会话不会热加载，新开会话后生效。\r\n"
+                 L"点「注入测试」可查看每个已注入文件的路径与哈希。",
+              wrote, bytes / 1024, whome, pass ? L"PASS" : L"FAIL", score);
+  }
   setResult(r);
   refreshState();
 }
@@ -212,7 +233,8 @@ static void doUninstall(void) {
   char out[16384];
   if (!httpReq(L"POST", L"/api/uninstall", "{\"purge\":true}", out, sizeof(out))) { logLine(L"卸载", L"请求失败"); return; }
   logLine(L"卸载", L"完成（含清理）");
-  setResult(L"卸载完成：标记块已摘除，启用前原件已还原，本项目目录已清理。");
+  setResult(L"卸载完成：RIFT 标记块已摘除，启用前原件已还原，skills/rift-* 与备份已清理。\r\n"
+            L"已开启的 Claude Code 会话不会热加载，新开会话后恢复原状。");
   refreshState();
 }
 
@@ -323,6 +345,10 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return 0;
     case WM_COMMAND: {
       int id = LOWORD(wp);
+      if (id >= ID_INSTALL && id <= ID_UNINSTALL && !serverReady()) {
+        logLine(L"操作", L"服务尚未就绪，请稍候 1-2 秒再试");
+        return 0;
+      }
       if (id >= ID_PRESET_LITE && id <= ID_PRESET_REDTEAM) {
         CheckRadioButton(hwnd, ID_PRESET_LITE, ID_PRESET_REDTEAM, id);
         lstrcpynA(gPreset, id == ID_PRESET_LITE ? "lite" : id == ID_PRESET_STANDARD ? "standard" : id == ID_PRESET_ULTRA ? "ultra" : "redteam", sizeof(gPreset));
