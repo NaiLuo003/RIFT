@@ -13,8 +13,7 @@
     "assets": [
       "templates/**/*",
       "presets/*.json",
-      "detectors/*",
-      "bin/rift-ui.html"
+      "detectors/*"
     ],
     "outputPath": "dist"
   },

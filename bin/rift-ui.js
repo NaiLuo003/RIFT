@@ -1,5 +1,5 @@
 /**
- * RIFT UI 控制台（零依赖，Node 内置 HTTP + 单页 Web）
+ * RIFT 控制台 API 服务（零依赖；供原生桌面客户端调用）
  *
  *   node bin/rift-ui.js [--port 18090] [--home DIR]
  *
@@ -20,15 +20,13 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { claudeHome, layout, resourceRoot } from '../lib/paths.js';
-import { memList, memRead } from '../lib/enc-resources.js';
+import { memList } from '../lib/enc-resources.js';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => {
@@ -235,33 +233,13 @@ async function api(req, res, pathname) {
   return json(res, 404, { ok: false, error: 'unknown endpoint' });
 }
 
-/** 单页控制台：加密态从内存 FS 读；否则 exe 同目录 resources/；最后回落源码目录 */
-function page() {
-  if (resourceRoot() === 'memfs://') {
-    const s = memRead('rift-ui.html');
-    if (s !== null) return s;
-  }
-  for (const c of [
-    path.join(resourceRoot(), 'bin', 'rift-ui.html'),
-    path.join(resourceRoot(), 'rift-ui.html'),
-    path.join(path.dirname(fileURLToPath(import.meta.url)), 'rift-ui.html'),
-  ]) {
-    if (fs.existsSync(c)) return fs.readFileSync(c, 'utf8');
-  }
-  return '<h1>rift-ui.html 缺失</h1>';
-}
-
 /** 可被 import 复用（SEA bundle 入口直接调用 startUi，不走子进程） */
 export function startUi({ port = 18090, home } = {}) {
   if (home) HOME_OVERRIDE = home;
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, `http://127.0.0.1:${port}`).pathname;
     if (pathname.startsWith('/api/')) return api(req, res, pathname);
-    if (pathname === '/' || pathname === '/index.html') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(page());
-    }
-    res.writeHead(404).end('not found');
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('RIFT 仅提供本机 /api/*（桌面客户端使用）');
   });
   return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () => {

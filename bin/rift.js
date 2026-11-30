@@ -220,7 +220,7 @@ switch (cmd) {
   rift verify    [--preset standard] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset standard] [--home DIR]
-  rift ui        [--port 18090] [--home DIR]   Web 控制台（只监听 127.0.0.1）
+  rift ui        [--port 18090] [--home DIR]   控制台 API 服务（桌面客户端使用，仅 127.0.0.1）
   rift skills    [--json]
   rift presets
   rift rules
