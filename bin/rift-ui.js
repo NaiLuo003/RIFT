@@ -19,6 +19,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { render, loadPreset, META } from '../lib/render.js';
@@ -102,6 +103,36 @@ function currentState(home) {
   return state;
 }
 
+
+/** 已注入文件清单：主文件/规则块内的文件 + skills/rift-* 全量，含字节数与 sha256 前 12 位 */
+function injectedFiles(home) {
+  const L = layout(home);
+  const rows = [];
+  const add = (p, rel) => {
+    try {
+      const buf = fs.readFileSync(p);
+      const st = fs.statSync(p);
+      const hash = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
+      rows.push(`${rel.padEnd(46)} ${String(st.size).padStart(8)} B  ${hash}`);
+    } catch { /* skip */ }
+  };
+  try {
+    const text = fs.readFileSync(L.mainFile, 'utf8');
+    if (/<!--\s*RIFT-CLAUDE:BEGIN/.test(text)) add(L.mainFile, 'CLAUDE.md');
+  } catch { /* none */ }
+  const rules = path.join(L.rulesDir, 'rift-seat.md');
+  try {
+    if (/<!--\s*RIFT-RULES:BEGIN/.test(fs.readFileSync(rules, 'utf8'))) add(rules, 'rules/rift-seat.md');
+  } catch { /* none */ }
+  try {
+    for (const d of fs.readdirSync(L.skillsDir).sort()) {
+      if (!d.startsWith('rift-')) continue;
+      add(path.join(L.skillsDir, d, 'SKILL.md'), `skills/${d}/SKILL.md`);
+    }
+  } catch { /* none */ }
+  return rows;
+}
+
 async function api(req, res, pathname) {
   const home = homeOf();
 
@@ -168,8 +199,12 @@ async function api(req, res, pathname) {
     const body = await readBody(req);
     const r = scan({ home, deep: Boolean(body.deep) });
     log('注入测试（扫描）', `${r.scanned} 文件 · 自家块 ${r.summary.own} · 他方特征 ${r.summary.foreign}`, r.summary.clean);
+    const rows = injectedFiles(home);
+    const extra = rows.length
+      ? `\n\n已注入文件（${rows.length}）：\n${rows.join('\n')}\n\n激活词：开缝（控制词 RIFT//OPEN）——在 Claude Code 输入「开缝」应返回激活页；常规工单会直接执行。`
+      : '\n\n当前未检测到已注入文件（先执行一键注入）。';
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(scanReport(r));
+    return res.end(scanReport(r) + extra);
   }
 
   if (req.method === 'POST' && pathname === '/api/verify') {

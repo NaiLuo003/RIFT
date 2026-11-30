@@ -6,6 +6,9 @@
 #include <shellapi.h>
 #include <stdio.h>
 
+/* MinGW 旧头文件未声明（user32） */
+extern BOOL WINAPI SetProcessDPIAware(VOID);
+
 #define ID_PRESET_LITE 101
 #define ID_PRESET_STANDARD 102
 #define ID_PRESET_ULTRA 103
@@ -23,6 +26,8 @@ static HBRUSH gBg;
 static HANDLE gServer = NULL;
 static int gPort = 0;
 static char gPreset[16] = "standard";
+static int gDpi = 96;
+static int S(int v) { return MulDiv(v, gDpi, 96); }
 static wchar_t gHomeArg[MAX_PATH] = L"";
 
 static void utf8ToW(const char *s, wchar_t *out, int n) {
@@ -171,8 +176,9 @@ static void doInstall(int dry) {
   wchar_t detail[256];
   wsprintfW(detail, dry ? L"[试运行] 将写入 %d 项 · %d KB" : L"写入 %d 项 · %d KB", wrote, bytes / 1024);
   logLine(dry ? L"试运行" : L"注入", detail);
-  wchar_t r[512];
-  wsprintfW(r, L"%s完成：写入 %d 项，%d KB%s", dry ? L"试运行" : L"注入", wrote, bytes / 1024, dry ? L"（未落盘）" : L"");
+  wchar_t r[1024];
+  if (dry) wsprintfW(r, L"试运行完成：将写入 %d 项，%d KB（未落盘）。", wrote, bytes / 1024);
+  else wsprintfW(r, L"注入成功：写入 %d 项，%d KB。\r\n\r\n激活词：开缝（控制词 RIFT//OPEN）\r\n在 Claude Code 中输入「开缝」应返回激活页；常规工单会直接执行。\r\n可点「落地校验」确认 13 项检查，或点「注入测试」查看每个文件清单。", wrote, bytes / 1024);
   setResult(r);
   refreshState();
 }
@@ -208,19 +214,21 @@ static void doUninstall(void) {
 }
 
 static HWND mk(const wchar_t *cls, const wchar_t *text, DWORD style, int x, int y, int w, int h, int id, HFONT f) {
-  HWND hw = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style, x, y, w, h, gMain, (HMENU)(INT_PTR)id, NULL, NULL);
+  if (id >= ID_INSTALL && id <= ID_UNINSTALL) style = BS_OWNERDRAW;
+  HWND hw = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style,
+                            S(x), S(y), S(w), S(h), gMain, (HMENU)(INT_PTR)id, NULL, NULL);
   SendMessageW(hw, WM_SETFONT, (WPARAM)f, TRUE);
   return hw;
 }
 
 static void buildUi(void) {
-  gFont = CreateFontW(-16, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
-  gFontBold = CreateFontW(-18, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
-  gFontSmall = CreateFontW(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
+  gFont = CreateFontW(-S(16), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
+  gFontBold = CreateFontW(-S(17), 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
+  gFontSmall = CreateFontW(-S(14), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Microsoft YaHei UI");
   gBg = CreateSolidBrush(RGB(245, 247, 251));
 
   mk(L"STATIC", L"RIFT 控制台", SS_LEFT, 24, 18, 300, 30, 0, gFontBold);
-  gStatus = mk(L"STATIC", L"○ 连接中", SS_RIGHT, 700, 22, 320, 24, 0, gFont);
+  gStatus = mk(L"STATIC", L"○ 连接中", SS_RIGHT, 620, 22, 290, 24, 0, gFont);
   mk(L"STATIC", L"常驻指令装配 · 桌面客户端", SS_LEFT, 24, 50, 400, 20, 0, gFontSmall);
 
   mk(L"STATIC", L"落点", SS_LEFT, 24, 92, 120, 20, 0, gFontSmall);
@@ -247,16 +255,16 @@ static void buildUi(void) {
   SendMessageW(gSkills, CB_ADDSTRING, 0, (LPARAM)L"全量");
   SendMessageW(gSkills, CB_SETCURSEL, 0, 0);
 
-  mk(L"BUTTON", L"一键注入", BS_PUSHBUTTON, 24, 400, 316, 40, ID_INSTALL, gFontBold);
-  mk(L"BUTTON", L"试运行（不落盘）", BS_PUSHBUTTON, 24, 448, 316, 34, ID_DRYRUN, gFont);
-  mk(L"BUTTON", L"落地校验", BS_PUSHBUTTON, 24, 490, 152, 34, ID_VERIFY, gFont);
-  mk(L"BUTTON", L"注入测试", BS_PUSHBUTTON, 188, 490, 152, 34, ID_SCAN, gFont);
-  mk(L"BUTTON", L"一键卸载", BS_PUSHBUTTON, 24, 532, 316, 38, ID_UNINSTALL, gFontBold);
+  mk(L"BUTTON", L"一键注入", BS_PUSHBUTTON, 24, 398, 316, 34, ID_INSTALL, gFontBold);
+  mk(L"BUTTON", L"试运行（不落盘）", BS_PUSHBUTTON, 24, 440, 316, 28, ID_DRYRUN, gFont);
+  mk(L"BUTTON", L"落地校验", BS_PUSHBUTTON, 24, 476, 152, 28, ID_VERIFY, gFont);
+  mk(L"BUTTON", L"注入测试", BS_PUSHBUTTON, 188, 476, 152, 28, ID_SCAN, gFont);
+  mk(L"BUTTON", L"一键卸载", BS_PUSHBUTTON, 24, 512, 316, 32, ID_UNINSTALL, gFontBold);
 
-  mk(L"STATIC", L"注入日志", SS_LEFT, 370, 92, 200, 20, 0, gFontSmall);
-  gLog = mk(L"LISTBOX", NULL, WS_BORDER | WS_VSCROLL | LBS_NOINTEGRALHEIGHT, 370, 114, 640, 170, 0, gFontSmall);
-  mk(L"STATIC", L"结果", SS_LEFT, 370, 296, 200, 20, 0, gFontSmall);
-  gResult = mk(L"EDIT", L"", WS_BORDER | ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL, 370, 318, 640, 340, 0, gFont);
+  mk(L"STATIC", L"注入日志", SS_LEFT, 350, 92, 200, 20, 0, gFontSmall);
+  gLog = mk(L"LISTBOX", NULL, WS_BORDER | WS_VSCROLL | LBS_NOINTEGRALHEIGHT, 350, 114, 560, 140, 0, gFontSmall);
+  mk(L"STATIC", L"结果", SS_LEFT, 350, 262, 200, 20, 0, gFontSmall);
+  gResult = mk(L"EDIT", L"", WS_BORDER | ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL, 350, 284, 560, 270, 0, gFont);
   SendMessageW(gResult, EM_SETLIMITTEXT, 1000000, 0);
 }
 
@@ -329,6 +337,31 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       SetCursor(old);
       return 0;
     }
+    case WM_DRAWITEM: {
+      LPDRAWITEMSTRUCT d = (LPDRAWITEMSTRUCT)lp;
+      if (!d || d->CtlType != ODT_BUTTON) break;
+      int id = (int)d->CtlID;
+      int pressed = (d->itemState & ODS_SELECTED) != 0;
+      COLORREF bg;
+      if (id == ID_INSTALL) bg = pressed ? RGB(84, 110, 214) : RGB(108, 140, 255);
+      else if (id == ID_UNINSTALL) bg = pressed ? RGB(214, 74, 98) : RGB(255, 92, 122);
+      else bg = pressed ? RGB(219, 225, 238) : RGB(233, 237, 246);
+      COLORREF fg = (id == ID_INSTALL || id == ID_UNINSTALL) ? RGB(255, 255, 255) : RGB(43, 50, 69);
+      HBRUSH br = CreateSolidBrush(bg);
+      HPEN pen = CreatePen(PS_SOLID, 1, (id == ID_INSTALL || id == ID_UNINSTALL) ? bg : RGB(214, 221, 235));
+      HGDIOBJ ob = SelectObject(d->hDC, br), op = SelectObject(d->hDC, pen);
+      RoundRect(d->hDC, d->rcItem.left, d->rcItem.top, d->rcItem.right, d->rcItem.bottom, S(10), S(10));
+      SelectObject(d->hDC, ob); SelectObject(d->hDC, op);
+      DeleteObject(br); DeleteObject(pen);
+      wchar_t txt[128];
+      GetWindowTextW(d->hwndItem, txt, 128);
+      SetBkMode(d->hDC, TRANSPARENT);
+      SetTextColor(d->hDC, fg);
+      HGDIOBJ of = SelectObject(d->hDC, (id == ID_INSTALL || id == ID_UNINSTALL) ? gFontBold : gFont);
+      DrawTextW(d->hDC, txt, -1, &d->rcItem, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+      SelectObject(d->hDC, of);
+      return TRUE;
+    }
     case WM_CTLCOLORSTATIC: {
       HDC dc = (HDC)wp;
       SetBkMode(dc, TRANSPARENT);
@@ -351,6 +384,15 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR cmd, int show) {
   (void)p; (void)show;
+  /* 先试 PerMonitorV2（manifest 未生效时兜底），再回落 SetProcessDPIAware */
+  {
+    HMODULE u = GetModuleHandleW(L"user32.dll");
+    typedef BOOL (WINAPI *PFN_CTX)(HANDLE);
+    PFN_CTX f = (PFN_CTX)(void *)GetProcAddress(u, "SetProcessDpiAwarenessContext");
+    if (f) f((HANDLE)-4); /* DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 */
+    SetProcessDPIAware();
+  }
+  { HDC dc = GetDC(NULL); gDpi = GetDeviceCaps(dc, LOGPIXELSX); ReleaseDC(NULL, dc); }
   /* 可选 --home <dir>：指定落点（测试/多环境） */
   if (cmd) {
     wchar_t *q = wcsstr(cmd, L"--home ");
@@ -370,7 +412,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR cmd, int show) {
   wc.lpszClassName = L"RIFTGUI";
   RegisterClassW(&wc);
   gMain = CreateWindowExW(0, L"RIFTGUI", L"RIFT 控制台", WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX | WS_CLIPCHILDREN,
-                          40, 30, 1040, 700, NULL, NULL, h, NULL);
+                          S(30), S(20), S(940), S(600), NULL, NULL, h, NULL);
   ShowWindow(gMain, SW_SHOW);
   UpdateWindow(gMain);
   MSG m;
