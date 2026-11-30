@@ -1,0 +1,9 @@
+{
+  "name": "rift-console-desktop",
+  "productName": "RIFT Console",
+  "version": "1.4.1",
+  "description": "RIFT 控制台桌面客户端",
+  "main": "main.js",
+  "author": "wzzbl",
+  "license": "MIT"
+}
