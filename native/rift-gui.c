@@ -19,6 +19,9 @@ extern BOOL WINAPI SetProcessDPIAware(VOID);
 #define ID_VERIFY 122
 #define ID_SCAN 123
 #define ID_UNINSTALL 124
+#ifndef EM_SETBKGNDCOLOR
+#define EM_SETBKGNDCOLOR (WM_USER + 67)
+#endif
 
 static HWND gMain, gStatus, gHome, gPresetLbl, gVerLbl, gSkillsLbl, gLog, gResult, gSkills;
 static HFONT gFont, gFontBold, gFontSmall;
@@ -264,7 +267,9 @@ static void buildUi(void) {
   mk(L"STATIC", L"注入日志", SS_LEFT, 350, 92, 200, 20, 0, gFontSmall);
   gLog = mk(L"LISTBOX", NULL, WS_BORDER | WS_VSCROLL | LBS_NOINTEGRALHEIGHT, 350, 114, 560, 140, 0, gFontSmall);
   mk(L"STATIC", L"结果", SS_LEFT, 350, 262, 200, 20, 0, gFontSmall);
-  gResult = mk(L"EDIT", L"", WS_BORDER | ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL, 350, 284, 560, 270, 0, gFont);
+  LoadLibraryW(L"Msftedit.dll");
+  gResult = mk(L"RICHEDIT50W", L"", WS_BORDER | ES_MULTILINE | ES_READONLY | WS_VSCROLL | ES_AUTOVSCROLL | ES_NOHIDESEL, 350, 284, 560, 270, 0, gFont);
+  SendMessageW(gResult, EM_SETBKGNDCOLOR, 0, (LPARAM)RGB(255, 255, 255));
   SendMessageW(gResult, EM_SETLIMITTEXT, 1000000, 0);
 }
 
