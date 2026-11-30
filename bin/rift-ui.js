@@ -156,6 +156,22 @@ async function api(req, res, pathname) {
     }
   }
 
+  if (req.method === 'POST' && pathname === '/api/verify-text') {
+    const body = await readBody(req);
+    const r = verify({ home, preset: String(body.preset ?? 'standard') });
+    log('校验', `${r.ok ? 'PASS' : 'FAIL'} ${r.score} · 预设 ${r.preset}`, r.ok);
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(report(r));
+  }
+
+  if (req.method === 'POST' && pathname === '/api/scan-text') {
+    const body = await readBody(req);
+    const r = scan({ home, deep: Boolean(body.deep) });
+    log('注入测试（扫描）', `${r.scanned} 文件 · 自家块 ${r.summary.own} · 他方特征 ${r.summary.foreign}`, r.summary.clean);
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(scanReport(r));
+  }
+
   if (req.method === 'POST' && pathname === '/api/verify') {
     const body = await readBody(req);
     const r = verify({ home, preset: String(body.preset ?? 'standard') });

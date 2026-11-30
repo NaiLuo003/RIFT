@@ -47,10 +47,8 @@
     "tools"
   ],
   "devDependencies": {
-    "@electron/packager": "^20.3.1",
     "@yao-pkg/pkg": "^6.25.0",
     "bytenode": "^2.1.0",
-    "electron": "^45.5.0",
     "esbuild": "^0.28.2",
     "javascript-obfuscator": "^5.10.1",
     "node-api-headers": "^1.9.0",
