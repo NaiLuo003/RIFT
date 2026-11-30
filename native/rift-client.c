@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <winhttp.h>
 #include <stdio.h>
+#include <shellapi.h>
 
 
 static void dbg(const char *msg) {
@@ -95,9 +96,18 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR cmd, int show) {
     MessageBoxW(NULL, L"窗口启动失败", L"RIFT", MB_ICONERROR); return 1;
   }
   dbg("edge spawned, waiting");
-  WaitForSingleObject(epi.hProcess, INFINITE);
-  dbg("edge exited");
-  TerminateProcess(pi.hProcess, 0);
+  DWORD w = WaitForSingleObject(epi.hProcess, 7000);
+  if (w == WAIT_TIMEOUT) {
+    dbg("edge window alive");
+    WaitForSingleObject(epi.hProcess, INFINITE);
+    TerminateProcess(pi.hProcess, 0);
+    CloseHandle(pi.hProcess); CloseHandle(pi.hThread); CloseHandle(epi.hProcess); CloseHandle(epi.hThread);
+    return 0;
+  }
+  dbg("edge app exited early, fallback to default browser");
+  wchar_t full[256]; wsprintfW(full, L"http://127.0.0.1:%d", port);
+  ShellExecuteW(NULL, L"open", full, NULL, NULL, SW_SHOWNORMAL);
+  Sleep(3000);
   CloseHandle(pi.hProcess); CloseHandle(pi.hThread); CloseHandle(epi.hProcess); CloseHandle(epi.hThread);
   return 0;
 }
