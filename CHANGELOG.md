@@ -24,6 +24,7 @@
 - `enable.bat` / `disable.bat` 优先用仓库源码 `node bin/rift.js`，分发目录无源码时回落 `rift-console.exe`。
 - 清理 GUI 代码、构建脚本、图标、空 `tmp/`、`dist` 中间产物与未使用依赖（`playwright` / `resedit` / `@yao-pkg/pkg` / `node-api-headers`）。
 - 新增 `test/install-guard.test.mjs`：未装拒绝、二次注入拒绝、settings 合并/还原、新建删除、策略禁用。
+- `pre-commit` 钩子运行 `check-sync`；版本校验覆盖 README 顶部、bat 横幅、ARCHITECTURE 示例与 examples，阻断漂移。
 
 ## 1.4.1 — 2026-11-15
 
