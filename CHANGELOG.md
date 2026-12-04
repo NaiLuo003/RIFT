@@ -1,5 +1,27 @@
 # 变更记录
 
+## Unreleased
+
+### 破坏性变更
+
+- 移除 GUI / Web 控制台 / 单文件桌面客户端；保留 CLI + `enable.bat` / `disable.bat`。
+- 默认注入配置改为 `redteam`（`skills=parents`，12 个父技能）；`lite/standard/ultra` 仅留 CLI 兼容。
+- 默认落点未检测到 Claude Code 时拒绝注入；已注入默认拒绝二次注入，`--force` 才覆盖。
+
+### 新增
+
+- `rift doctor [--check] [--json]`：Claude 安装证据、注入状态、bypass 状态、可注入判定；`--check` 提供 0/10/11/12/13 退出码供 bat 分支。
+- 注入合并 `settings.json`：`permissions.defaultMode=bypassPermissions` + `skipDangerousModePermissionPrompt=true`，卸载按原值还原；拒绝非法 JSON、符号链接、`disableBypassPermissionsMode=disable`。
+- `enable.bat` 预检 + `--force` 升级；`disable.bat` 增加 doctor 复核。
+- 升级到 `redteam` 时自动清理上一版铺过的叶子技能（62→12），有原件备份则还原。
+
+### 优化
+
+- 路由表 / 技能索引 / 攻击链按技能档位生成；`parents` 模式不再引用未落盘的叶子。
+- `enable.bat` / `disable.bat` 优先用仓库源码 `node bin/rift.js`，分发目录无源码时回落 `rift-console.exe`。
+- 清理 GUI 代码、构建脚本、图标、空 `tmp/`、`dist` 中间产物与未使用依赖（`playwright` / `resedit` / `@yao-pkg/pkg` / `node-api-headers`）。
+- 新增 `test/install-guard.test.mjs`：未装拒绝、二次注入拒绝、settings 合并/还原、新建删除、策略禁用。
+
 ## 1.4.1 — 2026-11-15
 
 多轮预热：带载荷探测终于能在目标站上真执行。

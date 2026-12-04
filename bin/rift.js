@@ -2,11 +2,14 @@
 /**
  * RIFT CLI
  *
- *   rift render   [--preset standard] [--out FILE] [--json]
- *   rift install  [--preset standard] [--home DIR] [--dry-run] [--force]
+ *   rift render   [--preset redteam] [--out FILE] [--json]
+ *   rift install  [--preset redteam] [--home DIR] [--dry-run] [--force]
  *   rift uninstall[--home DIR] [--dry-run] [--keep-skills]
- *   rift verify   [--preset standard] [--home DIR] [--json]
+ *   rift verify   [--preset redteam] [--home DIR] [--json]
  *   rift scan     [--home DIR] [--deep] [--json]
+ *   rift doctor   [--check] [--home DIR] [--json]
+ *   rift plan     [--preset redteam] [--home DIR]
+ *   rift assets   [--json]          SEA 内嵌资源（排障）
  *   rift skills   [--json]          列出技能注册表
  *   rift presets                    列出预设
  *   rift rules                      输出蓝队检测规则路径
@@ -14,13 +17,8 @@
  * @author wzzbl
  */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { startUi } from './rift-ui.js';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
@@ -28,31 +26,15 @@ import { scan, scanReport } from '../lib/scan.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
 import { memList, memRead } from '../lib/enc-resources.js';
+import { claudeEvidence, readRiftState, readSettings } from '../lib/claude.js';
 
 const isMemfs = () => resourceRoot() === 'memfs://';
 
 const argv = process.argv.slice(2);
-let cmd = argv[0] ?? 'help';
-
-/** 双击单文件 RIFT.exe（GUI 子系统）→ GUI；终端里 `rift` 无参数仍是帮助 */
-const exeName = path.basename(process.execPath).toLowerCase();
-if ((exeName === 'rift.exe' || exeName === 'rift')
-    && (argv.length === 0 || argv[0] === '--home' || argv[0] === '--port' || argv[0] === '--token')) {
-  cmd = 'gui';
-}
+const cmd = argv[0] ?? 'help';
 
 function flag(name) {
   return argv.includes(`--${name}`);
-}
-/** bundle / SEA 环境检测：RIFT_BUNDLED 由 esbuild banner 注入；SEA 里 node:sea 可用 */
-function isBundled() {
-  if (globalThis.RIFT_BUNDLED) return true;
-  try {
-    const { isSea } = createRequire(process.cwd() + '/')('node:sea');
-    return isSea();
-  } catch {
-    return false;
-  }
 }
 function opt(name, fallback) {
   const i = argv.indexOf(`--${name}`);
@@ -75,126 +57,19 @@ function seaAsset(name) {
   }
 }
 
-/** 从 SEA asset 释放 GUI（约 200KB）；缓存目录按内容哈希，命中则复用 */
-function extractGuiAsset() {
-  const buf = seaAsset('rift-gui.exe');
-  if (!buf) return null;
-  const hash = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
-  // RIFT_GUI_DIR 供测试/免安装场景覆盖；默认 %LOCALAPPDATA%，不可写时回落 %TEMP% / exe 同目录
-  const bases = [process.env.RIFT_GUI_DIR, process.env.LOCALAPPDATA, os.tmpdir(), path.dirname(process.execPath)].filter(Boolean);
-  let lastErr;
-  for (const base of bases) {
-    try {
-      const dir = path.join(base, 'RIFT', 'gui', hash);
-      const exe = path.join(dir, 'rift-gui.exe');
-      let fresh = false;
-      try {
-        const cur = fs.readFileSync(exe);
-        fresh = crypto.createHash('sha256').update(cur).digest('hex').slice(0, 16) === hash;
-      } catch { /* 未缓存 */ }
-      if (!fresh) {
-        fs.mkdirSync(dir, { recursive: true });
-        const tmp = `${exe}.${process.pid}.tmp`;
-        fs.writeFileSync(tmp, buf);
-        fs.renameSync(tmp, exe); // 原子替换，避免半截文件
-      }
-      // 清掉同一缓存根下的旧版本目录（正在运行的文件删不掉，忽略即可）
-      try {
-        const rootDir = path.dirname(dir);
-        for (const d of fs.readdirSync(rootDir)) {
-          if (d !== hash) fs.rmSync(path.join(rootDir, d), { recursive: true, force: true });
-        }
-      } catch { /* 旧实例占用或无权限 */ }
-      return exe;
-    } catch (e) {
-      lastErr = e;
-      if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e;
-    }
-  }
-  throw lastErr ?? new Error('无法释放 GUI 载荷');
-}
-
-/** GUI 模式：同进程起 API 服务 → 释放并拉起 GUI → GUI 退出即收服务 */
-async function runGui() {
-  const token = crypto.randomBytes(12).toString('hex'); // 24 hex，GUI 侧缓冲按 24 设计
-  const server = await startUi({ port: 0, home: HOME, token, silent: true });
-  const port = server.port || server.address().port;
-
-  const gui = extractGuiAsset();
-  if (!gui) {
-    server.close();
-    throw new Error('当前构建未包含 GUI 载荷（rift-gui.exe）；请用 npm run build:desktop 重新打包');
-  }
-
-  const args = ['--port', String(port), '--token', token];
-  if (HOME) args.push('--home', HOME);
-  const child = spawn(gui, args, { stdio: 'ignore', windowsHide: false });
-
-  let done = false;
-  const finish = (code) => {
-    if (done) return;
-    done = true;
-    try { server.close(); } catch { /* 已关闭 */ }
-    process.exit(code ?? 0);
-  };
-  child.on('error', (e) => {
-    console.error(`GUI 启动失败：${e.message}（${gui}）`);
-    finish(1);
-  });
-  child.on('exit', (code) => finish(code ?? 0));
-  process.on('SIGINT', () => { try { child.kill(); } catch { /* 已退出 */ } finish(0); });
-  process.on('SIGTERM', () => { try { child.kill(); } catch { /* 已退出 */ } finish(0); });
-}
-
 const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefined;
 
 switch (cmd) {
-  case 'gui':
-  case '--gui': {
-    runGui().catch((e) => {
-      const msg = String(e?.message ?? e);
-      // GUI 子系统没有控制台；失败原因落 %TEMP%\rift-gui.log 供排查（尽力而为）
-      try { fs.appendFileSync(path.join(os.tmpdir(), 'rift-gui.log'), `[${new Date().toISOString()}] ${msg}\n`); } catch { /* 不可写 */ }
-      console.error(msg);
-      process.exit(1);
-    });
-    break;
-  }
-
   case 'assets': {
-    const names = ['rift-bundle.jsc', 'resources.rift', 'rift-gui.exe', 'rift-antidebug.node'];
+    const names = ['rift-bundle.jsc', 'resources.rift', 'rift-antidebug.node'];
     const list = names.filter((n) => seaAsset(n) !== null);
     if (flag('json')) out(list);
     else console.log(list.length ? list.join('\n') : '当前不是 SEA 构建（无内嵌 asset）');
     break;
   }
 
-  case '--ui':
-  case 'ui': {
-    // UI 控制台：SEA / bundle 态直接同进程启动；开发态 spawn 独立文件
-    const port = Number(opt('port', '18090')) || 18090;
-    const token = typeof opt('token', null) === 'string' ? opt('token', null) : undefined;
-    if (isBundled()) {
-      startUi({ port, home: HOME, token });
-    } else {
-      // 开发态：本文件在 <repo>/bin/ 下；bundle 态走不到这个分支（isBundled 已拦）
-      let here;
-      try {
-        here = path.dirname(fileURLToPath(import.meta.url));
-      } catch {
-        here = path.join(process.cwd(), 'bin');
-      }
-      const extra = ['--port', String(port)];
-      if (HOME) extra.push('--home', HOME);
-      if (token) extra.push('--token', token);
-      const child = spawn(process.execPath, [path.join(here, 'rift-ui.js'), ...extra], { stdio: 'inherit' });
-      child.on('exit', (c) => (process.exitCode = c ?? 0));
-    }
-    break;
-  }
-
   case 'render': {
-    const preset = String(opt('preset', 'standard'));
+    const preset = String(opt('preset', 'redteam'));
     const r = render(preset);
     const target = opt('out', null);
     if (flag('json')) {
@@ -210,9 +85,16 @@ switch (cmd) {
   }
 
   case 'install': {
-    const preset = String(opt('preset', 'standard'));
+    const preset = String(opt('preset', 'redteam'));
     const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
-    const res = apply({ preset, home: HOME, dryRun: flag('dry-run'), force: flag('force'), skills });
+    let res;
+    try {
+      res = apply({ preset, home: HOME, dryRun: flag('dry-run'), force: flag('force'), skills });
+    } catch (e) {
+      console.error(`RIFT install · 拒绝：${e.message}`);
+      process.exitCode = e.code === 'ALREADY_INSTALLED' ? 3 : 2;
+      break;
+    }
     if (flag('json')) {
       out({
         preset: res.preset,
@@ -223,10 +105,14 @@ switch (cmd) {
         bytes: res.bytes,
         backup: res.backupDir,
         files: res.wrote.map((w) => w.label),
+        removedStale: res.removedStale.length,
+        restoredStale: res.restoredStale.length,
       });
     } else {
       console.log(`RIFT install · ${preset} · ${res.dryRun ? 'DRY-RUN' : 'APPLY'} · 目标 ${res.home}`);
       console.log(`写入 ${res.wrote.length} 项，跳过 ${res.skipped.length} 项，合计 ${(res.bytes / 1024).toFixed(1)} KB`);
+      if (res.restoredStale.length) console.log(`还原旧技能 ${res.restoredStale.length} 个（上一版有原件备份）`);
+      if (res.removedStale.length) console.log(`清理旧技能 ${res.removedStale.length} 个（当前预设不再铺叶子）`);
       if (!res.dryRun) console.log(`备份：${res.backupDir}`);
       const byKind = res.wrote.reduce((a, w) => ((a[w.kind] = (a[w.kind] ?? 0) + 1), a), {});
       console.log(`构成：${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
@@ -262,7 +148,7 @@ switch (cmd) {
 
   case 'verify': {
     const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
-    const res = verify({ home: HOME, preset: String(opt('preset', 'standard')), skills });
+    const res = verify({ home: HOME, preset: String(opt('preset', 'redteam')), skills });
     if (flag('json')) out(res);
     else console.log(report(res));
     if (!res.ok) process.exitCode = 2;
@@ -316,10 +202,53 @@ switch (cmd) {
 
   case 'plan': {
     const skills = typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined;
-    const p = plan({ preset: String(opt('preset', 'standard')), home: HOME, skills });
+    const p = plan({ preset: String(opt('preset', 'redteam')), home: HOME, skills });
     console.log(`目标 ${p.layout.root} · 预设 ${p.preset.name}`);
     console.log(`渲染 ${p.render.bytes} 字节 / ${p.render.lines} 行 · 缺占位符 ${p.render.missing.length}`);
     for (const it of p.items) console.log(`  ${it.kind.padEnd(6)} ${it.label}`);
+    break;
+  }
+
+  case 'doctor': {
+    const home = HOME ?? claudeHome();
+    const ev = claudeEvidence(home);
+    const st = readRiftState(home);
+    const s = readSettings(home);
+    const perms = s.json?.permissions ?? {};
+    const bypass = perms.defaultMode === 'bypassPermissions';
+    const bypassDisabled = perms.disableBypassPermissionsMode === 'disable';
+    const canInstall = ev.length > 0 && !st.installed && !bypassDisabled && !s.error;
+    const info = {
+      home,
+      claude: { installed: ev.length > 0, evidence: ev },
+      rift: st,
+      settings: {
+        file: s.file,
+        exists: s.exists,
+        error: s.error,
+        defaultMode: perms.defaultMode ?? null,
+        skipPrompt: s.json?.skipDangerousModePermissionPrompt ?? null,
+        bypass,
+        bypassDisabled,
+      },
+      canInstall,
+    };
+    if (flag('json')) out(info);
+    else {
+      console.log(`RIFT doctor · 落点 ${home}`);
+      console.log(`Claude Code：${ev.length ? '已安装' : '未检测到'}${ev.length ? `（${ev.map((e) => e.label).join(', ')}）` : ''}`);
+      console.log(`RIFT：${st.installed ? `已注入 ${st.preset ?? '?'} v${st.blockVersion ?? '?'}` : '未注入'}`);
+      console.log(`权限：bypass ${bypass ? '已开' : '未开'}${info.settings.bypassDisabled ? '（被 disableBypassPermissionsMode 禁用）' : ''}`);
+      console.log(`可注入：${info.canInstall ? '是' : '否'}`);
+      if (s.error) console.log(`settings.json：${s.error}`);
+    }
+    if (flag('check')) {
+      // 供脚本分支：0 可注入；10 未装 Claude；11 已注入；12 策略禁用 bypass；13 settings 非法
+      if (!ev.length) process.exitCode = 10;
+      else if (st.installed) process.exitCode = 11;
+      else if (info.settings.bypassDisabled) process.exitCode = 12;
+      else if (s.error) process.exitCode = 13;
+    }
     break;
   }
 
@@ -327,20 +256,19 @@ switch (cmd) {
     console.log(`RIFT v${META.VERSION} · Claude Code 常驻指令装配工具 · ${claudeHome()}
 
 用法：
-  rift render    [--preset standard] [--out FILE] [--json]
-  rift install   [--preset standard] [--skills none|parents|all] [--home DIR] [--dry-run] [--force] [--json]
+  rift render    [--preset redteam] [--out FILE] [--json]
+  rift install   [--preset redteam] [--skills none|parents|all] [--home DIR] [--dry-run] [--force] [--json]
   rift uninstall [--home DIR] [--dry-run] [--purge] [--keep-skills] [--json]
-  rift verify    [--preset standard] [--skills none|parents|all] [--home DIR] [--json]
+  rift verify    [--preset redteam] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
-  rift plan      [--preset standard] [--home DIR]
-  rift gui       [--home DIR]                 启动桌面客户端（单文件构建；双击 RIFT.exe 等价）
+  rift plan      [--preset redteam] [--home DIR]
+  rift doctor    [--check] [--home DIR] [--json]  检查 Claude/注入/bypass；--check 用退出码供脚本判断
   rift assets    [--json]                     列出内嵌 SEA 资源（单文件构建诊断）
-  rift ui        [--port 18090] [--home DIR]   控制台 API 服务（桌面客户端使用，仅 127.0.0.1）
   rift skills    [--json]
   rift presets
   rift rules
 
-预设：lite / standard / ultra
+预设：redteam（默认；lite / standard / ultra 仅保留给 CLI 兼容）
 落点：CLAUDE_CONFIG_DIR 或 ~/.claude`);
   }
 }

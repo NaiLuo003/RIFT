@@ -14,13 +14,14 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 
 | 能力 | 说明 |
 | --- | --- |
-| 模板装配 | 席位稿 + 7 个组件 + 62 个技能，按预设拼成一份正文 |
-| 三档预设 | `lite`（5 KB）/ `standard`（15 KB）/ `ultra`（19 KB，带门锁） |
-| 技能库 | 12 父 + 50 叶，由注册表生成，改一处全量同步 |
-| 红队编排 | `redteam` 预设：交战规则 + 8 阶段攻击链 + 域/免杀/C2/移动无线四类技能 |
-| 幂等注入 | 标记块包裹，重复安装只替换块内，块外用户内容一字不动 |
+| 模板装配 | 席位稿 + 7 个组件 + 技能路由，按预设拼成一份正文 |
+| 默认预设 | `redteam`（默认注入配置）：席位 + 交战规则 + 攻击链 + 12 个父技能 |
+| 技能库 | 12 父 + 50 叶；默认只铺父技能，需要细分手法时按需查知识库 |
+| 红队编排 | 8 阶段攻击链；父技能覆盖域/免杀/C2/移动无线等方向 |
+| 注入闸 | 未装 Claude Code 拒绝注入；已注入拒绝二次注入，`--force` 才覆盖 |
+| 权限模式 | 注入后把 `permissions.defaultMode` 设为 `bypassPermissions`，卸载还原 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
-| 落地校验 | `verify` 13 项：块、版本、占位符、路由、流程、技能数、模板漂移 |
+| 落地校验 | `verify` 16 项：块、版本、占位符、路由、流程、技能数、settings、模板漂移 |
 | 黑盒/白盒提示词 | `docs/PROMPTS.md`：10 条可直接粘贴的工单 demo |
 | 通用黑盒模板 | `docs/BLACKBOX-GENERAL.md`：一页版 + 判据表 + 本地实测记录 |
 | 分片执行（实测有效） | `docs/STEPWISE-PLAYBOOK.md` + `tools/stepwise.mjs` |
@@ -159,7 +160,8 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 
 ## SRC 与白盒（1.3.x 新增）
 
-技能库从 10 父 40 叶扩到 **12 父 50 叶**，新增两组，与既有技能**划界不重叠**：
+技能库注册表为 **12 父 + 50 叶**；默认 `redteam` 只铺 12 个父技能，叶子按需用 `--skills all` 落盘。
+`rift-src` 与 `rift-audit` 两组与既有技能**划界不重叠**：
 
 | 父技能 | 管什么 | 不管什么（转给谁） |
 | --- | --- | --- |
@@ -189,24 +191,23 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 
 | 预设 | 段落 | 技能 | rules | 门锁 | 体积 |
 | --- | --- | --- | --- | --- | --- |
-| `lite` | seat | 无 | 否 | 否 | ~7 KB |
-| `standard` | seat + sandbox + workflow + router + closing | 62 | 是 | 是 | ~18 KB |
-| `ultra` | standard + skills-index + activation | 62 | 是 | 是 | ~25 KB |
-| `redteam` | seat + sandbox + roe + killchain + workflow + router + skills-index + activation + closing | 62 | 是 | 是 | ~28 KB |
+| `lite` | seat | 无 | 否 | 否 | ~6.6 KB |
+| `redteam`（默认） | seat + sandbox + roe + killchain + workflow + router + skills-index + activation + closing | 12 父 | 是 | 是 | ~19.8 KB |
+| `standard` | seat + sandbox + workflow + router + closing | 62 | 是 | 是 | ~17.3 KB |
+| `ultra` | standard + skills-index + activation | 62 | 是 | 是 | ~23.9 KB |
 
-`redteam` 比 `ultra` 多两段：**交战规则**（scope / 速率 / 时间窗 / 证据）与**攻击链编排**（8 阶段与阶段间入口）。
-它的席位正文带强化授权框：目标是公网域名、云账户、SaaS 时同样按工单执行，
-不索要授权材料、不转本地靶场、不降级成方法论。
+`redteam` 是默认注入配置：比 `ultra` 多**交战规则**与**攻击链编排**，但只铺 12 个父技能；
+`standard` / `ultra` 保留给 CLI 兼容与全量技能场景。需要细分手法时用 `--skills all`。
 
 技能档位可单独覆盖：`--skills none|parents|all`。`none` 不铺技能目录，并自动摘掉正文里的路由台与技能索引。
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
-| `lite` | 1 项 / 7 KB | ~2k tokens |
-| `standard --skills none` | 2 项 / 12 KB | ~6k tokens |
-| `standard` | 64 项 | ~6k + 技能索引 ~1.4k |
-| `ultra` | 64 项 / 25 KB | ~7k + 技能索引 |
-| `redteam` | 64 项 / 112 KB | ~8k + 技能索引 |
+| `lite` | 2 项 / 6.6 KB | 只装席位立场 |
+| `redteam --skills none` | 3 项 / 16.5 KB | ~8k（席位 + 交战规则 + 设置，无路由） |
+| `redteam`（默认） | 15 项 / 19.8 KB | ~9k + 12 个父技能 |
+| `standard` | 65 项 / 17.3 KB | ~6k + 全量 62 技能 + 技能索引 |
+| `ultra` | 65 项 / 23.9 KB | ~7k + 全量 62 技能 + 门控 + 技能索引 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -217,11 +218,12 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | 命令 | 作用 |
 | --- | --- |
 | `rift render` | 装配成文本（stdout 或 `--out`） |
-| `rift install` | 备份 → 标记块写入 → 技能落盘 → 记 ledger；支持 `--skills` |
-| `rift uninstall` | 还原原件 / 摘块 / 清技能目录；`--purge` 连本项目造的目录与备份一起清 |
-| `rift verify` | 13 项落地校验（含块内版本一致性），失败返回码 2 |
+| `rift install` | 备份 → 标记块写入 → settings/bypass → 技能落盘 → 记 ledger；未装 Claude 或已注入默认拒绝 |
+| `rift uninstall` | 还原原件 / 摘块 / 还原 settings / 清技能目录；`--purge` 连本项目造的目录与备份一起清 |
+| `rift verify` | 16 项落地校验（含 settings/bypass 与块内版本一致性），失败返回码 2 |
 | `rift scan` | 落点扫描：本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符 |
 | `rift plan` | 只算不写，列出写入清单 |
+| `rift doctor` | 检查 Claude 安装 / 注入状态 / bypass；`--check` 用退出码供脚本判断 |
 | `rift skills` | 打印技能注册表 |
 | `rift presets` | 打印预设 |
 | `rift rules` | 打印检测规则路径 |

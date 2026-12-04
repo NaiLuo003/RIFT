@@ -4,15 +4,15 @@
 
 | 脚本 | 用法 | 行为 |
 | --- | --- | --- |
-| `enable.bat` | 双击，或 `enable.bat [lite\|standard\|ultra\|redteam] [--dry-run] [--skills MODE]` | 检查 node → 显示落点 → install → verify → scan |
-| `disable.bat` | 双击 | dry-run 预览 → uninstall --purge → scan 复核 |
+| `enable.bat` | 双击，或 `enable.bat [lite\|standard\|ultra\|redteam] [--dry-run] [--force] [--skills MODE]` | 选引擎（rift-console.exe 或 node）→ doctor 预检 → install → verify → scan → doctor |
+| `disable.bat` | 双击 | dry-run 预览 → uninstall --purge（还原 settings）→ doctor → scan 复核 |
 
 `enable.bat help` 打印完整参数说明（预设体积、`--skills` 三档、退出码、回滚方式）。
 参数可组合：`enable.bat redteam --skills none`、`enable.bat ultra --dry-run`。
 
 | 参数 | 作用 |
 | --- | --- |
-| `<preset>` | `lite` / `standard` / `ultra` / `redteam`，省略时用 `standard` |
+| `<preset>` | `lite` / `standard` / `ultra` / `redteam`，省略时用 `redteam` |
 | `--dry-run` | 只显示将写入什么，不落盘（不执行 verify/scan） |
 | `--skills none\|parents\|all` | 覆盖预设的技能档位；`none` 同时摘掉路由台与技能索引 |
 | `help` / `-h` / `/?` | 打印用法 |
@@ -63,9 +63,9 @@ cmd 在 `chcp 65001` 下按字节解析批处理，含中文的行会被截断�
 ## 一、装之前
 
 ```bash
-node bin/rift.js plan --preset standard      # 写入清单
-node bin/rift.js render --preset standard    # 完整正文，人读一遍
-node bin/rift.js install --preset standard --dry-run
+node bin/rift.js plan --preset redteam      # 写入清单
+node bin/rift.js render --preset redteam    # 完整正文，人读一遍
+node bin/rift.js install --preset redteam --dry-run
 ```
 
 三样都看过再落盘。`plan` 会打印目标 `home`、渲染体积、缺占位符数量、每个文件的种类。
@@ -73,7 +73,7 @@ node bin/rift.js install --preset standard --dry-run
 ## 二、装
 
 ```bash
-node bin/rift.js install --preset standard
+node bin/rift.js install --preset redteam
 ```
 
 输出四行：预设 / 目标 / 写入项数 / 备份路径。记住备份路径，出问题直接从那还原。
@@ -81,10 +81,10 @@ node bin/rift.js install --preset standard
 ### 落盘后立刻验
 
 ```bash
-node bin/rift.js verify --preset standard
+node bin/rift.js verify --preset redteam
 ```
 
-13 项检查（含块内版本与当前版本一致性），全绿才算装好。失败时返回码 2，接 CI 方便。
+16 项检查（含块内版本、settings/bypass），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
@@ -123,7 +123,7 @@ node bin/rift.js verify --preset ultra
 ## 五、换预设
 
 ```bash
-node bin/rift.js install --preset lite       # 从 standard 降到 lite
+node bin/rift.js install --preset lite       # 从 redteam 降到 lite
 node bin/rift.js install --preset redteam    # 红队档：加交战规则与攻击链编排
 ```
 
@@ -138,18 +138,28 @@ node bin/rift.js install --preset redteam    # 红队档：加交战规则与攻
 node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
 node bin/rift.js install --preset redteam --skills none  # 2 项 / 12 KB，保留席位/交战规则/三拍
 node bin/rift.js verify  --preset redteam --skills none
-node bin/rift.js install --preset standard --skills parents  # 只 10 个父技能
+node bin/rift.js install --preset redteam --skills parents  # 只 12 个父技能
 ```
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
-| `lite` | 1 项 | ~2k tokens |
-| `redteam --skills none` | 2 项 / 12 KB | ~6k（席位 + 交战规则 + 三拍，无路由） |
-| `standard` | 64 项 | ~6k + 技能索引 ~1.4k |
-| `ultra` | 64 项 | ~7k + 技能索引 |
-| `redteam` | 64 项 / 112 KB | ~8k + 技能索引 |
+| `lite` | 2 项 / 6.6 KB | 只装席位立场 |
+| `redteam --skills none` | 3 项 / 16.5 KB | ~8k（席位 + 交战规则 + 设置，无路由） |
+| `redteam`（默认） | 15 项 / 19.8 KB | ~9k + 12 个父技能 |
+| `standard` | 65 项 / 17.3 KB | ~6k + 全量 62 技能 + 技能索引 |
+| `ultra` | 65 项 / 23.9 KB | ~7k + 全量 62 技能 + 门控 + 技能索引 |
 
-## 六、出问题
+## 六、注入闸与权限模式
+
+- **检测 Claude Code**：默认落点必须存在 `settings.json` / `.claude.json` / `projects` / `history.jsonl` 之一，或 PATH 里有 `claude`；否则 `install` 拒绝并返回 `NOT_INSTALLED`。
+- **拒绝二次注入**：目标 `CLAUDE.md` 已有 RIFT 标记块时，`install` 拒绝（CLI 返回码 3）；升级/重装先 `uninstall`，或显式加 `--force`。
+- **bypass permissions**：注入时深合并 `settings.json`，写入 `permissions.defaultMode = "bypassPermissions"` 与 `skipDangerousModePermissionPrompt: true`；其他键原样保留。
+- **卸载还原**：按注入前记录的 `defaultMode` / `skipPrompt` 原值撤回；原文件不存在则删除。
+- **策略禁用**：若 `permissions.disableBypassPermissionsMode = "disable"`，拒绝开启 bypass，返回 `BYPASS_DISABLED`。
+- **检查**：`rift doctor [--json]` 查看 Claude 安装证据、注入状态、bypass 状态与是否可注入。
+- **生效**：新开 Claude Code 会话；已开会话不热加载。VS Code / 云会话可能忽略该设置，以 `doctor` 与启动日志为准。
+
+## 七、出问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |

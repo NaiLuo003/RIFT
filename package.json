@@ -9,23 +9,15 @@
   "bin": {
     "rift": "bin/rift.js"
   },
-  "pkg": {
-    "assets": [
-      "templates/**/*",
-      "presets/*.json",
-      "detectors/*"
-    ],
-    "outputPath": "dist"
-  },
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "render": "node bin/rift.js render --preset standard",
+    "render": "node bin/rift.js render --preset redteam",
     "dry-run": "node bin/rift.js install --dry-run",
     "verify": "node bin/rift.js verify",
     "probe": "node test/run-probes.js",
-    "test:unit": "node test/commit-msg.test.mjs && node test/enc-resources.test.mjs",
+    "test:unit": "node test/commit-msg.test.mjs && node test/enc-resources.test.mjs && node test/install-guard.test.mjs",
     "privacy": "node tools/privacy-check.mjs",
     "privacy:strict": "node tools/privacy-check.mjs --strict",
     "skills:gen": "node tools/gen-skills.mjs",
@@ -33,9 +25,7 @@
     "stepwise": "node tools/stepwise.mjs",
     "scan": "node tools/scan-runner.mjs",
     "snapshot": "node tools/snapshot.mjs",
-    "ui": "node bin/rift-ui.js",
-    "build": "node tools/build-exe.mjs",
-    "build:desktop": "node tools/build-desktop.mjs"
+    "build": "node tools/build-exe.mjs"
   },
   "files": [
     "bin",
@@ -47,13 +37,9 @@
     "tools"
   ],
   "devDependencies": {
-    "@yao-pkg/pkg": "^6.25.0",
     "bytenode": "^2.1.0",
     "esbuild": "^0.28.2",
     "javascript-obfuscator": "^5.10.1",
-    "node-api-headers": "^1.9.0",
-    "playwright": "^1.65.1",
-    "postject": "^1.0.0-alpha.6",
-    "resedit": "^3.1.1"
+    "postject": "^1.0.0-alpha.6"
   }
 }
