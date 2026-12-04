@@ -7,7 +7,8 @@
  *   2. CHANGELOG.md 有当前版本的条目
  *   3. examples/*.rendered.md 头部的 `RIFT v…` 与 package.json 一致
  *   4. examples/README.md 标注的对应版本与 package.json 一致
- *   5. templates/skills/ 生成物与 registry 一致（复用 gen-skills.mjs --check）
+ *   5. README 顶部 / enable.bat / disable.bat / ARCHITECTURE 示例版本与 package.json 一致
+ *   6. templates/skills/ 生成物与 registry 一致（复用 gen-skills.mjs --check）
  *
  * 用法：node tools/check-sync.mjs [--json]
  * 退出码：0 全同步；1 有漂移。CI / 发版前跑一遍即可。
@@ -58,6 +59,23 @@ for (const f of exampleFiles) {
 // 4. examples/README.md 的对应版本行
 const readmeV = readme.match(/对应版本[：:]\s*\*\*v?([\d.]+)\*\*/)?.[1] ?? null;
 push('examples.readme', readmeV === pkgVersion, readmeV === pkgVersion ? `标注 v${readmeV}` : `标注 v${readmeV} ≠ v${pkgVersion}`);
+
+// 4.1 README 顶部版本
+const topReadme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const topV = topReadme.match(/^>\s*版本\s*v?([\d.]+)/m)?.[1] ?? null;
+push('readme.version', topV === pkgVersion, topV === pkgVersion ? `顶部 v${topV}` : `顶部 v${topV} ≠ v${pkgVersion}`);
+
+// 4.2 bat 横幅版本
+for (const f of ['enable.bat', 'disable.bat']) {
+  const text = fs.readFileSync(path.join(root, f), 'latin1');
+  const v = text.match(/version:\s*([\d.]+)/)?.[1] ?? null;
+  push(`bat.${f}.version`, v === pkgVersion, v === pkgVersion ? `横幅 v${v}` : `横幅 v${v} ≠ v${pkgVersion}`);
+}
+
+// 4.3 架构文档示例标记块版本
+const arch = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
+const archV = arch.match(/RIFT-CLAUDE:BEGIN v([\d.]+)/)?.[1] ?? null;
+push('docs.architecture.version', archV === pkgVersion, archV === pkgVersion ? `示例 v${archV}` : `示例 v${archV} ≠ v${pkgVersion}`);
 
 // 5. 技能生成物新鲜度（gen-skills.mjs --check，一致时输出不含"落后"）
 let genOut = '';
