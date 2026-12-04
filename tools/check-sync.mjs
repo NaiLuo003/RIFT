@@ -37,7 +37,7 @@ push(
   hardcoded ? `META.VERSION 硬编码了 '${hardcoded[1]}'，应改为读 package.json` : 'META.VERSION 读自 package.json',
 );
 
-// 2. CHANGELOG 有当前版本条目（允许 "## 1.4.1" 或 "## Unreleased" 暂代，但不能两边都缺）
+// 2. CHANGELOG 有当前版本条目（允许 "## <version>" 或 "## Unreleased" 暂代，但不能两边都缺）
 const head = changelog.match(/^##\s+(.+)$/m)?.[1] ?? '';
 const hasCurrent = new RegExp(`^##\\s+${pkgVersion.replace(/\./g, '\\.')}`, 'm').test(changelog);
 const hasUnreleased = /^##\s+Unreleased/im.test(changelog);

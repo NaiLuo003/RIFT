@@ -191,6 +191,24 @@ node tools/check-commit-msg.mjs .git/COMMIT_EDITMSG
 
 规则与钩子完全一致（type 白名单、标题长度、subject 结尾、breaking 声明）。
 
+### 2.1 pre-commit 钩子（版本 / CHANGELOG 同步，阻断）
+
+`node tools/install-hooks.mjs` 同时安装 `pre-commit`，每次提交前运行：
+
+```bash
+node tools/check-sync.mjs
+```
+
+它校验：`package.json` 版本 → `CHANGELOG` 当前版本条目 → `examples/*.rendered.md` 头部 →
+`examples/README.md` 标注 → 技能生成物。任一漂移直接阻断提交。
+
+版本与记录纪律：
+
+1. 改动行为 → 在 `CHANGELOG.md` 当前版本段补 bullet（新增 / 修复 / 优化 / 破坏性）。
+2. 破坏性变更 → 先升 `package.json` 版本（SemVer major），同步 README 顶部、bat 横幅、examples。
+3. 每次提交前跑 `npm run check-sync`；已安装 `pre-commit` 时由钩子自动跑。
+4. 发版后 `node test/run-probes.js`，再提交。
+
 ### 3. commitlint（可选，CI 用）
 
 仓库根有 `commitlint.config.cjs`，与本规范同源。装了依赖的机器或 CI 上：
@@ -218,4 +236,5 @@ npx git-cliff --output CHANGELOG.md
 2. 标题说"做什么"，body 说"为什么"。
 3. 破坏性变更必须能只看标题就知道（`!` 或 `BREAKING CHANGE:`）。
 4. 类型只用 11 个标准值，不自造。
+5. 行为变更必须同步 `CHANGELOG.md`；版本变更同步 README / bat / examples，`pre-commit` 会阻断漂移。
 5. 中文可以写，但 type/scope 保持英文。

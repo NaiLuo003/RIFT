@@ -50,7 +50,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v1.3.1 preset=standard ts=2026-11-16T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.0.0 preset=redteam ts=2026-12-05T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```

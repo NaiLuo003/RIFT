@@ -1,6 +1,9 @@
 # 变更记录
 
-## Unreleased
+> 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
+> 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
+
+## 2.0.0 — 2026-12-05
 
 ### 破坏性变更
 
