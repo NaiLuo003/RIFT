@@ -28,6 +28,10 @@ jobs:
       - name: probes
         run: node test/run-probes.js --preset ultra
 
+      # 单元测试：提交信息校验 + 加密资源装载（单文件路径）
+      - name: unit tests
+        run: npm run test:unit
+
       # 临时 home 走一遍 install → verify → uninstall
       - name: install/verify cycle
         run: |

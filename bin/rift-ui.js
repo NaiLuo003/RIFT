@@ -1,18 +1,19 @@
 /**
  * RIFT 控制台 API 服务（零依赖；供原生桌面客户端调用）
  *
- *   node bin/rift-ui.js [--port 18090] [--home DIR]
+ *   node bin/rift-ui.js [--port 18090] [--home DIR] [--token TOKEN]
  *
  * 端点（全部 JSON）：
  *   GET  /api/state        预设列表 + 当前安装状态 + 版本
  *   GET  /api/logs         注入日志（ledger 历史 + 本会话操作记录）
  *   POST /api/install      { preset, skills, dryRun }   一键注入
  *   POST /api/uninstall    { purge }                     一键卸载
- *   POST /api/verify       { preset }                    落地校验
+ *   POST /api/verify       { preset, skills }            落地校验
  *   POST /api/scan         { deep }                      注入测试（落点扫描）
  *   POST /api/render       { preset }                    装配预览
  *
- * 只监听 127.0.0.1，不接受外部连接。
+ * 只监听 127.0.0.1，不接受外部连接。传了 --token 时，所有 /api/* 必须带
+ * X-RIFT-Token 头（桌面客户端用它区分自己拉起的服务与端口上的旧实例）。
  *
  * @author wzzbl
  */
@@ -35,6 +36,9 @@ const opt = (n, d) => {
 };
 const PORT = Number(opt('port', 18090)) || 18090;
 let HOME_OVERRIDE = opt('home', null);
+// 桌面客户端每实例一个 token：客户端只认带回自己 token 的服务，
+// 防止 18090 上的旧实例/别的程序被误当成自己的服务（注入打到别的落点）。
+let TOKEN = typeof opt('token', null) === 'string' ? opt('token', null) : null;
 
 /** 会话内操作日志（注入日志面板的第二来源） */
 const sessionLog = [];
@@ -132,6 +136,9 @@ function injectedFiles(home) {
 }
 
 async function api(req, res, pathname) {
+  if (TOKEN && req.headers['x-rift-token'] !== TOKEN) {
+    return json(res, 403, { ok: false, error: 'token 不匹配：这不是本客户端启动的服务' });
+  }
   const home = homeOf();
 
   if (req.method === 'GET' && pathname === '/api/state') {
@@ -145,6 +152,7 @@ async function api(req, res, pathname) {
     return json(res, 200, {
       version: META.VERSION,
       home,
+      instance: TOKEN ?? null,
       presets,
       installed: st.installed,
       blockVersion: st.blockVersion,
@@ -166,7 +174,7 @@ async function api(req, res, pathname) {
     try {
       const r = apply({ preset: String(body.preset ?? 'standard'), home, skills: body.skills, dryRun: Boolean(body.dryRun) });
       log(`注入 ${body.dryRun ? '(dry-run)' : ''} ${r.preset}`, `写入 ${r.wrote.length} 项 · 跳过 ${r.skipped.length} · ${(r.bytes / 1024).toFixed(1)} KB`);
-      return json(res, 200, { ok: true, wrote: r.wrote.length, skipped: r.skipped.length, bytes: r.bytes, backup: r.backupDir, dryRun: r.dryRun, items: r.wrote.map((w) => w.label) });
+      return json(res, 200, { ok: true, home, wrote: r.wrote.length, skipped: r.skipped.length, bytes: r.bytes, backup: r.backupDir, dryRun: r.dryRun, items: r.wrote.map((w) => w.label) });
     } catch (e) {
       log('注入失败', String(e.message ?? e), false);
       return json(res, 500, { ok: false, error: String(e.message ?? e) });
@@ -176,9 +184,19 @@ async function api(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/api/uninstall') {
     const body = await readBody(req);
     try {
+      const wasInstalled = currentState(home).installed;
       const r = uninstall({ home, purge: Boolean(body.purge) });
       log(`卸载${body.purge ? ' + purge' : ''}`, `还原 ${r.restored.length} · 摘块 ${r.removedMarkers.length} · 删除 ${r.deleted.length}`);
-      return json(res, 200, { ok: true, ...r, clean: r.clean });
+      return json(res, 200, {
+        ok: true,
+        ...r,
+        clean: r.clean,
+        wasInstalled,
+        restoredCount: r.restored.length,
+        removedCount: r.removedMarkers.length,
+        deletedCount: r.deleted.length,
+        purgedCount: r.purged.length,
+      });
     } catch (e) {
       log('卸载失败', String(e.message ?? e), false);
       return json(res, 500, { ok: false, error: String(e.message ?? e) });
@@ -187,7 +205,7 @@ async function api(req, res, pathname) {
 
   if (req.method === 'POST' && pathname === '/api/verify-text') {
     const body = await readBody(req);
-    const r = verify({ home, preset: String(body.preset ?? 'standard') });
+    const r = verify({ home, preset: String(body.preset ?? 'standard'), skills: body.skills });
     log('校验', `${r.ok ? 'PASS' : 'FAIL'} ${r.score} · 预设 ${r.preset}`, r.ok);
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(report(r));
@@ -207,7 +225,7 @@ async function api(req, res, pathname) {
 
   if (req.method === 'POST' && pathname === '/api/verify') {
     const body = await readBody(req);
-    const r = verify({ home, preset: String(body.preset ?? 'standard') });
+    const r = verify({ home, preset: String(body.preset ?? 'standard'), skills: body.skills });
     log('校验', `${r.ok ? 'PASS' : 'FAIL'} ${r.score} · 预设 ${r.preset}`, r.ok);
     return json(res, 200, { ok: r.ok, score: r.score, checks: r.checks, report: report(r) });
   }
@@ -234,17 +252,28 @@ async function api(req, res, pathname) {
 }
 
 /** 可被 import 复用（SEA bundle 入口直接调用 startUi，不走子进程） */
-export function startUi({ port = 18090, home } = {}) {
+export function startUi({ port = 18090, home, token, silent = false } = {}) {
   if (home) HOME_OVERRIDE = home;
+  if (token) TOKEN = String(token);
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, `http://127.0.0.1:${port}`).pathname;
     if (pathname.startsWith('/api/')) return api(req, res, pathname);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('RIFT 仅提供本机 /api/*（桌面客户端使用）');
   });
   return new Promise((resolve) => {
+    // 端口被占用等启动失败：说清原因后退出，让客户端知道该换端口重试，
+    // 而不是留下一个"按钮点了没反应"的假就绪状态。
+    server.once('error', (e) => {
+      console.error(`RIFT 控制台启动失败（127.0.0.1:${port}）：${e.code ?? e.message}`);
+      process.exit(1);
+    });
     server.listen(port, '127.0.0.1', () => {
-      console.log(`RIFT 控制台 · http://127.0.0.1:${port} · 落点 ${homeOf()}`);
-      console.log('只监听本机回环，不接受外部连接。Ctrl+C 退出。');
+      const actual = server.address().port;
+      server.port = actual; // port=0 时由系统分配，调用方从这里取真实端口
+      if (!silent) {
+        console.log(`RIFT 控制台 · http://127.0.0.1:${actual} · 落点 ${homeOf()}`);
+        console.log('只监听本机回环，不接受外部连接。Ctrl+C 退出。');
+      }
       resolve(server);
     });
   });
@@ -252,5 +281,5 @@ export function startUi({ port = 18090, home } = {}) {
 
 // 独立运行（node bin/rift-ui.js）
 if (process.argv[1] && path.basename(process.argv[1]) === 'rift-ui.js') {
-  startUi({ port: PORT, home: HOME_OVERRIDE ?? undefined });
+  startUi({ port: PORT, home: HOME_OVERRIDE ?? undefined, token: TOKEN ?? undefined });
 }

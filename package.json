@@ -25,6 +25,7 @@
     "dry-run": "node bin/rift.js install --dry-run",
     "verify": "node bin/rift.js verify",
     "probe": "node test/run-probes.js",
+    "test:unit": "node test/commit-msg.test.mjs && node test/enc-resources.test.mjs",
     "privacy": "node tools/privacy-check.mjs",
     "privacy:strict": "node tools/privacy-check.mjs --strict",
     "skills:gen": "node tools/gen-skills.mjs",

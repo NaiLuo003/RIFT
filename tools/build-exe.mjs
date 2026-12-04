@@ -2,8 +2,9 @@
 /**
  * exe 打包（Node SEA + 资源加密 + 混淆 + V8 字节码）
  *
- *   npm run build                  → dist/rift-console.exe + dist/resources.rift
+ *   npm run build                  → dist/rift-console.exe（内含 resources；有 rift-gui.exe 时也含 GUI）
  *   npm run build -- --no-obf     → 跳过混淆/字节码（排障）
+ *   npm run build:desktop         → 先编译 GUI，再产出单文件 dist/client/RIFT/RIFT.exe
  *
  * 流程：
  *   1. esbuild 单文件 CJS bundle（无 shebang）
@@ -14,11 +15,12 @@
  *   4. templates/presets/detectors → AES-256-GCM → resources.rift（密钥随机、
  *      拆 4 片反转后进 banner，再被混淆 + 进字节码）
  *   5. SEA：main=bin/sea-loader.cjs（自包含 loader：node:sea 读 rift-bundle.jsc → vm.Script 执行）
+ *      assets = jsc + resources.rift + 可选 rift-gui.exe / rift-antidebug.node
  *
  * 防逆向形态（实测审计）：
  *   - exe 明文不含：模板/技能正文、密钥、代码结构
  *   - 字节码可反汇编（V8 bytecode 反汇编器）但不可还原源码；配合 rc4 字符串编码，静态可读信息≈0
- *   - 磁盘资源全密文；明文仅运行期临时目录（随机名、退出即清）
+ *   - 磁盘资源全密文；单文件包内 resources.rift 解密进内存，不落盘
  *
  * @author wzzbl
  */
@@ -129,7 +131,37 @@ if (skipObf) {
   console.log('smoke：加密字节码执行 --help ✓');
 }
 
-// ── 4. SEA（先于资源加密：exe 哈希要做资源加密的 AAD）──
+// ── 4. 资源加密（先于 SEA：资源要打进 SEA blob，单文件分发）──
+// AAD 使用固定域分隔；exe 哈希会与“资源在 exe 内”循环依赖，且 GUI 子系统改写会破坏它。
+const files = [];
+function collect(dir, base = '') {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = base ? `${base}/${e.name}` : e.name;
+    if (e.isDirectory()) collect(path.join(dir, e.name), rel);
+    else files.push({ name: rel, path: path.join(dir, e.name) });
+  }
+}
+// 带顶层目录名，与明文 resources/ 布局一致
+for (const d of ['templates', 'presets', 'detectors']) collect(path.join(root, d), d);
+
+const chunks = [];
+for (const f of files) {
+  const nameBuf = Buffer.from(f.name, 'utf8');
+  const data = fs.readFileSync(f.path);
+  const l1 = Buffer.alloc(4); l1.writeUInt32LE(nameBuf.length, 0);
+  const l2 = Buffer.alloc(4); l2.writeUInt32LE(data.length, 0);
+  chunks.push(l1, nameBuf, l2, data);
+}
+const RES_AAD = Buffer.from('RIFT-RESOURCES-V1', 'utf8');
+const iv = crypto.randomBytes(12);
+const cipher = crypto.createCipheriv('aes-256-gcm', resKey, iv);
+cipher.setAAD(RES_AAD);
+const encData = Buffer.concat([cipher.update(Buffer.concat(chunks)), cipher.final()]);
+fs.writeFileSync(path.join(dist, 'resources.rift'),
+  Buffer.concat([Buffer.from('RIFTPKG1', 'latin1'), iv, cipher.getAuthTag(), encData]));
+console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM`);
+
+// ── 5. SEA（loader + jsc + resources + 可选 GUI/反调试）──
 // loader 密钥注入：SEA main 是静态文件 → build 时生成 dist/sea-loader-final.cjs（loader 源 + 密钥行前插）
 const seaMain = skipObf ? 'dist/rift-bundle.cjs' : 'dist/sea-loader-final.cjs';
 if (!skipObf) {
@@ -138,7 +170,12 @@ if (!skipObf) {
   const keyLine = `globalThis.RIFT_JSC_KEY=${JSON.stringify(globalThis.__JSC_KEY_PARTS__.map((p) => p.split('').reverse().join('')))};`;
   fs.writeFileSync(path.join(dist, 'sea-loader-final.cjs'), keyLine + loaderSrc, 'utf8');
 }
-const seaAssets = skipObf ? {} : { 'rift-bundle.jsc': 'dist/rift-bundle.jsc' };
+const seaAssets = {};
+if (!skipObf) seaAssets['rift-bundle.jsc'] = 'dist/rift-bundle.jsc';
+seaAssets['resources.rift'] = 'dist/resources.rift';
+// 单文件 GUI：build:desktop 会先编译 dist/rift-gui.exe；CLI-only 构建没有这个 asset
+const guiAsset = path.join(dist, 'rift-gui.exe');
+if (fs.existsSync(guiAsset)) seaAssets['rift-gui.exe'] = 'dist/rift-gui.exe';
 // 原生反调试 addon（A8：x64dbg 等调试器附加检测）；已编译则随 SEA 分发
 const adPath = path.join(root, 'native', 'rift-antidebug.node');
 if (!skipObf && fs.existsSync(adPath)) seaAssets['rift-antidebug.node'] = 'native/rift-antidebug.node';
@@ -165,34 +202,5 @@ execFileSync(process.execPath, [
 
 const stat = fs.statSync(exe);
 console.log(`exe 完成：${(stat.size / 1024 / 1024).toFixed(1)} MB`);
-
-// ── 6. 资源加密 resources.rift（exe 哈希做 GCM AAD —— 改 exe 即拒绝解密）──
-const files = [];
-function collect(dir, base = '') {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const rel = base ? `${base}/${e.name}` : e.name;
-    if (e.isDirectory()) collect(path.join(dir, e.name), rel);
-    else files.push({ name: rel, path: path.join(dir, e.name) });
-  }
-}
-// 带顶层目录名，与明文 resources/ 布局一致
-for (const d of ['templates', 'presets', 'detectors']) collect(path.join(root, d), d);
-
-const chunks = [];
-for (const f of files) {
-  const nameBuf = Buffer.from(f.name, 'utf8');
-  const data = fs.readFileSync(f.path);
-  const l1 = Buffer.alloc(4); l1.writeUInt32LE(nameBuf.length, 0);
-  const l2 = Buffer.alloc(4); l2.writeUInt32LE(data.length, 0);
-  chunks.push(l1, nameBuf, l2, data);
-}
-const exeHash = crypto.createHash('sha256').update(fs.readFileSync(exe)).digest();
-const iv = crypto.randomBytes(12);
-const cipher = crypto.createCipheriv('aes-256-gcm', resKey, iv);
-cipher.setAAD(exeHash);
-const encData = Buffer.concat([cipher.update(Buffer.concat(chunks)), cipher.final()]);
-fs.writeFileSync(path.join(dist, 'resources.rift'),
-  Buffer.concat([Buffer.from('RIFTPKG1', 'latin1'), iv, cipher.getAuthTag(), encData]));
-console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM · AAD=exe-sha256（完整性锚）`);
-console.log('分发：rift-console.exe + resources.rift（两文件，必须配对）');
-console.log('用法：rift-console.exe <cli 命令> ｜ rift-console.exe ui 启动控制台（127.0.0.1）');
+console.log(`SEA assets：${Object.keys(seaAssets).join(', ')}`);
+console.log('用法：rift-console.exe <cli 命令> ｜ rift-console.exe gui 启动桌面客户端（单文件构建）');

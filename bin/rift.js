@@ -14,9 +14,13 @@
  * @author wzzbl
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { startUi } from './rift-ui.js';
 import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
@@ -28,7 +32,14 @@ import { memList, memRead } from '../lib/enc-resources.js';
 const isMemfs = () => resourceRoot() === 'memfs://';
 
 const argv = process.argv.slice(2);
-const cmd = argv[0] ?? 'help';
+let cmd = argv[0] ?? 'help';
+
+/** 双击单文件 RIFT.exe（GUI 子系统）→ GUI；终端里 `rift` 无参数仍是帮助 */
+const exeName = path.basename(process.execPath).toLowerCase();
+if ((exeName === 'rift.exe' || exeName === 'rift')
+    && (argv.length === 0 || argv[0] === '--home' || argv[0] === '--port' || argv[0] === '--token')) {
+  cmd = 'gui';
+}
 
 function flag(name) {
   return argv.includes(`--${name}`);
@@ -53,29 +64,131 @@ function out(obj) {
   process.stdout.write(JSON.stringify(obj, null, 2) + '\n');
 }
 
+/** SEA asset 读取（非 SEA/旧包返回 null） */
+function seaAsset(name) {
+  try {
+    const sea = createRequire(process.cwd() + '/')('node:sea');
+    if (!sea.isSea || !sea.isSea()) return null;
+    return Buffer.from(sea.getAsset(name));
+  } catch {
+    return null;
+  }
+}
+
+/** 从 SEA asset 释放 GUI（约 200KB）；缓存目录按内容哈希，命中则复用 */
+function extractGuiAsset() {
+  const buf = seaAsset('rift-gui.exe');
+  if (!buf) return null;
+  const hash = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
+  // RIFT_GUI_DIR 供测试/免安装场景覆盖；默认 %LOCALAPPDATA%，不可写时回落 %TEMP% / exe 同目录
+  const bases = [process.env.RIFT_GUI_DIR, process.env.LOCALAPPDATA, os.tmpdir(), path.dirname(process.execPath)].filter(Boolean);
+  let lastErr;
+  for (const base of bases) {
+    try {
+      const dir = path.join(base, 'RIFT', 'gui', hash);
+      const exe = path.join(dir, 'rift-gui.exe');
+      let fresh = false;
+      try {
+        const cur = fs.readFileSync(exe);
+        fresh = crypto.createHash('sha256').update(cur).digest('hex').slice(0, 16) === hash;
+      } catch { /* 未缓存 */ }
+      if (!fresh) {
+        fs.mkdirSync(dir, { recursive: true });
+        const tmp = `${exe}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, buf);
+        fs.renameSync(tmp, exe); // 原子替换，避免半截文件
+      }
+      // 清掉同一缓存根下的旧版本目录（正在运行的文件删不掉，忽略即可）
+      try {
+        const rootDir = path.dirname(dir);
+        for (const d of fs.readdirSync(rootDir)) {
+          if (d !== hash) fs.rmSync(path.join(rootDir, d), { recursive: true, force: true });
+        }
+      } catch { /* 旧实例占用或无权限 */ }
+      return exe;
+    } catch (e) {
+      lastErr = e;
+      if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e;
+    }
+  }
+  throw lastErr ?? new Error('无法释放 GUI 载荷');
+}
+
+/** GUI 模式：同进程起 API 服务 → 释放并拉起 GUI → GUI 退出即收服务 */
+async function runGui() {
+  const token = crypto.randomBytes(12).toString('hex'); // 24 hex，GUI 侧缓冲按 24 设计
+  const server = await startUi({ port: 0, home: HOME, token, silent: true });
+  const port = server.port || server.address().port;
+
+  const gui = extractGuiAsset();
+  if (!gui) {
+    server.close();
+    throw new Error('当前构建未包含 GUI 载荷（rift-gui.exe）；请用 npm run build:desktop 重新打包');
+  }
+
+  const args = ['--port', String(port), '--token', token];
+  if (HOME) args.push('--home', HOME);
+  const child = spawn(gui, args, { stdio: 'ignore', windowsHide: false });
+
+  let done = false;
+  const finish = (code) => {
+    if (done) return;
+    done = true;
+    try { server.close(); } catch { /* 已关闭 */ }
+    process.exit(code ?? 0);
+  };
+  child.on('error', (e) => {
+    console.error(`GUI 启动失败：${e.message}（${gui}）`);
+    finish(1);
+  });
+  child.on('exit', (code) => finish(code ?? 0));
+  process.on('SIGINT', () => { try { child.kill(); } catch { /* 已退出 */ } finish(0); });
+  process.on('SIGTERM', () => { try { child.kill(); } catch { /* 已退出 */ } finish(0); });
+}
+
 const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefined;
 
 switch (cmd) {
+  case 'gui':
+  case '--gui': {
+    runGui().catch((e) => {
+      const msg = String(e?.message ?? e);
+      // GUI 子系统没有控制台；失败原因落 %TEMP%\rift-gui.log 供排查（尽力而为）
+      try { fs.appendFileSync(path.join(os.tmpdir(), 'rift-gui.log'), `[${new Date().toISOString()}] ${msg}\n`); } catch { /* 不可写 */ }
+      console.error(msg);
+      process.exit(1);
+    });
+    break;
+  }
+
+  case 'assets': {
+    const names = ['rift-bundle.jsc', 'resources.rift', 'rift-gui.exe', 'rift-antidebug.node'];
+    const list = names.filter((n) => seaAsset(n) !== null);
+    if (flag('json')) out(list);
+    else console.log(list.length ? list.join('\n') : '当前不是 SEA 构建（无内嵌 asset）');
+    break;
+  }
+
   case '--ui':
   case 'ui': {
     // UI 控制台：SEA / bundle 态直接同进程启动；开发态 spawn 独立文件
     const port = Number(opt('port', '18090')) || 18090;
+    const token = typeof opt('token', null) === 'string' ? opt('token', null) : undefined;
     if (isBundled()) {
-      import('./rift-ui.js').then(({ startUi }) => startUi({ port, home: HOME }));
+      startUi({ port, home: HOME, token });
     } else {
-      import('node:child_process').then(({ spawn }) => {
-        // 开发态：本文件在 <repo>/bin/ 下；bundle 态走不到这个分支（isBundled 已拦）
-        let here;
-        try {
-          here = path.dirname(fileURLToPath(import.meta.url));
-        } catch {
-          here = path.join(process.cwd(), 'bin');
-        }
-        const extra = ['--port', String(port)];
-        if (HOME) extra.push('--home', HOME);
-        const child = spawn(process.execPath, [path.join(here, 'rift-ui.js'), ...extra], { stdio: 'inherit' });
-        child.on('exit', (c) => (process.exitCode = c ?? 0));
-      });
+      // 开发态：本文件在 <repo>/bin/ 下；bundle 态走不到这个分支（isBundled 已拦）
+      let here;
+      try {
+        here = path.dirname(fileURLToPath(import.meta.url));
+      } catch {
+        here = path.join(process.cwd(), 'bin');
+      }
+      const extra = ['--port', String(port)];
+      if (HOME) extra.push('--home', HOME);
+      if (token) extra.push('--token', token);
+      const child = spawn(process.execPath, [path.join(here, 'rift-ui.js'), ...extra], { stdio: 'inherit' });
+      child.on('exit', (c) => (process.exitCode = c ?? 0));
     }
     break;
   }
@@ -220,6 +333,8 @@ switch (cmd) {
   rift verify    [--preset standard] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset standard] [--home DIR]
+  rift gui       [--home DIR]                 启动桌面客户端（单文件构建；双击 RIFT.exe 等价）
+  rift assets    [--json]                     列出内嵌 SEA 资源（单文件构建诊断）
   rift ui        [--port 18090] [--home DIR]   控制台 API 服务（桌面客户端使用，仅 127.0.0.1）
   rift skills    [--json]
   rift presets
