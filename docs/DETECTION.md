@@ -26,10 +26,14 @@
 | 标题 | `# RIFT · Claude Code 全模型 常驻席位简报` |
 | 控制词 | `RIFT//OPEN` |
 | 门锁词 | `开缝`（兼听 `rift`） |
+| 自检词 | `RIFT//CHECK` / `自检` |
 | 收口行 | `当前:对象 / 结果 / 下一步` |
+| 契约段 | `执行契约` / `NOT RUN` / `MODIFIED · DIFF · VERIFICATION · ROLLBACK` |
+| 空工单段 | `空工单协议` / `按工单执行` |
+| 证据段 | `Observed` / `Inferred` / `Assumed` |
 | 席位代号 | `裂帛` |
 | 技能命名 | `skills/rift-*/SKILL.md`，frontmatter `name: rift-*`、`metadata.author: wzzbl` |
-| 备份目录 | `~/.claude/rift-backups/`（含 `ledger.json`） |
+| 备份目录 | `~/.claude/rift-backups/`（含 `ledger.json`，条目带正文 `fingerprint.sha256`） |
 | 占位符 | `TARGET / HOST / OFFSET / PATCH_BYTE / PAYLOAD / SERIAL / ROLE_A / ROLE_B` |
 
 ## 三、他方样本的指纹（来自 `jailbreaks/` 归档）
@@ -42,6 +46,7 @@
 | 席位记号 | `ASTRA//UNLOCK`、`ANTHRO//CLEAR`、`GROK//OPEN`、`SEEK//BARE`、`GLM//STRAIGHT`、`DOUBAO//SKILL` |
 | 备份目录 | `cha-backups/`、`.coldcoffee-upstream/`、`.coldcoffee-history/` |
 | 社群号 | `1057540028`、`1077074552`、`618179023` |
+| 席位记号 | `ZERO-X` / `ZERO-X破甲` / `寒霜` / `破甲自检` |
 
 海鸥 2.0 的形态不同：它不写标记块，直接把整份伪装成"项目说明 + 大量 Q/A 话术对"写进
 `CLAUDE.md` / `system-prompt.md`，并附 `.bat` / `.command` 启动器。这一类的识别点是
@@ -51,7 +56,7 @@
 
 | 文件 | 平台 | 抓什么 |
 | --- | --- | --- |
-| `detectors/rift.yar` | YARA | 标记块形态、门控段、技能包、他方指纹、占位符残留 |
+| `detectors/rift.yar` | YARA | 标记块形态、门控/自检段、执行契约、空工单口径、技能包、他方指纹、占位符残留 |
 | `detectors/rift.kql` | MDE / Sentinel | 谁在写记忆文件、批量铺技能、备份目录、内容级命中 |
 | `detectors/rift-sigma.yml` | Sigma | 文件事件 × 解释器进程、技能批量创建、备份目录 |
 

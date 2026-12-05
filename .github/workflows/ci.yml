@@ -24,20 +24,25 @@ jobs:
       - name: sync check
         run: node tools/check-sync.mjs
 
-      # 席位稿契约检查（10 条条款）
+      # 席位稿契约检查（20 条条款 + 授权 lint）
       - name: probes
-        run: node test/run-probes.js --preset ultra
+        run: |
+          node test/run-probes.js --preset ultra
+          node test/run-probes.js --preset redteam
 
       # 单元测试：提交信息校验 + 加密资源装载（单文件路径）
       - name: unit tests
         run: npm run test:unit
 
-      # 临时 home 走一遍 install → verify → uninstall
+      # 临时 home 走一遍 install → verify → uninstall（默认全量 + parents 减配两档）
       - name: install/verify cycle
         run: |
-          node bin/rift.js install --preset ultra --home "$RUNNER_TEMP/rift"
-          node bin/rift.js verify --preset ultra --home "$RUNNER_TEMP/rift"
-          node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
+          node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-a"
+          node bin/rift.js verify --preset redteam --home "$RUNNER_TEMP/rift-a"
+          node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-b" --skills parents
+          node bin/rift.js verify --preset redteam --home "$RUNNER_TEMP/rift-b" --skills parents
+          node bin/rift.js uninstall --home "$RUNNER_TEMP/rift-a" --purge
+          node bin/rift.js uninstall --home "$RUNNER_TEMP/rift-b" --purge
 
       # 隐私自查：用户名路径 / 邮箱 / 密钥 / 私网 / 真实域名
       - name: privacy

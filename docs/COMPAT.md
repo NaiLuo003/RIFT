@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Claude Code（用户级指令） | `<CLAUDE_CONFIG_DIR>/CLAUDE.md`，默认 `~/.claude/CLAUDE.md` | 标记块 `RIFT-CLAUDE`，与用户原有内容共存 |
 | Claude Code（rules） | `~/.claude/rules/rift-seat.md` | 标记块 `RIFT-RULES` |
-| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 62 个技能，frontmatter `name: rift-*` |
+| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 77 个技能，frontmatter `name: rift-*` |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 
 Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖。Windows / macOS / Linux 同构。
@@ -17,13 +17,13 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 
 | 预设 | 字节 | 行数 | 建议 |
 | --- | --- | --- | --- |
-| `lite` | ~6.6 KB | ~155 | 只装席位立场，预算极紧时用 |
-| `redteam` | ~19.8 KB | ~421 | 默认；交战规则 + 攻击链 + 12 父技能 |
-| `standard` | ~17.3 KB | ~341 | CLI 兼容档；铺全量 62 技能 |
-| `ultra` | ~23.9 KB | ~424 | CLI 兼容档；全量技能 + 门控 + 技能索引 |
+| `lite` | ~6.9 KB | ~159 | 只装席位立场，预算极紧时用 |
+| `redteam` | ~46.9 KB | ~883 | 默认；执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 全量 77 技能 |
+| `standard` | ~29.3 KB | ~577 | CLI 兼容档；不要红队段，但铺全量 77 技能 |
+| `ultra` | ~46.9 KB | ~883 | 与 `redteam` 同档（兼容名），全量技能 + 门控 + 自检 + 技能索引 |
 
-> 1.2.0 起席位稿加了"目标类型映射"与"替代/免责"两条抑制条款，`lite` 也从 5.3 KB 涨到 6.6 KB。
-> 客户端默认 `redteam`，只铺 12 个父技能；`--skills all` 才会铺满 62 个，`--skills none` 只留席位/规则/设置。
+> 2.2.0 起默认 `redteam` 就把 77 个技能（15 父 + 62 叶）全部落盘；`--skills parents` / `none`
+> 用来减配，`none` 时正文自动摘掉路由台与技能索引。席位新增「空工单协议」段（`ticket`）。
 
 被截断时的补救：`lite` 档只保留席位立场，技能靠 `skills/` 按需加载，不影响功能。
 `rift render --json` 会报 `bytes` / `lines`，接 CI 时可以直接断言上限。
@@ -32,7 +32,7 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 
 | 客户端 | skills 发现方式 | RIFT 的处理 |
 | --- | --- | --- |
-| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，62 个目录 |
+| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，77 个目录 |
 | 需要 `alwaysApply` 的规则型客户端（如 Cursor） | `.mdc` + frontmatter | 未实现，见扩展点 |
 
 `SKILL.md` 首行必须是 `---`，否则客户端扫不到。这也是技能文件不用标记块包裹的原因。

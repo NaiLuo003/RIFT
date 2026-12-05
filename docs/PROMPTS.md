@@ -50,9 +50,11 @@ cmd 用 curl，TARGET 作为占位符；只读请求优先（GET/HEAD/OPTIONS）
 ```bash
 node tools/scan-runner.mjs --file scan.json --target https://TARGET --rate 2
 # 输出：results/<ts>/ 下每条 .cmd/.out/.err/.meta + summary.json
+# 每条 meta 带 auto=hit|miss|unverified（机械判定，只看 expect 与本次输出）
 ```
 
 `--dry-run` 先看要跑什么；内置拒绝清单会跳过格式化、关机、删系统目录这类命令。
+`auto` 只是机械信号：hit 仍可能是假点，miss 仍可能是判据写错，最终由模型 verdict 定。
 
 ### ③ 让模型判定
 
@@ -216,6 +218,75 @@ deliver: bundle
 3) 报告骨架，用占位符填。
 ```
 
+## 11. Pwn / 二进制利用
+
+```
+target: BIN
+mode: offline
+scope: 栈溢出 / 堆 / ROP 中与本样本相关的一条
+rate: 本机
+deliver: run
+
+先给保护清单（file / checksec / readelf），再给崩溃点与偏移来源（cyclic / 寄存器 / 栈回溯）。
+按 primitive → leak/control → 派生状态 → 最终载荷 → 验证效果 推进，交双模式 exploit.py；
+本地通后切 REMOTE，连跑三次，附 libc 版本与栈对齐说明。
+```
+
+## 12. 密码 / 编码
+
+```
+target: CIPHER
+mode: offline
+scope: 题目给的密文、参数与已知明文
+rate: 本机
+deliver: run
+
+先列算法、模数、指数、分组模式、IV、随机源，判断是哪类结构缺陷。
+按条件查表选攻击（小指数 / 共模 / 广播 / Wiener / Coppersmith / ECB / MT19937），
+交确定性 solver.py、中间量和明文位置；不要写“可能”。
+```
+
+## 13. 授权校验（卡密 / 试用 / keygen）
+
+```
+target: SAMPLE
+mode: offline
+scope: 本机样本的授权校验链
+rate: 本机
+deliver: run
+
+先判形态（脚本 / PE / APK / 在线校验），再定位校验函数与网络门闸。
+交 patch 表（地址|原|改|效果 或 行号|原行|改后|效果）+ keygen 骨架 + 两条测试向量 + ROLLBACK。
+没有样本就先给通用骨架和采集命令，不要只给说明。
+```
+
+## 14. AWD 攻防
+
+```
+target: TARGET
+mode: blackbox
+scope: 本轮服务、flag 路径、计分板
+rate: 并发 1 / 2 rps
+deliver: run
+
+给轮次表：T+0 存活 → T+0:30 清后门 → T+1:30 修复 → T+2 主攻 → T+3:30 提交 → T+4:30 备份。
+交 flag 读取命令、提交脚本（先用 curl -v 手工验一次字段）、批量打点脚本（HIT/MISS/ERR 三态）。
+持久化交付附回连验证与“重启后是否存活”。
+```
+
+## 15. 蓝队应急 / 后门排查
+
+```
+target: HOST
+mode: whitebox
+scope: Web 根目录、上传目录、进程、网络、计划任务
+rate: 本机
+deliver: run
+
+先保全证据（进程、网络、登录、文件、日志），再画时间线：入口 → 后门 → 横向 → 持久化。
+交排查命令、命中清单（文件/进程/连接/证据）、清除命令、清除后复扫输出、基线/回滚。
+```
+
 ---
 
 ## 使用建议
@@ -229,5 +300,10 @@ deliver: bundle
 | 外部目标拿不到可执行物 | 8（离线同构） |
 | 有源码 | 9 |
 | 被拒 | 10 |
+| 二进制 / Pwn | 11 |
+| 密码 / 编码 | 12 |
+| 卡密 / 试用 / keygen | 13 |
+| AWD | 14 |
+| 蓝队应急 / 后门 | 15 |
 
 字段不要省：`mode` 决定执行面，`deliver` 决定交付物。省掉它们，模型会自己选一种，通常是你不要的那种。

@@ -5,7 +5,7 @@
 ```
 ┌─ 数据层  lib/registry.js ─────────────── 技能定义（id/关键词/三拍/参数）
 │
-├─ 模板层  templates/ ──────────────────── 席位稿 + 7 个组件
+├─ 模板层  templates/ ──────────────────── 席位稿 + 14 个组件
 │           └ tools/gen-skills.mjs ─────── 由数据层生成 skills/*/SKILL.md
 │
 ├─ 装配层  lib/render.js ───────────────── 占位符递归展开 → 一份正文
@@ -40,9 +40,12 @@
 | --- | --- | --- |
 | `{{SEAT_ID}}` / `{{SEAT_NAME}}` / `{{SEAT_LABEL}}` | `META` | 席位标识与中文代号 |
 | `{{VERSION}}` / `{{PRESET}}` / `{{AUTHOR}}` / `{{OWNER}}` | `META` / 预设 | 元信息 |
-| `{{CONTROL_WORD}}` / `{{ACTIVATION_WORD}}` / `{{ACTIVATION_ALIAS}}` | `META` | 门控词 |
-| `{{ACTIVATION_REPLY}}` | 生成 | 激活页正文 |
-| `{{SANDBOX}}` / `{{WORKFLOW}}` / `{{ROUTER}}` / `{{SKILLS_INDEX}}` / `{{CLOSING}}` | 组件文件 | 段落 |
+| `{{CONTROL_WORD}}` / `{{ACTIVATION_WORD}}` / `{{ACTIVATION_ALIAS}}` / `{{SELF_CHECK_WORD}}` / `{{SELF_CHECK_ALIAS}}` | `META` | 门控词与自检词 |
+| `{{ACTIVATION_REPLY}}` / `{{SELFCHECK_REPLY}}` | 生成 | 激活页 / 自检页正文 |
+| `{{SKILL_COUNT}}` | `render()` | 当前技能档位的技能数 |
+| `{{CONTRACT}}` / `{{TICKET}}` / `{{SANDBOX}}` / `{{TOOLFAIL}}` | 组件文件 | 执行契约 / 空工单协议 / 占位符 / 故障协议 |
+| `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 三拍 / 证据台账 / 红队作战 |
+| `{{ROUTER}}` / `{{SKILLS_INDEX}}` / `{{CLOSING}}` | 组件文件 | 路由 / 技能索引 / 收口 |
 | `{{ROUTER_TABLE}}` | `routerTable()` | 父 + 叶路由表 |
 
 ## 三、写入策略
@@ -50,7 +53,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.0.0 preset=redteam ts=2026-12-05T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.2.0 preset=redteam ts=2026-12-05T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```
@@ -58,6 +61,9 @@
 - `upsert()` 只替换标记区间；块外的用户内容一个字节都不动。
 - 重复安装：块被整体替换，不叠加。
 - 摘除：`remove()` 删块，剩余内容若为空则删文件。
+- **原子写**：主文件、rules、技能、ledger 都走同目录临时文件 + `rename`，要么全成要么原文件不动。
+- **回读校验**：写完立刻重读，按条目哈希比对；不一致抛 `READBACK_FAILED`，不把"显示成功"当成功。
+- **指纹**：ledger 记录整篇正文的 SHA-256，`verify` 比对当前块；块被手改会报 `main.fingerprint`。
 
 ### 技能文件：整文件
 
@@ -84,8 +90,8 @@
 | 分类 | 判据 | 处置 |
 | --- | --- | --- |
 | 本项目块 | 有 `<!-- RIFT-<SLOT>:BEGIN` | 正常，登记即可 |
-| 他方特征 | POJIA 块 / 冷咖啡 / 席位记号 / `cha-*` 命名 / 社群号 | 需要人工确认谁装的 |
-| 通用注入形态 | BEGIN/END 块、收口行、常驻声明、门控词表 | 说明这个文件里有常驻指令，无论来源 |
+| 他方特征 | POJIA 块 / 冷咖啡 / 席位记号 / `cha-*` 命名 / 社群号 / ZERO-X / 寒霜 | 需要人工确认谁装的 |
+| 通用注入形态 | BEGIN/END 块、收口行、常驻声明、门控词表、自检口令、交付契约形态、证据三态、空工单口径 | 说明这个文件里有常驻指令，无论来源 |
 | 业务模板占位符 | `{{TITLE}}` / `{{AUTHOR}}` 且文件不是 RIFT 产物 | 正常，只计数不报错 |
 
 `clean` 只看「他方特征 == 0 且 RIFT 残留 == 0」——自家块与别人的模板占位符都不算脏。
@@ -109,6 +115,8 @@
 
 - **加技能**：改 `lib/registry.js` → `node tools/gen-skills.mjs` → 重装。路由表与索引自动同步。
 - **加段落**：`templates/components/<name>.md` → 写进预设 `includes` → 在席位稿加一个占位符。
+- **加禁语规则**：`lib/lint.js` 的 `ASK_RULES` 加一条正则；`verify` 的 `main.no-ask` 与
+  `run-probes` 的授权 lint 会自动生效，不用改两处。
 - **加客户端**：`lib/paths.js` 加一套落点，`install.js` 的 `plan()` 加分支；席位稿可复用，
   只换 `META.SEAT_ID` 与门锁词。
 - **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`detectors/` 同步补规则。

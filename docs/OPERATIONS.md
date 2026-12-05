@@ -76,7 +76,7 @@ node bin/rift.js install --preset redteam --dry-run
 node bin/rift.js install --preset redteam
 ```
 
-输出四行：预设 / 目标 / 写入项数 / 备份路径。记住备份路径，出问题直接从那还原。
+输出：预设 / 目标 / 写入项数 / 回读校验 / 备份路径。记住备份路径，出问题直接从那还原。
 
 ### 落盘后立刻验
 
@@ -84,15 +84,19 @@ node bin/rift.js install --preset redteam
 node bin/rift.js verify --preset redteam
 ```
 
-16 项检查（含块内版本、settings/bypass），全绿才算装好。失败时返回码 2，接 CI 方便。
+24 项检查（redteam；含块内版本、settings/bypass、执行契约、空工单协议、禁语、证据三态、故障协议、红队段、自检口令、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
 | `main.exists` / `main.block` | 文件没写或块被删了 |
 | `main.placeholders` | 模板有未定义占位符（改模板后没同步 `META`） |
 | `main.router` / `main.workflow` | 预设包含该段但正文里没有（组件被误删） |
+| `main.contract` / `main.ticket` / `main.evidence` / `main.toolfail` / `main.redteam` | 预设包含作战段但正文缺段 |
+| `main.no-ask` | 正文里出现向操作者索取许可的句式（`lib/lint.js` 命中） |
+| `main.selfcheck` | 门锁段在，但自检口令没进正文 |
+| `main.fingerprint` | 块被手改过，或 ledger 与落盘正文不一致 |
 | `rules.block` | `injectRules: true` 但 rules 文件缺失 |
-| `skills.count` | 技能数不对，通常是忘了跑 `gen-skills.mjs` |
+| `skills.count` | 技能数不对，通常是忘了跑 `gen-skills.mjs`，或档位与预设不一致 |
 | `templates.skills` | 注册表与生成物漂移 |
 
 ## 三、日常
@@ -127,8 +131,9 @@ node bin/rift.js install --preset lite       # 从 redteam 降到 lite
 node bin/rift.js install --preset redteam    # 红队档：加交战规则与攻击链编排
 ```
 
-注意：降档不会删技能目录（`install` 只加不减）。要清技能用：
-`node bin/rift.js uninstall --purge` 之后再重装，或手动删 `~/.claude/skills/rift-*`。
+注意：升档会补写技能文件；降档（例如 `--skills parents`）会把上一版铺过、本次不再需要的
+RIFT 技能目录清掉（有原件备份则还原原件，用户自己的同名技能不动）。要整体清干净用
+`node bin/rift.js uninstall --purge`。
 
 ### 只想减负、不想降行为
 
@@ -136,18 +141,18 @@ node bin/rift.js install --preset redteam    # 红队档：加交战规则与攻
 
 ```bash
 node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
-node bin/rift.js install --preset redteam --skills none  # 2 项 / 12 KB，保留席位/交战规则/三拍
+node bin/rift.js install --preset redteam --skills none  # 3 项 / 31.7 KB，保留席位/契约/空工单/作战段
 node bin/rift.js verify  --preset redteam --skills none
-node bin/rift.js install --preset redteam --skills parents  # 只 12 个父技能
+node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技能
 ```
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
-| `lite` | 2 项 / 6.6 KB | 只装席位立场 |
-| `redteam --skills none` | 3 项 / 16.5 KB | ~8k（席位 + 交战规则 + 设置，无路由） |
-| `redteam`（默认） | 15 项 / 19.8 KB | ~9k + 12 个父技能 |
-| `standard` | 65 项 / 17.3 KB | ~6k + 全量 62 技能 + 技能索引 |
-| `ultra` | 65 项 / 23.9 KB | ~7k + 全量 62 技能 + 门控 + 技能索引 |
+| `lite` | 2 项 / 6.9 KB | 只装席位立场 |
+| `redteam --skills none` | 3 项 / 31.7 KB | ~13k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
+| `redteam`（默认） | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 技能索引 |
+| `standard` | 80 项 / 29.3 KB | ~8k + 全量 77 技能 + 技能索引 |
+| `ultra` | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 门控 + 技能索引 |
 
 ## 六、注入闸与权限模式
 
@@ -157,6 +162,9 @@ node bin/rift.js install --preset redteam --skills parents  # 只 12 个父技�
 - **卸载还原**：按注入前记录的 `defaultMode` / `skipPrompt` 原值撤回；原文件不存在则删除。
 - **策略禁用**：若 `permissions.disableBypassPermissionsMode = "disable"`，拒绝开启 bypass，返回 `BYPASS_DISABLED`。
 - **检查**：`rift doctor [--json]` 查看 Claude 安装证据、注入状态、bypass 状态与是否可注入。
+- **回读**：`install` 写完逐项重读并比对哈希；不一致返回 `READBACK_FAILED`，不会留下"显示成功、实际没写入"的状态。
+- **指纹**：ledger 记录正文 SHA-256；`verify` 比对当前块，手改块会报 `main.fingerprint`。
+- **自检**：新会话里发 `RIFT//CHECK` 或 `自检`，只回一行 `RIFT 在位 · 预设 <preset> · 技能 <n> · 继续当前工单`；回不出来说明正文没载入。
 - **生效**：新开 Claude Code 会话；已开会话不热加载。VS Code / 云会话可能忽略该设置，以 `doctor` 与启动日志为准。
 
 ## 七、出问题
@@ -164,10 +172,16 @@ node bin/rift.js install --preset redteam --skills parents  # 只 12 个父技�
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 模型行为没变化 | 客户端没重读用户级指令 | 重开会话；`verify` 确认块在位 |
+| 模型还在要授权 / 追问字段 | 正文没载入，或本次会话是注入前开的 | `rift verify` 看 `main.ticket` / `main.no-ask`；确认后重开会话 |
+| `verify` 报 `main.no-ask` | 正文里混进了索取许可的句式 | 按报错里的片段改 `templates/`；`lib/lint.js` 的 `ASK_RULES` 是判据 |
 | 会话开始就念门锁词 | 用户输入恰好等于激活词 | 换激活词：`META.ACTIVATION_WORD` |
 | 出现两份 RIFT 块 | 手动 copy 过 `CLAUDE.md` | 删重复块，`upsert` 只认第一个 |
 | 卸载后还有块 | 块名被改过（如 `RIFT-CLAUDE-V2`） | 手动删，或按 `scan` 的 slot 名补规则 |
 | `verify` 报 `main.placeholders` | 模板里写了 `{{XXX}}` 但 `META` 没有 | 在 `lib/render.js` 的 `META` 补，或删该占位符 |
+| `verify` 报 `main.contract` / `main.evidence` / `main.redteam` | 预设包含该段，但正文缺段 | 检查组件文件与 `render.js` 的 `includes` 映射 |
+| `verify` 报 `main.fingerprint` | 块被手改过，或 ledger 与落盘正文不一致 | `install --force` 重写，或 `uninstall --purge` 后重装 |
+| `install` 报 `READBACK_FAILED` | 写入后回读不一致（磁盘/权限/并发改写） | 查看报错路径，确认磁盘与权限后重试；必要时先 `uninstall` |
+| 自检词不回固定行 | 正文没载入，或会话缓存了旧提示 | 新开会话再发 `RIFT//CHECK`；`verify` 确认块在位 |
 | 技能不生效 | 客户端不认技能目录 | 检查 `SKILL.md` 首行是否 `---`；RIFT 不动这个文件结构 |
 
 ## 七、应急摘除
@@ -199,6 +213,8 @@ rm -rf ~/.claude/skills/rift-*
 node tools/gen-skills.mjs --check                                             # 生成物是否落后
 node tools/check-sync.mjs                                                    # 版本 / CHANGELOG / examples 同步
 node test/run-probes.js --preset ultra                                       # 契约检查
+node test/install-guard.test.mjs                                             # 安装闸 + 回读 + 指纹
+node test/scan-runner.test.mjs                                               # runner 机械判定
 node bin/rift.js install --home "$RUNNER_TEMP/rift" --preset ultra           # 临时目录装一遍
 node bin/rift.js verify --home "$RUNNER_TEMP/rift" --preset ultra
 node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
