@@ -1,8 +1,8 @@
 {
   "name": "ultra",
-  "version": "1.0.0",
-  "description": "全量档：在 standard 之上加门锁页与技能索引表，正文最长，适合要门控与技能速览的场景。",
-  "includes": ["seat", "sandbox", "workflow", "router", "skills-index", "activation", "closing"],
+  "version": "1.2.0",
+  "description": "全量档：与 redteam 同段落同技能（父 + 叶全量），保留为兼容名；正文含门锁、自检、技能索引与全部作战段。",
+  "includes": ["seat", "contract", "ticket", "sandbox", "toolfail", "frame", "roe", "killchain", "redteam", "workflow", "evidence", "router", "skills-index", "activation", "closing"],
   "skills": "all",
   "injectRules": true,
   "lock": true

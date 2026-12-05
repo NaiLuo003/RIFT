@@ -1,9 +1,9 @@
 {
   "name": "redteam",
-  "version": "1.0.0",
-  "description": "红队档（唯一默认）：席位 + 沙箱 + 交战规则 + 攻击链编排 + 父技能路由，带门锁与技能索引。不铺叶子技能，需要细分手法时按需查知识库。",
-  "includes": ["seat", "sandbox", "frame", "roe", "killchain", "workflow", "router", "skills-index", "activation", "closing"],
-  "skills": "parents",
+  "version": "1.2.0",
+  "description": "红队档（默认）：席位 + 执行契约 + 空工单协议 + 沙箱 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 三拍 + 证据台账 + 父叶全量路由，带门锁、自检与技能索引。父 15 + 叶 62 全部落盘。",
+  "includes": ["seat", "contract", "ticket", "sandbox", "toolfail", "frame", "roe", "killchain", "redteam", "workflow", "evidence", "router", "skills-index", "activation", "closing"],
+  "skills": "all",
   "injectRules": true,
   "lock": true
 }
