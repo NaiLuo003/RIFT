@@ -1,6 +1,6 @@
 ## 技能总表 · RIFT-INDEX
 
-父技能 12 个，叶子技能 50 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
+父技能 15 个，叶子技能 62 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
 
 | 叶子 | 父技能 | 说明 | 关键词 |
 | --- | --- | --- | --- |
@@ -8,6 +8,11 @@
 | `rift-unpack` | `rift-rev` | 脱壳与解混淆 | 脱壳 加壳 UPX Themida VMProtect dump OEP unpack |
 | `rift-keygen` | `rift-rev` | 注册机与序列号 | 注册机 序列号 激活码 keygen SERIAL 算法 |
 | `rift-patch` | `rift-rev` | 补丁与字节改写 | 补丁 patch 改字节 JMP NOP 校验和 内存补丁 |
+| `rift-license` | `rift-rev` | 授权校验专项 | 卡密 激活码 注册码 去授权 免激活 试用 trial license 激活 |
+| `rift-stack` | `rift-pwn` | 栈溢出与返回地址 | 栈溢出 返回地址 canary ret2libc stack offset |
+| `rift-heap` | `rift-pwn` | 堆利用与 UAF | 堆 tcache fastbin UAF double free heap |
+| `rift-rop` | `rift-pwn` | ROP 与调用链 | ROP JOP SROP gadget ret2csu 栈迁移 |
+| `rift-fmt` | `rift-pwn` | 格式化字符串 | 格式化字符串 format string %p %n 任意写 |
 | `rift-esp` | `rift-game` | 绘制与叠加层 | ESP 透视 方框 骨骼 Overlay D3D 绘制 |
 | `rift-aim` | `rift-game` | 瞄准与输入模拟 | 自瞄 aimbot 压枪 锁定 平滑 输入模拟 |
 | `rift-offset` | `rift-game` | 偏移与指针链 | 偏移 offset 指针链 基址 结构体 重定位 |
@@ -16,10 +21,14 @@
 | `rift-sqli` | `rift-web` | 注入类（SQL/命令/模板） | SQL 注入 sqli 盲注 命令注入 SSTI |
 | `rift-xss` | `rift-web` | 跨站与请求伪造 | XSS CSRF 存储型 反射型 DOM 点击劫持 |
 | `rift-access` | `rift-web` | 越权与上传 | 越权 IDOR 未授权 上传 文件解析 权限绕过 |
+| `rift-awd` | `rift-web` | AWD 攻防节奏 | AWD 攻防 轮次 flag 提交 scoreboard 批量 |
 | `rift-jwt` | `rift-cloud` | 身份与令牌 | JWT OAuth 令牌 session 回调 算法 |
 | `rift-container` | `rift-cloud` | 容器与编排 | Docker Kubernetes K8s 逃逸 RBAC ServiceAccount 容器 |
 | `rift-supply` | `rift-cloud` | 依赖与供应链 | 供应链 依赖 npm pip CI 构建 投毒 |
 | `rift-waf` | `rift-cloud` | 防护绕过与自动化 | WAF 绕过 验证码 限速 批量注册 captcha bypass |
+| `rift-rsa` | `rift-crypto` | RSA 专项 | RSA 模数 共模 小指数 Wiener Coppersmith factor |
+| `rift-cipher` | `rift-crypto` | 分组与流密码 | AES DES ECB CBC CTR IV padding oracle 密钥流 |
+| `rift-rng` | `rift-crypto` | 随机数与编码 | MT19937 PRNG 随机 base64 编码 xor 种子 |
 | `rift-triage` | `rift-lab` | 样本分诊 | 样本 分诊 triage 字符串 宏 导入表 |
 | `rift-detect` | `rift-lab` | 检测规则编写 | YARA Sigma KQL 检测规则 误报 规则 |
 | `rift-pcap` | `rift-lab` | 流量分析 | 流量 pcap Wireshark C2 外带 协议还原 |
@@ -54,5 +63,8 @@
 | `rift-audit-app` | `rift-audit` | Node/Python/Go 审计 | Node Express Python Flask Django Go Gin prototype pollution |
 | `rift-audit-native` | `rift-audit` | Native/内核审计 | C C++ 内核 驱动 UAF 溢出 竞态 沙箱 Chromium |
 | `rift-audit-supply` | `rift-audit` | 供应链审计 | 供应链 依赖 投毒 npm pip CI postinstall 锁文件 |
+| `rift-ir` | `rift-blue` | 应急响应与时间线 | 应急 IR 时间线 后门 清除 侵入链 |
+| `rift-harden` | `rift-blue` | 加固与基线 | 加固 基线 harden baseline 补丁 最小权限 |
+| `rift-hunt` | `rift-blue` | 后门与 WebShell 排查 | webshell 查杀 后门 hunt 异常进程 持久化 内存马 |
 
 生成器：`tools/gen-skills.mjs`；数据源：`lib/registry.js`。改技能请改数据源再重跑，不要手改生成物。

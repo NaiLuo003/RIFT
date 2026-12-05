@@ -18,6 +18,11 @@ SpEL/OGNL、反序列化、MyBatis ${}、JNDI、Actuator、文件与 SSRF。
 2. **展开** —— 先扫 sink：表达式解析、readObject、${} 拼接、JNDI lookup、MultipartFile、RestTemplate。
 3. **收口** —— 交 文件:行 + 入口链 + 清洗验证 + 最小 PoC；SimpleEvaluationContext 与 #{} 要排除。
 
+## 口径
+
+- 工单只有一句问法时按空工单处理：占位符 + 第一版产物。
+- 产物先行：清单 / 脚本 / 补丁表 / 判据，说明 ≤5 行。
+
 ## 参数
 
 | 占位符 | 含义 |

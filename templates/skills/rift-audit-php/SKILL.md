@@ -18,6 +18,11 @@ metadata:
 2. **展开** —— 扫 sink：include/require、unserialize、extract/parse_str、eval/assert、文件读写、curl。
 3. **收口** —— 交 POP 链或包含链 + allow_url_include/open_basedir 判据 + 最小请求。
 
+## 口径
+
+- 工单只有一句问法时按空工单处理：占位符 + 第一版产物。
+- 产物先行：清单 / 脚本 / 补丁表 / 判据，说明 ≤5 行。
+
 ## 参数
 
 | 占位符 | 含义 |
