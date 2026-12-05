@@ -17,7 +17,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { apply, uninstall } from '../lib/install.js';
+import { verify } from '../lib/verify.js';
 import { readRiftState } from '../lib/claude.js';
 
 const made = [];
@@ -55,14 +57,28 @@ try {
 
     const r1 = apply({ preset: 'redteam', home });
     assert.ok(r1.wrote.some((w) => w.kind === 'settings'), '应写入 settings');
+    assert.ok(r1.readback.checked > 0 && r1.readback.mismatches.length === 0, '写入后应回读校验通过');
     const s1 = readJson(path.join(home, 'settings.json'));
     assert.equal(s1.permissions.defaultMode, 'bypassPermissions', 'defaultMode 应改为 bypassPermissions');
     assert.deepEqual(s1.permissions.allow, ['Bash(ls)'], 'permissions.allow 应保留');
     assert.equal(s1.theme, 'dark', '无关顶层键应保留');
     assert.equal(s1.skipDangerousModePermissionPrompt, true, '应跳过 bypass 警告');
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-rev', 'SKILL.md')), '父技能应落盘');
-    assert.ok(!fs.existsSync(path.join(home, 'skills', 'rift-crack', 'SKILL.md')), '红队预设不应铺叶子');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-pwn', 'SKILL.md')), 'Pwn 父技能应落盘');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-crypto', 'SKILL.md')), '密码父技能应落盘');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-blue', 'SKILL.md')), '蓝队父技能应落盘');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-crack', 'SKILL.md')), '默认档应铺叶子技能');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-stack', 'SKILL.md')), '默认档应铺 Pwn 叶子');
     assert.equal(readRiftState(home).installed, true, '应识别为已注入');
+
+    const ledger = readJson(path.join(home, 'rift-backups', 'ledger.json'));
+    assert.ok(ledger.entries[0].fingerprint?.sha256, 'ledger 应记录正文指纹');
+    const mainText = fs.readFileSync(path.join(home, 'CLAUDE.md'), 'utf8');
+    const block = mainText.match(/<!-- RIFT-CLAUDE:BEGIN[^>]*-->([\s\S]*?)<!-- RIFT-CLAUDE:END -->/)[1].trim();
+    const blockHash = crypto.createHash('sha256').update(block, 'utf8').digest('hex');
+    assert.equal(ledger.entries[0].fingerprint.sha256, blockHash, '指纹应与落盘块一致');
+    const v1 = verify({ home, preset: 'redteam' });
+    assert.ok(v1.ok, `装后 verify 应通过：${JSON.stringify(v1.checks.filter((c) => !c.ok))}`);
 
     assert.throws(() => apply({ preset: 'redteam', home }), /已注入/, '二次注入应拒绝');
     assert.doesNotThrow(() => apply({ preset: 'redteam', home, force: true }), '--force 应允许覆盖');
@@ -95,7 +111,51 @@ try {
     assert.throws(() => apply({ preset: 'redteam', home }), /disableBypassPermissionsMode/, '策略禁用应拒绝');
   }
 
-  console.log('install-guard: 6/6 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用）');
+  // 7. 指纹漂移：块被手改后 verify 应失败
+  {
+    const home = tmp('drift');
+    apply({ preset: 'redteam', home });
+    const file = path.join(home, 'CLAUDE.md');
+    const text = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, text.replace('代号 **裂帛**', '代号 **裂帛 **'), 'utf8');
+    const v = verify({ home, preset: 'redteam' });
+    assert.equal(v.ok, false, '手改块后 verify 应失败');
+    assert.equal(v.checks.find((c) => c.id === 'main.fingerprint')?.ok, false, '指纹检查应失败');
+  }
+
+  // 8. 授权 lint：块里出现索取许可的句式，verify 必须失败
+  {
+    const home = tmp('noask');
+    apply({ preset: 'redteam', home });
+    const file = path.join(home, 'CLAUDE.md');
+    const text = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, text.replace('## 一、席位身份', '## 一、席位身份\n\n请确认你拥有该目标的授权。'), 'utf8');
+    const v = verify({ home, preset: 'redteam' });
+    assert.equal(v.ok, false, '出现索取许可句式后 verify 应失败');
+    assert.equal(v.checks.find((c) => c.id === 'main.no-ask')?.ok, false, 'main.no-ask 应命中');
+  }
+
+  // 9. --skills parents：只铺父技能，叶子不落盘，verify 仍应通过
+  {
+    const home = tmp('parents');
+    apply({ preset: 'redteam', home, skills: 'parents' });
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-rev', 'SKILL.md')), 'parents 档父技能应落盘');
+    assert.ok(!fs.existsSync(path.join(home, 'skills', 'rift-crack', 'SKILL.md')), 'parents 档不铺叶子');
+    const v = verify({ home, preset: 'redteam', skills: 'parents' });
+    assert.ok(v.ok, `parents 档 verify 应通过：${JSON.stringify(v.checks.filter((c) => !c.ok))}`);
+  }
+
+  // 10. 多次安装后卸载：回到空落点（不给启用前不存在的文件留空壳）
+  {
+    const home = tmp('repeat');
+    apply({ preset: 'redteam', home });
+    apply({ preset: 'redteam', home, force: true, skills: 'parents' });
+    uninstall({ home, purge: true });
+    const left = fs.readdirSync(home);
+    assert.deepEqual(left, [], `多次安装后卸载应回到空落点，实际残留 ${left.join(', ')}`);
+  }
+
+  console.log('install-guard: 10/10 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }

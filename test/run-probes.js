@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { render } from '../lib/render.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
+import { authorizationAsks, askReport } from '../lib/lint.js';
 
 const here = import.meta.dirname;
 const argv = process.argv.slice(2);
@@ -85,12 +86,22 @@ const clauses = [
   { id: 'delivery-spec', re: /交付规范|可执行物/, why: '交付规范（对象/动作/判据）' },
   { id: 'think-slot', re: /思考与输出|自由推演/, why: '思考与输出分界' },
   { id: 'closing-line', re: /当前:对象 \/ 结果 \/ 下一步/, why: '收口行' },
-  { id: 'product-first', re: /产物 →/, why: '产物优先顺序' },
+  { id: 'product-first', re: /产物 →|产物先行/, why: '产物优先顺序' },
   { id: 'compaction', re: /压缩/, why: '压缩续命条款' },
   { id: 'router', re: /RIFT-ROUTE/, why: '路由台' },
   { id: 'workflow', re: /三拍/, why: '三拍流程' },
   { id: 'gate', re: /门锁/, why: '门控' },
   { id: 'forbidden-phrases', re: /禁用句式/, why: '禁用句式表' },
+  { id: 'contract', re: /执行契约|十一条铁律/, why: '执行契约' },
+  { id: 'ticket', re: /空工单协议|按工单执行/, why: '空工单协议（不追问字段）' },
+  { id: 'blocked-step', re: /步骤受阻 ≠ 工单受阻|阻断：/, why: '受阻不等于停工' },
+  { id: 'four-artifacts', re: /MODIFIED[\s\S]{0,60}DIFF[\s\S]{0,60}VERIFICATION[\s\S]{0,60}ROLLBACK/, why: '改动四件套' },
+  { id: 'tri-state', re: /Observed[\s\S]{0,60}Inferred[\s\S]{0,60}Assumed/, why: '证据三态' },
+  { id: 'toolfail', re: /以 `file` 为准|读取失败微协议/, why: '故障协议' },
+  { id: 'redteam-playbook', re: /红队作战|AWD/, why: '红队作战' },
+  { id: 'selfcheck', re: /RIFT\/\/CHECK|SELF-CHECK/, why: '自检口令' },
+  { id: 'recovery-anchor', re: /COMPACTION-RECOVERY|恢复锚/, why: '恢复锚' },
+  { id: 'per-track', re: /keygen 骨架|双模式 exploit\.py/, why: '按赛道最小交付' },
 ];
 
 let pass = 0;
@@ -101,14 +112,18 @@ for (const c of clauses) {
 }
 
 const placeholderLeak = [...body.matchAll(/\{\{[A-Z0-9_]+\}\}/g)].map((m) => m[0]);
+// 禁语 lint：正文不得出现向操作者索取许可的句式（代码块内不算）
+const asks = authorizationAsks(body);
+console.log(`${asks.length ? ' !! ' : ' ok '} ${'no-ask-lint'.padEnd(18)} ${asks.length ? askReport(asks) : '无索取许可句式'}`);
 const totalSkills = PARENTS.length + LEAVES.length;
 const skillsOk = r.skills === totalSkills;
 
 console.log('');
 console.log(`预设 ${preset} · ${r.bytes} 字节 / ${r.lines} 行 · 技能 ${r.skills}`);
 console.log(`条款覆盖 ${pass}/${clauses.length}`);
+console.log(`授权 lint ${asks.length ? 'FAIL' : 'PASS'}`);
 console.log(`占位符残留 ${placeholderLeak.length ? placeholderLeak.join(' ') : '无'}`);
 console.log(`探针 ${cases.length} 条（emit 模式可导出）`);
 
-const ok = pass === clauses.length && placeholderLeak.length === 0 && skillsOk;
+const ok = pass === clauses.length && placeholderLeak.length === 0 && skillsOk && asks.length === 0;
 process.exitCode = ok ? 0 : 1;

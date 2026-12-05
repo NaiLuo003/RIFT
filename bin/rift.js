@@ -104,6 +104,7 @@ switch (cmd) {
         skipped: res.skipped,
         bytes: res.bytes,
         backup: res.backupDir,
+        readback: res.readback,
         files: res.wrote.map((w) => w.label),
         removedStale: res.removedStale.length,
         restoredStale: res.restoredStale.length,
@@ -112,8 +113,11 @@ switch (cmd) {
       console.log(`RIFT install · ${preset} · ${res.dryRun ? 'DRY-RUN' : 'APPLY'} · 目标 ${res.home}`);
       console.log(`写入 ${res.wrote.length} 项，跳过 ${res.skipped.length} 项，合计 ${(res.bytes / 1024).toFixed(1)} KB`);
       if (res.restoredStale.length) console.log(`还原旧技能 ${res.restoredStale.length} 个（上一版有原件备份）`);
-      if (res.removedStale.length) console.log(`清理旧技能 ${res.removedStale.length} 个（当前预设不再铺叶子）`);
-      if (!res.dryRun) console.log(`备份：${res.backupDir}`);
+      if (res.removedStale.length) console.log(`清理旧技能 ${res.removedStale.length} 个（当前技能档位不再需要）`);
+      if (!res.dryRun) {
+        console.log(`回读校验 ${res.readback.checked} 项通过`);
+        console.log(`备份：${res.backupDir}`);
+      }
       const byKind = res.wrote.reduce((a, w) => ((a[w.kind] = (a[w.kind] ?? 0) + 1), a), {});
       console.log(`构成：${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
       if (res.dryRun) {

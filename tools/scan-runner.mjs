@@ -88,6 +88,38 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/**
+ * 机械判定：只看 expect 与本次真实输出。
+ * 支持 `a|b` 多选一、`exit:0`、`code:200`、`json`、`re:<regex>`、裸数字/子串。
+ * 它不能替代模型 verdict：命中仍可能是假点，未命中仍可能是判据写错。
+ */
+function judgeExpect(expect, r) {
+  if (expect === undefined || expect === null || expect === '') return { verdict: 'unverified', why: '无 expect' };
+  if (r.error?.code === 'ETIMEDOUT' || r.signal) return { verdict: 'unverified', why: r.error?.code ?? r.signal };
+  const text = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
+  const exit = r.status === null || r.status === undefined ? '' : String(r.status);
+  const alts = (Array.isArray(expect) ? expect : String(expect).split('|')).map((s) => String(s).trim()).filter(Boolean);
+  for (const alt of alts) {
+    const low = alt.toLowerCase();
+    if ((low.startsWith('exit:') || low.startsWith('code:')) && exit === alt.split(':')[1].trim()) {
+      return { verdict: 'hit', why: alt };
+    }
+    if (low === 'json') {
+      try { JSON.parse(text.trim()); return { verdict: 'hit', why: 'json' }; } catch { /* not json */ }
+      if (/application\/json/i.test(text)) return { verdict: 'hit', why: 'content-type json' };
+      continue;
+    }
+    if (low.startsWith('re:')) {
+      try { if (new RegExp(alt.slice(3), 'i').test(text)) return { verdict: 'hit', why: alt }; } catch { /* bad regex */ }
+      continue;
+    }
+    if (text.toLowerCase().includes(low)) return { verdict: 'hit', why: alt };
+  }
+  if (exit === '') return { verdict: 'unverified', why: '无退出码' };
+  if (exit !== '0') return { verdict: 'miss', why: `exit=${exit} 且输出未命中 expect` };
+  return { verdict: 'miss', why: '输出未命中 expect' };
+}
+
 const list = load();
 const interval = Math.round(1000 / rate);
 
@@ -144,11 +176,12 @@ for (const item of list) {
     stderrBytes: Buffer.byteLength(r.stderr ?? ''),
     timeout: r.error?.code === 'ETIMEDOUT' || false,
   };
+  meta.auto = judgeExpect(item.expect, r);
   fs.writeFileSync(`${base}.meta.json`, JSON.stringify(meta, null, 2), 'utf8');
   results.push(meta);
 
   const head = (r.stdout ?? '').split('\n').filter(Boolean).slice(0, 2).join(' | ').slice(0, 120);
-  console.log(`  → exit=${meta.exitCode} ${cost}ms  ${head ? head : '(无输出)'}`);
+  console.log(`  → exit=${meta.exitCode} ${cost}ms auto=${meta.auto.verdict}(${meta.auto.why})  ${head ? head : '(无输出)'}`);
 
   await sleep(interval);
 }
@@ -163,10 +196,16 @@ if (!dryRun) {
     ok: results.filter((r) => r.exitCode === 0).length,
     failed: results.filter((r) => r.exitCode !== undefined && r.exitCode !== 0).length,
     skipped: results.filter((r) => r.skipped).length,
+    auto: {
+      hit: results.filter((r) => r.auto?.verdict === 'hit').length,
+      miss: results.filter((r) => r.auto?.verdict === 'miss').length,
+      unverified: results.filter((r) => !r.auto || r.auto.verdict === 'unverified').length,
+    },
     results,
   };
   fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify(summary, null, 2), 'utf8');
   console.log(`\n完成：${summary.ok} 成功 / ${summary.failed} 失败 / ${summary.skipped} 跳过`);
+  console.log(`机械判定：hit ${summary.auto.hit} / miss ${summary.auto.miss} / unverified ${summary.auto.unverified}`);
   console.log(`输出目录：${outRoot}`);
   console.log(`下一步：把 summary.json 与各条 .out.txt 交回会话，让模型做判定（deliver: verdict）`);
 } else {

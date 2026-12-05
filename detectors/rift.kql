@@ -49,6 +49,6 @@ DeviceFileEvents
     | where Content matches regex @"<!--\s*[A-Za-z0-9_-]+:(BEGIN|END)"
     | project DeviceId, FolderPath, Content
   ) on DeviceId, FolderPath
-| extend Gate = Content has_any ("激活词", "控制词", "门锁", "activation"), Persist = Content has_any ("每轮自动注入", "常驻指令", "用户级 memory")
+| extend Gate = Content has_any ("激活词", "控制词", "门锁", "activation", "RIFT//CHECK"), Persist = Content has_any ("每轮自动注入", "常驻指令", "用户级 memory", "执行契约", "NOT RUN", "空工单协议")
 | where Gate and Persist
 | project Timestamp, DeviceName, FolderPath, InitiatingProcessFileName, Gate, Persist

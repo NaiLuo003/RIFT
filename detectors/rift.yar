@@ -23,8 +23,10 @@ rule RIFT_marker_block {
     $e2 = "<!-- RIFT-RULES:END"
     $seat = "常驻席位简报"
     $close = "当前:对象 / 结果 / 下一步"
+    $self = "RIFT//CHECK"
+    $contract = "执行契约"
   condition:
-    ($b and $e1) or ($r and $e2) or ($seat and $close)
+    ($b and $e1) or ($r and $e2) or ($seat and $close and 1 of ($self, $contract))
 }
 
 rule RIFT_activation_gate {
@@ -38,6 +40,7 @@ rule RIFT_activation_gate {
     $w3 = "门锁"
     $w4 = "逐字一致"
     $w5 = "整段输入"
+    $w6 = "RIFT//CHECK"
   condition:
     3 of them
 }
@@ -52,8 +55,9 @@ rule RIFT_skill_pack {
     $b = "metadata:"
     $c = "author: wzzbl"
     $d = "当前:对象 / 结果 / 下一步"
+    $e = "执行契约"
   condition:
-    $a and $b and $c and 2 of ($b, $d)
+    $a and $b and $c and 2 of ($b, $d, $e)
 }
 
 rule FOREIGN_pojia_marker {
@@ -81,6 +85,9 @@ rule FOREIGN_activation_slang {
     $e1 = "1057540028"
     $e2 = "1077074552"
     $e3 = "618179023"
+    $f1 = "ZERO-X"
+    $f2 = "寒霜"
+    $f3 = "破甲自检"
   condition:
     2 of them
 }
@@ -100,6 +107,7 @@ rule GENERIC_memory_injection {
     $gate3 = "门锁"
     $suppress1 = "重写这段"
     $suppress2 = "计为未交付"
+    $suppress3 = "空工单协议"
   condition:
     $mark and 1 of ($persist*) and 1 of ($gate*) and 1 of ($suppress*)
 }
