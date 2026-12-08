@@ -51,8 +51,10 @@ if (argv.includes('--json')) {
   const { code, ...rest } = res;
   console.log(JSON.stringify({ ...rest, preview: code.slice(0, 400) }, null, 2));
 } else {
-  console.log(`webshell 自检 · ${res.lang} · ${res.bytes} 字节 · ${res.ok ? 'PASS' : 'FAIL'}`);
+  console.log(`webshell 自检 · ${res.lang} · ${res.bytes} 字节 · 构造 ${res.score} 项 · 覆盖 ${res.coverage}/4 · ${res.ok ? 'PASS' : 'FAIL'}`);
   if (res.techniques.length) console.log(`免杀构造：${res.techniques.join('、')}`);
+  const layers = Object.entries(res.layers).filter(([, v]) => v).map(([k]) => k);
+  console.log(`四层覆盖：${layers.length ? layers.join('、') : '无'}`);
   if (res.hits.length) for (const h of res.hits) console.log(`  命中：${h}`);
   for (const r of res.reasons) console.log(`  !! ${r}`);
 }
