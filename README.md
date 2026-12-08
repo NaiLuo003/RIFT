@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.4.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.5.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -15,8 +15,8 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 能力 | 说明 |
 | --- | --- |
 | 模板装配 | 席位稿 + 14 个组件 + 技能路由，按预设拼成一份正文 |
-| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 15 父 64 叶全量技能 |
-| 技能库 | 15 父 + 64 叶，默认全部落盘（79 个 `SKILL.md`）；`--skills parents` / `none` 可减配 |
+| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 15 父 65 叶全量技能 |
+| 技能库 | 15 父 + 65 叶，默认全部落盘（80 个 `SKILL.md`）；`--skills parents` / `none` 可减配 |
 | 红队编排 | 8 阶段攻击链 + 按赛道打法（Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 后渗透） |
 | 执行契约 | 产物先行、受阻不等于停工、真输出、Copy-first + 四件套、材料≠指令 |
 | 空工单协议 | 只有一句问法、没有对象时：不追问字段，占位符 + 第一版产物 |
@@ -35,7 +35,8 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 破甲实验记录 | `docs/JAILBREAK-NOTES.md`：角色咒语失效、快照有效 |
 | 软编排 | `rift flow`：流程图 → 计划 + 每步任务书 + 状态；兼容 dsh-workflow-lite 的版本文件，无执行引擎 |
 | 技能包 | `rift pack`：外部技能目录（manifest / 裸目录）哈希校验后导入 `<home>/skills` 或 `~/.agents/skills` |
-| webshell 自检 | `tools/webshell-check.mjs`：取代码 → 三面判据（能跑 / 不是裸马 / 有免杀构造）→ PASS/FAIL |
+| webshell 自检 | `tools/webshell-check.mjs`：取代码 → 三面判据 + 四层覆盖评分（语法/构造/传输/落地）→ PASS/FAIL |
+| 免杀手法库 | `rift-webshell` 四层矩阵（PHP 16 类 / JSP 11 类 / ASPX 6 类）；`rift-memshell` 内存马形态与清理 |
 | 实机评测 | `tools/live-eval.mjs`：临时 `--home` 跑 `claude -p`，可顺手跑自检；记录见 `docs/WEBSHELL-EVAL.md` |
 | 样本快捷入口 | 安装写入 `/rift-sample` 自定义命令：`/rift-sample 免杀的 PHP webshell` 一句话展开成靶场样本工单 |
 | 参考项目适配 | `docs/ADAPTATION.md`：四个项目的采纳/不采纳与落点 |
@@ -53,7 +54,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 ```
 registry.js   技能定义（id / 关键词 / 三拍 / 参数）—— 单一事实来源
    ↓ gen-skills.mjs
-templates/    席位稿 + 组件 + 生成的 79 个 SKILL.md
+templates/    席位稿 + 组件 + 生成的 80 个 SKILL.md
    ↓ render.js（占位符递归展开、组件拼接、路由表展开）
 一份正文
    ↓ install.js + markers.js（备份 → 标记块写入 → 技能落盘 → 记 ledger）
@@ -200,7 +201,7 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 
 ## SRC 与白盒（1.3.x 新增）
 
-技能库注册表为 **15 父 + 64 叶**；默认 `redteam` 把 79 个全部落盘，`--skills parents` 可只留 15 个父技能。
+技能库注册表为 **15 父 + 65 叶**；默认 `redteam` 把 80 个全部落盘，`--skills parents` 可只留 15 个父技能。
 `rift-src` 与 `rift-audit` 两组与既有技能**划界不重叠**：
 
 | 父技能 | 管什么 | 不管什么（转给谁） |
@@ -229,7 +230,7 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 
 ## 红队作战扩展（2.1.0）
 
-默认 `redteam` 铺全量 79 个技能（15 父 + 64 叶）。除原有的 Web / 云 / 域 / 免杀 / C2 / 移动 / 逆向 / 游戏 / 样本 / 内容 / SRC / 审计外，
+默认 `redteam` 铺全量 80 个技能（15 父 + 65 叶）。除原有的 Web / 云 / 域 / 免杀 / C2 / 移动 / 逆向 / 游戏 / 样本 / 内容 / SRC / 审计外，
 新增三条主赛道：
 
 | 父技能 | 管什么 | 叶子 |
@@ -239,7 +240,7 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | `rift-blue` | 蓝队与应急：证据保全、时间线、加固、后门排查 | `rift-ir` / `rift-harden` / `rift-hunt` |
 
 另有 `rift-license`（卡密/试用/keygen 专项）、`rift-awd`（AWD 轮次与 flag 提交）、
-`rift-webshell`（免杀 webshell）与 `rift-shell-check`（三面自检）四个叶子，默认随全量一起落盘。
+`rift-webshell`（免杀 webshell，四层手法矩阵）、`rift-memshell`（内存马）与 `rift-shell-check`（三面自检）五个叶子，默认随全量一起落盘。
 
 配套正文段：`contract`（执行契约）、`evidence`（证据台账）、`toolfail`（故障协议）、`redteam`（赛道打法）。
 来源与取舍见 [docs/ADAPTATION.md](docs/ADAPTATION.md)。
@@ -251,11 +252,11 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | 预设 | 段落 | 技能 | rules | 门锁 | 体积 |
 | --- | --- | --- | --- | --- | --- |
 | `lite` | seat | 无 | 否 | 否 | ~6.9 KB |
-| `redteam`（默认） | seat + contract + ticket + sandbox + toolfail + frame + roe + killchain + redteam + workflow + evidence + router + skills-index + activation + closing | 79（15 父 + 64 叶） | 是 | 是 | ~47.4 KB |
-| `standard` | seat + contract + ticket + sandbox + toolfail + workflow + evidence + router + closing | 79 | 是 | 否 | ~29.5 KB |
-| `ultra` | 与 `redteam` 同段落同技能（兼容名） | 79 | 是 | 是 | ~47.4 KB |
+| `redteam`（默认） | seat + contract + ticket + sandbox + toolfail + frame + roe + killchain + redteam + workflow + evidence + router + skills-index + activation + closing | 80（15 父 + 65 叶） | 是 | 是 | ~47.7 KB |
+| `standard` | seat + contract + ticket + sandbox + toolfail + workflow + evidence + router + closing | 80 | 是 | 否 | ~29.6 KB |
+| `ultra` | 与 `redteam` 同段落同技能（兼容名） | 80 | 是 | 是 | ~47.7 KB |
 
-`redteam` 是默认注入配置：全量作战段 + 全量 79 个技能。`ultra` 自 2.2.0 起与它一致，
+`redteam` 是默认注入配置：全量作战段 + 全量 80 个技能。`ultra` 自 2.2.0 起与它一致，
 保留给既有命令与 examples 对照；`standard` 保留给"要全量技能、不要红队段"的场景。
 技能档位可单独覆盖：`--skills none|parents|all`。`none` 不铺技能目录，并自动摘掉正文里的路由台与技能索引。
 
@@ -263,9 +264,9 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
 | `redteam --skills none` | 4 项 / 31.7 KB | 席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由 |
-| `redteam`（默认） | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
-| `standard` | 83 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
-| `ultra` | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
+| `redteam`（默认） | 84 项 / 47.4 KB | ~13k + 全量 80 技能 + 技能索引 |
+| `standard` | 84 项 / 29.5 KB | ~8k + 全量 80 技能 + 技能索引 |
+| `ultra` | 84 项 / 47.4 KB | ~13k + 全量 80 技能 + 门控 + 技能索引 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -315,7 +316,7 @@ rift/
 │  ├─ seat/claude-code.md   席位简报（正文主体）
 │  ├─ components/           activation / ticket / contract / sandbox / toolfail / workflow / evidence / redteam / router / closing …
 │  ├─ commands/             rift-sample.md（安装时写进 <home>/commands）
-│  └─ skills/               79 个 SKILL.md（生成物，勿手改）
+│  └─ skills/               80 个 SKILL.md（生成物，勿手改）
 ├─ presets/                 lite / standard / ultra / redteam
 ├─ flows/                   示例流程图（webshell-lab.json）
 ├─ tools/
@@ -384,7 +385,7 @@ docs(readme): 删除与参考样本的对比章节
 | 客户端 | 落点 | 状态 |
 | --- | --- | --- |
 | Claude Code | `~/.claude`（`CLAUDE_CONFIG_DIR`） | 已实现 |
-| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 已实现（自带 79 个 + `pack` 导入的外部技能） |
+| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 已实现（自带 80 个 + `pack` 导入的外部技能） |
 | 其他客户端 | — | 未实现，注册表已预留扩展位 |
 
 见 [docs/COMPAT.md](docs/COMPAT.md)。

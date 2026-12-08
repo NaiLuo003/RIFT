@@ -3,6 +3,26 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.5.0 — 2026-12-08
+
+免杀手法从"三条要点"扩成手册：四层矩阵 + PHP/JSP/ASPX 手法族 + 传输/落地/反检测 + 内存马，
+自检器补四层覆盖评分，交付能按覆盖度验收。
+
+### 新增
+
+- `rift-webshell` 扩为 8 节手法矩阵（四层模型 / PHP / JSP / ASPX / 构造层 / 落地层 / 反检测 /
+  检测面对照），生成的 `SKILL.md` 约 6.5 KB。
+- 新叶子 `rift-memshell`：Filter / Servlet / Listener / Valve / Agent 的形态、注入点、检测与清理。
+- `rift-shell-check` 增加五面检查与四层覆盖评分。
+- `lib/shellcheck.js` 构造识别扩到 PHP **16 类** / JSP **11 类** / ASPX **6 类**；结果新增
+  `layers` / `coverage` / `score`，CLI 直接打印覆盖率。
+- 技能 79 → **80**（15 父 + 65 叶），落盘 83 → **84** 项。
+
+### 修复
+
+- ASPX 与 JSP 都以 `<%` 开头：语言识别改为先判 ASPX（`runat="server"` / `Language="C#"`），
+  JSP 不再被误判。
+
 ## 2.4.0 — 2026-12-08
 
 把「一句话要 webshell」落成一条能走通的路：装自定义命令、修自检误判、补 flow → skill 导出。
