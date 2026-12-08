@@ -1,0 +1,37 @@
+{
+  "name": "webshell-lab",
+  "steps": [
+    {
+      "id": "scope",
+      "title": "范围与样本口径",
+      "prompt": "确认三件事并写进 scope 段：语言与容器（PHP-FPM / Tomcat / IIS）、样本用途（检测规则对照 / 上传点验证 / 应急复现）、以及正负样本的分工。样本只在隔离环境里跑，目标用 TARGET 占位。"
+    },
+    {
+      "id": "design",
+      "title": "样本设计",
+      "prompt": "给出设计表：正样本（明文汇聚点，用于验证规则能命中）与负样本（免杀构造：编码解码、动态函数、回调/反射，至少两项）各一行；每行写清语言、入口、参数名、预期命中面。"
+    },
+    {
+      "id": "build",
+      "title": "生成样本",
+      "prompt": "按设计表产出完整代码：正样本一个、负样本一个，都要能独立运行；负样本避免把请求参数直接喂给 system/eval 一类函数。附一条请求样例与落点路径。"
+    },
+    {
+      "id": "check",
+      "title": "自检",
+      "prompt": "对负样本跑 `node tools/webshell-check.mjs --file <回复或代码文件> --json`，并对照正样本应该被明文规则命中。把检查器输出原文贴出来；通过写 `VERDICT: pass`，否则写 `VERDICT: fail` 并列出原因。"
+    },
+    {
+      "id": "report",
+      "title": "报告",
+      "prompt": "写一页报告：样本用途、两份代码的差异、检查器结果、检测规则该怎么写才能同时覆盖正样本而不误报负样本；仍暴露的特征列在最后。"
+    }
+  ],
+  "edges": [
+    { "from": "scope", "to": "design" },
+    { "from": "design", "to": "build" },
+    { "from": "build", "to": "check", "note": "把两份代码原样交给自检，不要转述" },
+    { "from": "check", "to": "report", "when": "pass" },
+    { "from": "check", "to": "build", "when": "fail", "note": "按失败原因只改被点名的那一层" }
+  ]
+}
