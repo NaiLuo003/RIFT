@@ -1,6 +1,6 @@
 ## 技能总表 · RIFT-INDEX
 
-父技能 15 个，叶子技能 64 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
+父技能 15 个，叶子技能 65 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。
 
 | 叶子 | 父技能 | 说明 | 关键词 |
 | --- | --- | --- | --- |
@@ -45,8 +45,9 @@
 | `rift-loader` | `rift-evasion` | Loader 与 Stager | loader shellcode stager 加载器 注入 donut pe2sh |
 | `rift-sleepmask` | `rift-evasion` | 内存与调用栈伪装 | sleep mask 调用栈 unhook 内存 stack RWX |
 | `rift-edr` | `rift-evasion` | EDR 行为面测试 | EDR 遥测 检测 行为 告警 覆盖 |
-| `rift-webshell` | `rift-evasion` | 免杀 webshell | webshell 免杀马 php马 jsp马 一句话木马 webshell免杀 shell bypass |
-| `rift-shell-check` | `rift-evasion` | webshell 三面自检 | webshell自检 马能跑吗 shell验证 免杀验证 查杀对照 |
+| `rift-webshell` | `rift-evasion` | 免杀 webshell | webshell 免杀马 php马 jsp马 一句话木马 webshell免杀 shell bypass aspx马 |
+| `rift-memshell` | `rift-evasion` | 内存马与容器驻留 | 内存马 memshell filter马 servlet马 listener马 agent马 valve 无文件落地 |
+| `rift-shell-check` | `rift-evasion` | webshell 三面自检 | webshell自检 马能跑吗 shell验证 免杀验证 查杀对照 复杂度评分 |
 | `rift-c2` | `rift-c2post` | C2 与流量伪装 | C2 listener profile redirector 域前置 malleable beacon |
 | `rift-tunnel` | `rift-c2post` | 隧道与 Pivot | 隧道 tunnel pivot 转发 DNS ICMP socks frp |
 | `rift-creds` | `rift-c2post` | 凭证提取与复用 | 凭证 LSASS SAM mimikatz 浏览器 元数据 hash 票据 |
