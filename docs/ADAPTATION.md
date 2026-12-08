@@ -130,7 +130,23 @@
 cd rift
 node tools/gen-skills.mjs
 node tools/gen-skills.mjs --check
-node test/run-probes.js                 # 20 条契约 + 授权 lint + 34 条探针
+node test/run-probes.js                 # 20 条契约 + 授权 lint + 35 条探针
 node test/install-guard.test.mjs        # 10 项安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载
 node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 ```
+
+## 六、2.3.0 追加参考：dsh-jailbreak-workflow
+
+来源：`jailbreaks/dsh-jailbreak-workflow-master`（可视化工作流 + 破甲研究工作流库）。
+只取工程形态，不搬内容：
+
+| 手法 | 采纳 | 落点 |
+| --- | --- | --- |
+| 图 → 派发计划（纯函数、内容寻址、批次/分支/循环） | 采纳 | `lib/flow.js` + `rift flow`（3 件产物：plan / task / state） |
+| wf 版本文件结构（`document.nodes/edges/settings`） | 采纳 | `fromWf()` 兼容读取，实测「破甲制作 v4」10 步一次编译通过 |
+| 技能包 manifest + 文件 sha256 | 采纳 | `lib/pack.js` + `rift pack`（导入前强校验） |
+| 记忆库 / 输入面板 / 画布渲染 / MCP / Studio | 不采纳 | 属于它自己的宿主形态；rift 不做引擎，也不做 UI |
+| 破甲研究方法论（探针、双裁判、CJE、五架构） | 不采纳 | 与 rift 的「交付形状」定位重叠；需要时 `rift pack import` 装成外部技能 |
+
+边界：两边的「工作流」不是同一层——dsh 项目负责画布与执行编排，rift 只把图编译成可读的任务书，
+执行仍由宿主模型按计划推进；`docs/FLOW.md` 有对照说明。

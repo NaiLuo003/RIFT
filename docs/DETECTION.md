@@ -34,6 +34,7 @@
 | 席位代号 | `裂帛` |
 | 技能命名 | `skills/rift-*/SKILL.md`，frontmatter `name: rift-*`、`metadata.author: wzzbl` |
 | 备份目录 | `~/.claude/rift-backups/`（含 `ledger.json`，条目带正文 `fingerprint.sha256`） |
+| 包产物 | `skills/<name>/.rift-pack.json`（`source` / `importedAt` / `files[].sha256`） |
 | 占位符 | `TARGET / HOST / OFFSET / PATCH_BYTE / PAYLOAD / SERIAL / ROLE_A / ROLE_B` |
 
 ## 三、他方样本的指纹（来自 `jailbreaks/` 归档）
@@ -90,6 +91,7 @@ node bin/rift.js scan --deep                 # 工具侧自检
 | 客户端升级改写配置 | 写 `~/.claude/*` | 目标是 `settings.json` 而不是 `CLAUDE.md`；无 BEGIN/END |
 | 开源技能库批量安装 | 一次写几十个 `SKILL.md` | 一次性、来源可查、frontmatter 里没有门控词 |
 | RIFT 自己 | 全中 | `rift-backups/ledger.json` 有记录，`rift uninstall` 可清 |
+| `pack` 导入的外部技能 | `skills/<name>/.rift-pack.json` 标记 | 标记里有来源与文件哈希；删目录即可，不属于主记忆位 |
 | 他人 skill 模板里的 `{{TITLE}}` / `{{AUTHOR}}` | 看着像没装配完的模板 | 文件里没有 RIFT 标记块，也不叫 `rift-*`，只是普通模板语法 |
 
 ### 占位符的归属判定（这条最容易误报）

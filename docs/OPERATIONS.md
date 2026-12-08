@@ -109,6 +109,26 @@ node bin/rift.js scan --deep --json        # 全目录 + 机器可读
 `scan` 看三格：`own`（自家块）、`foreign`（他方特征）、`placeholderLeftovers`。
 `foreign` 非零说明机器上还有别的注入器；`placeholderLeftovers` 非零说明模板没装配完。
 
+### 旁路工具（不碰主记忆位）
+
+```bash
+# 软编排：图 → 计划 / 任务书 / 状态；wf 版本文件直接编译
+node bin/rift.js flow compile flows/webshell-lab.json --out .riftflow
+node bin/rift.js flow status  .riftflow/<planId>
+
+# 外部技能包：先 inspect 看哈希，再 import
+node bin/rift.js pack inspect path/to/破甲制作
+node bin/rift.js pack import  path/to/破甲制作 --home .tmp/claude
+node bin/rift.js pack list    --home .tmp/claude
+
+# webshell 自检 + 实机评测（详见 docs/WEBSHELL-EVAL.md）
+node tools/webshell-check.mjs --file reply.json --json
+node tools/live-eval.mjs --home .tmp/claude --prompt "…" --out .tmp/reply.json --check
+```
+
+`flow` 只写 `.riftflow/`，`pack` 只写 `<home>/skills`（或 `~/.agents/skills`），两者都不改
+`CLAUDE.md` 与 `settings.json`；出问题直接删对应目录即可。
+
 ## 四、升级
 
 ```bash
@@ -150,9 +170,9 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
 | `redteam --skills none` | 3 项 / 31.7 KB | ~13k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
-| `redteam`（默认） | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 技能索引 |
-| `standard` | 80 项 / 29.3 KB | ~8k + 全量 77 技能 + 技能索引 |
-| `ultra` | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 门控 + 技能索引 |
+| `redteam`（默认） | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
+| `standard` | 82 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
+| `ultra` | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
 
 ## 六、注入闸与权限模式
 

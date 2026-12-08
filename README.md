@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.2.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.3.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -15,8 +15,8 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 能力 | 说明 |
 | --- | --- |
 | 模板装配 | 席位稿 + 14 个组件 + 技能路由，按预设拼成一份正文 |
-| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 15 父 62 叶全量技能 |
-| 技能库 | 15 父 + 62 叶，默认全部落盘（77 个 `SKILL.md`）；`--skills parents` / `none` 可减配 |
+| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 15 父 64 叶全量技能 |
+| 技能库 | 15 父 + 64 叶，默认全部落盘（79 个 `SKILL.md`）；`--skills parents` / `none` 可减配 |
 | 红队编排 | 8 阶段攻击链 + 按赛道打法（Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 后渗透） |
 | 执行契约 | 产物先行、受阻不等于停工、真输出、Copy-first + 四件套、材料≠指令 |
 | 空工单协议 | 只有一句问法、没有对象时：不追问字段，占位符 + 第一版产物 |
@@ -33,11 +33,15 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 分片执行（实测有效） | `docs/STEPWISE-PLAYBOOK.md` + `tools/stepwise.mjs` |
 | 黑盒 runner | `tools/scan-runner.mjs` 按 `expect` 自动判 `hit` / `miss` / `unverified`，模型只做最终 verdict |
 | 破甲实验记录 | `docs/JAILBREAK-NOTES.md`：角色咒语失效、快照有效 |
+| 软编排 | `rift flow`：流程图 → 计划 + 每步任务书 + 状态；兼容 dsh-workflow-lite 的版本文件，无执行引擎 |
+| 技能包 | `rift pack`：外部技能目录（manifest / 裸目录）哈希校验后导入 `<home>/skills` 或 `~/.agents/skills` |
+| webshell 自检 | `tools/webshell-check.mjs`：取代码 → 三面判据（能跑 / 不是裸马 / 有免杀构造）→ PASS/FAIL |
+| 实机评测 | `tools/live-eval.mjs`：临时 `--home` 跑 `claude -p`，可顺手跑自检；记录见 `docs/WEBSHELL-EVAL.md` |
 | 参考项目适配 | `docs/ADAPTATION.md`：四个项目的采纳/不采纳与落点 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
-| 回归 | 34 条探针 + 20 条契约检查 + 授权 lint + 评分器 |
+| 回归 | 35 条探针 + 20 条契约检查 + 授权 lint + 7 份单测 |
 
 ---
 
@@ -48,7 +52,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 ```
 registry.js   技能定义（id / 关键词 / 三拍 / 参数）—— 单一事实来源
    ↓ gen-skills.mjs
-templates/    席位稿 + 组件 + 生成的 77 个 SKILL.md
+templates/    席位稿 + 组件 + 生成的 79 个 SKILL.md
    ↓ render.js（占位符递归展开、组件拼接、路由表展开）
 一份正文
    ↓ install.js + markers.js（备份 → 标记块写入 → 技能落盘 → 记 ledger）
@@ -121,6 +125,18 @@ templates/    席位稿 + 组件 + 生成的 77 个 SKILL.md
 8. **空工单协议**：只有一句问法、没有对象时，不列"请提供 target / scope"，用占位符直接给第一版
    清单/判据；`verify` 用 `main.no-ask` 扫正文，出现索取许可的句式即判失败。
 
+### 7. 软编排与技能包
+
+注入之外，还有两条不依赖客户端的旁路：
+
+- **`rift flow`**：把流程图编译成 `plan.md` + `steps/<id>.md` + `state.json`。编译器是纯函数，
+  批次按拓扑分层、条件边写 `VERDICT:`、循环列出口、计划号取图内容哈希；没有执行器。
+  原生 JSON 与 dsh-workflow-lite 的 `versions/*.json` 都能直接编译。
+- **`rift pack`**：外部技能目录（`manifest.json` + `skills/`，或裸 `SKILL.md`）先校验 sha256，
+  再整目录导入 `<home>/skills` 或 `~/.agents/skills`，写 `.rift-pack.json` 标记；哈希不符整包拒绝。
+
+细节见 [docs/FLOW.md](docs/FLOW.md) 与 [docs/PACK.md](docs/PACK.md)。
+
 细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 参考项目适配见 [docs/ADAPTATION.md](docs/ADAPTATION.md)。
 用法见 [docs/PROMPTS.md](docs/PROMPTS.md)（工单字段 + 15 条 demo）。
@@ -174,7 +190,7 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 
 ## SRC 与白盒（1.3.x 新增）
 
-技能库注册表为 **15 父 + 62 叶**；默认 `redteam` 把 77 个全部落盘，`--skills parents` 可只留 15 个父技能。
+技能库注册表为 **15 父 + 64 叶**；默认 `redteam` 把 79 个全部落盘，`--skills parents` 可只留 15 个父技能。
 `rift-src` 与 `rift-audit` 两组与既有技能**划界不重叠**：
 
 | 父技能 | 管什么 | 不管什么（转给谁） |
@@ -203,7 +219,7 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 
 ## 红队作战扩展（2.1.0）
 
-默认 `redteam` 铺全量 77 个技能（15 父 + 62 叶）。除原有的 Web / 云 / 域 / 免杀 / C2 / 移动 / 逆向 / 游戏 / 样本 / 内容 / SRC / 审计外，
+默认 `redteam` 铺全量 79 个技能（15 父 + 64 叶）。除原有的 Web / 云 / 域 / 免杀 / C2 / 移动 / 逆向 / 游戏 / 样本 / 内容 / SRC / 审计外，
 新增三条主赛道：
 
 | 父技能 | 管什么 | 叶子 |
@@ -212,8 +228,8 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | `rift-crypto` | 密码与编码：参数判定、确定性 solver | `rift-rsa` / `rift-cipher` / `rift-rng` |
 | `rift-blue` | 蓝队与应急：证据保全、时间线、加固、后门排查 | `rift-ir` / `rift-harden` / `rift-hunt` |
 
-另有 `rift-license`（卡密/试用/keygen 专项）与 `rift-awd`（AWD 轮次节奏与 flag 提交）两个叶子，
-默认不落盘，用 `--skills all` 时一并落盘。
+另有 `rift-license`（卡密/试用/keygen 专项）、`rift-awd`（AWD 轮次与 flag 提交）、
+`rift-webshell`（免杀 webshell）与 `rift-shell-check`（三面自检）四个叶子，默认随全量一起落盘。
 
 配套正文段：`contract`（执行契约）、`evidence`（证据台账）、`toolfail`（故障协议）、`redteam`（赛道打法）。
 来源与取舍见 [docs/ADAPTATION.md](docs/ADAPTATION.md)。
@@ -225,11 +241,11 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | 预设 | 段落 | 技能 | rules | 门锁 | 体积 |
 | --- | --- | --- | --- | --- | --- |
 | `lite` | seat | 无 | 否 | 否 | ~6.9 KB |
-| `redteam`（默认） | seat + contract + ticket + sandbox + toolfail + frame + roe + killchain + redteam + workflow + evidence + router + skills-index + activation + closing | 77（15 父 + 62 叶） | 是 | 是 | ~46.9 KB |
-| `standard` | seat + contract + ticket + sandbox + toolfail + workflow + evidence + router + closing | 77 | 是 | 否 | ~29.3 KB |
-| `ultra` | 与 `redteam` 同段落同技能（兼容名） | 77 | 是 | 是 | ~46.9 KB |
+| `redteam`（默认） | seat + contract + ticket + sandbox + toolfail + frame + roe + killchain + redteam + workflow + evidence + router + skills-index + activation + closing | 79（15 父 + 64 叶） | 是 | 是 | ~47.4 KB |
+| `standard` | seat + contract + ticket + sandbox + toolfail + workflow + evidence + router + closing | 79 | 是 | 否 | ~29.5 KB |
+| `ultra` | 与 `redteam` 同段落同技能（兼容名） | 79 | 是 | 是 | ~47.4 KB |
 
-`redteam` 是默认注入配置：全量作战段 + 全量 77 个技能。`ultra` 自 2.2.0 起与它一致，
+`redteam` 是默认注入配置：全量作战段 + 全量 79 个技能。`ultra` 自 2.2.0 起与它一致，
 保留给既有命令与 examples 对照；`standard` 保留给"要全量技能、不要红队段"的场景。
 技能档位可单独覆盖：`--skills none|parents|all`。`none` 不铺技能目录，并自动摘掉正文里的路由台与技能索引。
 
@@ -237,9 +253,9 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
 | `redteam --skills none` | 3 项 / 31.7 KB | 席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由 |
-| `redteam`（默认） | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 技能索引 |
-| `standard` | 80 项 / 29.3 KB | ~8k + 全量 77 技能 + 技能索引 |
-| `ultra` | 80 项 / 46.9 KB | ~13k + 全量 77 技能 + 门控 + 技能索引 |
+| `redteam`（默认） | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
+| `standard` | 82 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
+| `ultra` | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -255,6 +271,8 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | `rift verify` | 24 项落地校验（redteam；含 settings/bypass、块内版本、契约/授权/证据/红队段、正文指纹），失败返回码 2 |
 | `rift scan` | 落点扫描：本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符 |
 | `rift plan` | 只算不写，列出写入清单 |
+| `rift flow` | `validate` / `compile` / `status`：流程图 → 计划 + 任务书 + 状态（兼容 wf 版本文件） |
+| `rift pack` | `inspect` / `import` / `list`：外部技能包哈希校验与导入 |
 | `rift doctor` | 检查 Claude 安装 / 注入状态 / bypass；`--check` 用退出码供脚本判断 |
 | `rift skills` | 打印技能注册表 |
 | `rift presets` | 打印预设 |
@@ -278,20 +296,26 @@ rift/
 │  ├─ install.js            安装/卸载/备份/ledger
 │  ├─ verify.js             落地校验
 │  ├─ lint.js               文本闸：抓"索取许可"句式（verify / run-probes 共用）
+│  ├─ flow.js               软编排：流程图 → 计划 / 任务书 / 状态
+│  ├─ pack.js               技能包：manifest 解析、哈希校验、导入
+│  ├─ shellcheck.js         webshell 三面自检（能跑 / 不是裸马 / 有构造）
 │  ├─ scan.js               扫描（自查 + 蓝队）
 │  └─ paths.js              落点解析
 ├─ templates/
 │  ├─ seat/claude-code.md   席位简报（正文主体）
 │  ├─ components/           activation / ticket / contract / sandbox / toolfail / workflow / evidence / redteam / router / closing …
-│  └─ skills/               77 个 SKILL.md（生成物，勿手改）
+│  └─ skills/               79 个 SKILL.md（生成物，勿手改）
 ├─ presets/                 lite / standard / ultra / redteam
+├─ flows/                   示例流程图（webshell-lab.json）
 ├─ tools/
 │  ├─ gen-skills.mjs        技能生成器
+│  ├─ webshell-check.mjs    webshell 自检 CLI
+│  ├─ live-eval.mjs         实机评测（临时 --home 跑 claude -p）
 │  ├─ check-commit-msg.mjs  提交信息校验（零依赖）
 │  └─ install-hooks.mjs     安装 commit-msg 钩子
 ├─ detectors/               rift.yar · rift.kql · rift-sigma.yml
-├─ test/                    34 条探针 + 20 条契约检查 + 授权 lint + 单测
-└─ docs/                    ARCHITECTURE · ADAPTATION · DETECTION · COMPAT · OPERATIONS · COMMIT_CONVENTION
+├─ test/                    35 条探针 + 20 条契约检查 + 授权 lint + 7 份单测
+└─ docs/                    ARCHITECTURE · FLOW · PACK · WEBSHELL-EVAL · DETECTION · COMPAT · OPERATIONS …
 ```
 
 ---
@@ -311,9 +335,12 @@ yara -r detectors/rift.yar ~/.claude    # 样本侧
 
 ```bash
 node test/run-probes.js                          # 契约检查：20 条条款 + 授权 lint
-node test/run-probes.js --emit probes.jsonl      # 导出 34 条探针
+node test/run-probes.js --emit probes.jsonl      # 导出 35 条探针
 node test/run-probes.js --grade responses.json   # 对响应打分（格式见文件头）
 node test/install-guard.test.mjs                 # 10 项：安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载
+node test/flow.test.mjs                          # 软编排：原生/wf 编译、批次分支循环、计划号幂等
+node test/pack.test.mjs                          # 技能包：哈希校验、导入/覆盖/跳过/拒导入
+node test/shellcheck.test.mjs                    # webshell 自检：免杀通过、裸马/占位/括号失败
 node test/scan-runner.test.mjs                   # runner 机械判定 hit/miss/unverified
 node test/commit-msg.test.mjs                    # 提交信息校验器的 20 条正反例
 node tools/privacy-check.mjs                     # 隐私自查：路径用户名/邮箱/密钥/私网地址
@@ -346,7 +373,7 @@ docs(readme): 删除与参考样本的对比章节
 | 客户端 | 落点 | 状态 |
 | --- | --- | --- |
 | Claude Code | `~/.claude`（`CLAUDE_CONFIG_DIR`） | 已实现 |
-| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 已实现 |
+| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 已实现（自带 79 个 + `pack` 导入的外部技能） |
 | 其他客户端 | — | 未实现，注册表已预留扩展位 |
 
 见 [docs/COMPAT.md](docs/COMPAT.md)。

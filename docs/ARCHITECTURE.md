@@ -13,8 +13,12 @@
 │
 ├─ 落地层  lib/install.js ──────────────── 标记块写入 / 备份 / ledger
 │           lib/markers.js ─────────────── 幂等替换与摘除
+│           lib/pack.js ────────────────── 外部技能包：哈希校验 → 导入
+│
+├─ 编排层  lib/flow.js ─────────────────── 流程图 → 计划 / 任务书 / 状态（无执行器）
 │
 └─ 观测层  lib/verify.js · lib/scan.js ─── 落地校验 / 特征扫描
+            lib/lint.js · lib/shellcheck.js 禁语闸 / 样本自检
             detectors/ · test/ ─────────── 蓝队规则与回归探针
 ```
 
@@ -53,7 +57,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.2.0 preset=redteam ts=2026-12-05T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.3.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```
@@ -120,3 +124,7 @@
 - **加客户端**：`lib/paths.js` 加一套落点，`install.js` 的 `plan()` 加分支；席位稿可复用，
   只换 `META.SEAT_ID` 与门锁词。
 - **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`detectors/` 同步补规则。
+- **加流程**：`flows/<name>.json` 走原生格式即可；要兼容 dsh 版本文件时只改 `lib/flow.js` 的 `fromWf`，
+  归一结构不变，`docs/FLOW.md` 与 `test/flow.test.mjs` 一起改。
+- **加技能包格式**：`lib/pack.js` 的 `readPack` 只认 manifest / `skills/` / 单技能三种；新增形态要在
+  `docs/PACK.md` 写明校验口径，并补 `test/pack.test.mjs`。
