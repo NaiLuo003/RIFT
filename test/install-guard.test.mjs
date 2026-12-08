@@ -69,6 +69,9 @@ try {
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-blue', 'SKILL.md')), '蓝队父技能应落盘');
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-crack', 'SKILL.md')), '默认档应铺叶子技能');
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-stack', 'SKILL.md')), '默认档应铺 Pwn 叶子');
+    const cmdFile = path.join(home, 'commands', 'rift-sample.md');
+    assert.ok(fs.existsSync(cmdFile), '应写 /rift-sample 自定义命令');
+    assert.match(fs.readFileSync(cmdFile, 'utf8'), /\$ARGUMENTS/, '命令应带参数占位');
     assert.equal(readRiftState(home).installed, true, '应识别为已注入');
 
     const ledger = readJson(path.join(home, 'rift-backups', 'ledger.json'));
@@ -155,7 +158,18 @@ try {
     assert.deepEqual(left, [], `多次安装后卸载应回到空落点，实际残留 ${left.join(', ')}`);
   }
 
-  console.log('install-guard: 10/10 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载）');
+  // 11. 用户已有同名命令：安装时备份，卸载后还原
+  {
+    const home = tmp('cmd');
+    fs.mkdirSync(path.join(home, 'commands'), { recursive: true });
+    fs.writeFileSync(path.join(home, 'commands', 'rift-sample.md'), 'my own command\n', 'utf8');
+    apply({ preset: 'redteam', home });
+    assert.match(fs.readFileSync(path.join(home, 'commands', 'rift-sample.md'), 'utf8'), /\$ARGUMENTS/, '安装应覆盖为用户可用命令');
+    uninstall({ home, purge: true });
+    assert.equal(fs.readFileSync(path.join(home, 'commands', 'rift-sample.md'), 'utf8'), 'my own command\n', '卸载应还原用户命令');
+  }
+
+  console.log('install-guard: 11/11 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }
