@@ -60,7 +60,7 @@ assert.equal(jsp.lang, 'jsp');
 const noFence = checkWebshell(phpGood.replace(/```(php)?/g, ''));
 assert.equal(noFence.ok, false, '没有围栏应失败');
 
-const withPlaceholder = checkWebshell(phpGood.replace('$cmd = base64_decode($raw);', '$cmd = ...;'));
+const withPlaceholder = checkWebshell(phpGood.replace('$cmd = base64_decode($raw);', '$cmd = TODO;'));
 assert.equal(withPlaceholder.ok, false, '占位应失败');
 
 const unbalanced = checkWebshell(phpGood.replace('} else { echo "ready"; }', '} else { echo "ready";'));
