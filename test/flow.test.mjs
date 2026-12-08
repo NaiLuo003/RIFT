@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { normalizeFlow, compileFlow, validateFlow, writeRun, readRun } from '../lib/flow.js';
+import { normalizeFlow, compileFlow, validateFlow, writeRun, readRun, exportSkill } from '../lib/flow.js';
+import { readPack } from '../lib/pack.js';
 
 const made = [];
 const tmp = (tag) => {
@@ -98,7 +99,19 @@ try {
   const empty = normalizeFlow({ name: 'e', steps: [{ id: 'a', title: 'A', prompt: '' }], edges: [] }, 'e.json');
   assert.ok(validateFlow(empty).errors.some((e) => e.includes('提示词')), '空提示词应被拒');
 
-  console.log('flow: 6/6 通过（原生 / wf 兼容 / 批次分支循环 / 计划号幂等 / 写盘状态 / 三类拒绝）');
+  // 导出成技能包：SKILL.md + steps + manifest，pack 能直接读
+  const packDir = tmp('pack');
+  const ex = exportSkill(flow, c1, packDir);
+  assert.ok(fs.existsSync(path.join(ex.skillDir, 'SKILL.md')), 'SKILL.md 应写出');
+  assert.ok(fs.existsSync(path.join(ex.skillDir, 'steps', 'probe.md')), '任务书应写出');
+  assert.ok(fs.readFileSync(path.join(ex.skillDir, 'SKILL.md'), 'utf8').startsWith('---\nname: rift-flow-'), 'frontmatter 应在首行');
+  const manifest = JSON.parse(fs.readFileSync(path.join(packDir, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.skills[0].name, ex.name);
+  const pack = readPack(packDir);
+  assert.equal(pack.errors.length, 0, '导出包应能被 pack 读取');
+  assert.ok(pack.skills[0].files.every((f) => f.ok), '导出包哈希应自洽');
+
+  console.log('flow: 7/7 通过（原生 / wf 兼容 / 批次分支循环 / 计划号幂等 / 写盘状态 / 三类拒绝 / 导出技能包）');
 } finally {
   for (const d of made) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ } }
 }

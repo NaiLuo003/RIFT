@@ -56,6 +56,7 @@
 ```bash
 node bin/rift.js flow validate flows/webshell-lab.json      # 只校验
 node bin/rift.js flow compile  flows/webshell-lab.json --out .riftflow
+node bin/rift.js flow export   flows/webshell-lab.json --out .riftflow/skillpack
 node bin/rift.js flow compile  path/to/versions/4.json --out .riftflow   # wf 兼容
 node bin/rift.js flow status   .riftflow/<planId>
 ```
@@ -75,7 +76,26 @@ node bin/rift.js flow status   .riftflow/<planId>
 `state.json` 的 `status` 取 `pending` / `running` / `done` / `failed`，由执行者每步更新；
 中途停下从第一个非 `done` 的步骤继续。
 
-## 五、边界
+## 五、导出成技能包
+
+`rift flow export` 把同一张图导出成可移植技能，适合分发给不带这张图的人：
+
+```
+<out>/
+├─ manifest.json                     # pack 格式（name/files/sha256）
+└─ skills/rift-flow-<名>/
+   ├─ SKILL.md                       # frontmatter + 计划摘要 + 任务书索引
+   └─ steps/<id>.md                  # 与 compile 的任务书同文
+```
+
+导出物可直接导入：
+
+```bash
+node bin/rift.js flow export flows/webshell-lab.json --out .tmp/pack
+node bin/rift.js pack import .tmp/pack --home .tmp/claude
+```
+
+## 六、边界
 
 - **不执行**：没有 runner、没有心跳、没有并发控制。要跑命令用 `tools/scan-runner.mjs`。
 - **不画图**：没有画布，图就是 JSON；编辑用编辑器即可。

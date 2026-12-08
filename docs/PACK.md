@@ -18,7 +18,8 @@
 - `skills/<name>/SKILL.md`，或
 - 目录本身含 `SKILL.md`
 
-两种都支持，命令一样。
+两种都支持，命令一样。`rift flow export` 产出的也是 manifest 包（`kind: rift.flow.skillpack`），
+可以直接 `pack import`。
 
 ## 二、命令
 

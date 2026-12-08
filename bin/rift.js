@@ -23,7 +23,7 @@ import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
-import { loadFlow, compileFlow, writeRun, readRun, validateFlow } from '../lib/flow.js';
+import { loadFlow, compileFlow, writeRun, readRun, validateFlow, exportSkill } from '../lib/flow.js';
 import { readPack, importPack, listPacks, packTarget } from '../lib/pack.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
@@ -258,6 +258,27 @@ switch (cmd) {
       if (v.errors.length) process.exitCode = 1;
       break;
     }
+    if (sub === 'export') {
+      if (!file) { console.error('rift flow export <flow.json> [--out DIR] [--json]'); process.exitCode = 1; break; }
+      const flow = loadFlow(path.resolve(file));
+      const compiled = compileFlow(flow, { now: new Date().toISOString() });
+      if (compiled.errors.length) {
+        console.error('RIFT flow export · 校验失败：');
+        for (const e of compiled.errors) console.error(`  !! ${e}`);
+        process.exitCode = 1;
+        break;
+      }
+      const outDir = typeof opt('out', null) === 'string' ? String(opt('out')) : '.riftflow/skillpack';
+      const r = exportSkill(flow, compiled, outDir);
+      if (flag('json')) out({ ok: true, ...r });
+      else {
+        console.log(`RIFT flow export · ${flow.name} → ${r.skillDir}`);
+        console.log(`技能名 ${r.name} · ${r.files.length} 个文件 · manifest.json 已写`);
+        console.log('可直接导入：rift pack import ' + r.root);
+      }
+      break;
+    }
+
     if (sub === 'status') {
       const dir = file ?? '.riftflow';
       const st = readRun(dir);
@@ -375,7 +396,7 @@ switch (cmd) {
   rift verify    [--preset redteam] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset redteam] [--home DIR]
-  rift flow      validate|compile|status <flow.json|runDir> [--out DIR] [--plan] [--json]
+  rift flow      validate|compile|export|status <flow.json|runDir> [--out DIR] [--plan] [--json]
   rift pack      inspect|import|list [dir] [--into claude|agents] [--home DIR] [--force] [--dry-run] [--json]
   rift doctor    [--check] [--home DIR] [--json]  检查 Claude/注入/bypass；--check 用退出码供脚本判断
   rift assets    [--json]                     列出内嵌 SEA 资源（单文件构建诊断）
