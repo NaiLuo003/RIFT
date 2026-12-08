@@ -1,4 +1,4 @@
-﻿# RIFT · 兼容性
+# RIFT · 兼容性
 
 ## 一、已验证
 
@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Claude Code（用户级指令） | `<CLAUDE_CONFIG_DIR>/CLAUDE.md`，默认 `~/.claude/CLAUDE.md` | 标记块 `RIFT-CLAUDE`，与用户原有内容共存 |
 | Claude Code（rules） | `~/.claude/rules/rift-seat.md` | 标记块 `RIFT-RULES` |
+| Claude Code（commands） | `~/.claude/commands/rift-sample.md` | `/rift-sample` 自定义命令；卸载还原 |
 | Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` | 79 个技能，frontmatter `name: rift-*` |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 

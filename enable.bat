@@ -6,7 +6,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo   RIFT - Claude Code user-level instruction assembler
-echo   version: 2.3.0
+echo   version: 2.4.0
 echo ============================================================
 echo.
 
@@ -138,12 +138,12 @@ goto :installed
 
 :usage
 echo Usage:
-echo   enable.bat                 install redteam (default, 82 items)
+echo   enable.bat                 install redteam (default, 83 items)
 echo   enable.bat ^<preset^>        install a named preset:
-echo       redteam    default: seat + ticket + RoE + killchain + 79 skills   82 items
+echo       redteam    default: seat + ticket + RoE + killchain + 79 skills   83 items
 echo       lite       seat brief only                                           2 items
-echo       standard   CLI compat: full 79 skills, no redteam sections          82 items
-echo       ultra      CLI compat: same as default (79 skills + gate + index)   82 items
+echo       standard   CLI compat: full 79 skills, no redteam sections          83 items
+echo       ultra      CLI compat: same as default (79 skills + gate + index)   83 items
 echo   enable.bat --dry-run       show what would be written, write nothing
 echo   enable.bat --force         overwrite an existing injection (upgrade)
 echo   enable.bat --skills MODE   override the preset skill level:

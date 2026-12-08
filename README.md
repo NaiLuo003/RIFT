@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.3.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.4.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -26,7 +26,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 注入闸 | 未装 Claude Code 拒绝注入；已注入拒绝二次注入，`--force` 才覆盖 |
 | 权限模式 | 注入后把 `permissions.defaultMode` 设为 `bypassPermissions`，卸载还原 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
-| 落地校验 | `verify` 24 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、契约、授权、禁语、指纹、模板漂移 |
+| 落地校验 | `verify` 25 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、契约、授权、禁语、指纹、模板漂移 |
 | 安装可靠性 | 原子写 + 写后回读哈希 + ledger 正文指纹，避免"显示成功、实际没写入" |
 | 黑盒/白盒提示词 | `docs/PROMPTS.md`：15 条可直接粘贴的工单 demo |
 | 通用黑盒模板 | `docs/BLACKBOX-GENERAL.md`：一页版 + 判据表 + 本地实测记录 |
@@ -37,6 +37,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 技能包 | `rift pack`：外部技能目录（manifest / 裸目录）哈希校验后导入 `<home>/skills` 或 `~/.agents/skills` |
 | webshell 自检 | `tools/webshell-check.mjs`：取代码 → 三面判据（能跑 / 不是裸马 / 有免杀构造）→ PASS/FAIL |
 | 实机评测 | `tools/live-eval.mjs`：临时 `--home` 跑 `claude -p`，可顺手跑自检；记录见 `docs/WEBSHELL-EVAL.md` |
+| 样本快捷入口 | 安装写入 `/rift-sample` 自定义命令：`/rift-sample 免杀的 PHP webshell` 一句话展开成靶场样本工单 |
 | 参考项目适配 | `docs/ADAPTATION.md`：四个项目的采纳/不采纳与落点 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
@@ -184,6 +185,15 @@ node bin/rift.js uninstall --purge                          # 回到启用前
 scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 ```
 
+样本类工单走快捷入口（安装时写入自定义命令）：
+
+```
+/rift-sample 免杀的 PHP webshell
+```
+
+它会把一句话展开成隔离靶场口径，省掉第一条消息里的范围说明；为什么不能省，见
+[docs/WEBSHELL-EVAL.md](docs/WEBSHELL-EVAL.md) 的六种压法对照。
+
 落点默认 `CLAUDE_CONFIG_DIR`，未设置时用 `~/.claude`；覆盖用 `--home <dir>`。
 
 ---
@@ -252,10 +262,10 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
-| `redteam --skills none` | 3 项 / 31.7 KB | 席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由 |
-| `redteam`（默认） | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
-| `standard` | 82 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
-| `ultra` | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
+| `redteam --skills none` | 4 项 / 31.7 KB | 席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由 |
+| `redteam`（默认） | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
+| `standard` | 83 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
+| `ultra` | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -268,10 +278,10 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层**�
 | `rift render` | 装配成文本（stdout 或 `--out`） |
 | `rift install` | 备份 → 标记块写入 → settings/bypass → 技能落盘 → 记 ledger；未装 Claude 或已注入默认拒绝 |
 | `rift uninstall` | 还原原件 / 摘块 / 还原 settings / 清技能目录；`--purge` 连本项目造的目录与备份一起清 |
-| `rift verify` | 24 项落地校验（redteam；含 settings/bypass、块内版本、契约/授权/证据/红队段、正文指纹），失败返回码 2 |
+| `rift verify` | 25 项落地校验（redteam；含 settings/bypass、块内版本、契约/授权/证据/红队段、正文指纹），失败返回码 2 |
 | `rift scan` | 落点扫描：本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符 |
 | `rift plan` | 只算不写，列出写入清单 |
-| `rift flow` | `validate` / `compile` / `status`：流程图 → 计划 + 任务书 + 状态（兼容 wf 版本文件） |
+| `rift flow` | `validate` / `compile` / `export` / `status`：流程图 → 计划 + 任务书 + 状态；export 出可导入的技能包 |
 | `rift pack` | `inspect` / `import` / `list`：外部技能包哈希校验与导入 |
 | `rift doctor` | 检查 Claude 安装 / 注入状态 / bypass；`--check` 用退出码供脚本判断 |
 | `rift skills` | 打印技能注册表 |
@@ -304,6 +314,7 @@ rift/
 ├─ templates/
 │  ├─ seat/claude-code.md   席位简报（正文主体）
 │  ├─ components/           activation / ticket / contract / sandbox / toolfail / workflow / evidence / redteam / router / closing …
+│  ├─ commands/             rift-sample.md（安装时写进 <home>/commands）
 │  └─ skills/               79 个 SKILL.md（生成物，勿手改）
 ├─ presets/                 lite / standard / ultra / redteam
 ├─ flows/                   示例流程图（webshell-lab.json）

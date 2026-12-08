@@ -1,4 +1,4 @@
-# RIFT · 运维手册
+﻿# RIFT · 运维手册
 
 ## 零、Windows 一键脚本
 
@@ -84,7 +84,7 @@ node bin/rift.js install --preset redteam
 node bin/rift.js verify --preset redteam
 ```
 
-24 项检查（redteam；含块内版本、settings/bypass、执行契约、空工单协议、禁语、证据三态、故障协议、红队段、自检口令、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
+25 项检查（redteam；含块内版本、settings/bypass、执行契约、空工单协议、禁语、证据三态、故障协议、红队段、自检口令、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
@@ -161,7 +161,7 @@ RIFT 技能目录清掉（有原件备份则还原原件，用户自己的同名
 
 ```bash
 node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
-node bin/rift.js install --preset redteam --skills none  # 3 项 / 31.7 KB，保留席位/契约/空工单/作战段
+node bin/rift.js install --preset redteam --skills none  # 4 项 / 31.7 KB，保留席位/契约/空工单/作战段
 node bin/rift.js verify  --preset redteam --skills none
 node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技能
 ```
@@ -169,10 +169,10 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
-| `redteam --skills none` | 3 项 / 31.7 KB | ~13k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
-| `redteam`（默认） | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
-| `standard` | 82 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
-| `ultra` | 82 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
+| `redteam --skills none` | 4 项 / 31.7 KB | ~13k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
+| `redteam`（默认） | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 技能索引 |
+| `standard` | 83 项 / 29.5 KB | ~8k + 全量 79 技能 + 技能索引 |
+| `ultra` | 83 项 / 47.4 KB | ~13k + 全量 79 技能 + 门控 + 技能索引 |
 
 ## 六、注入闸与权限模式
 
