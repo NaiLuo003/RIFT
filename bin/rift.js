@@ -23,6 +23,8 @@ import { render, loadPreset, META } from '../lib/render.js';
 import { apply, uninstall, plan } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
+import { loadFlow, compileFlow, writeRun, readRun, validateFlow } from '../lib/flow.js';
+import { readPack, importPack, listPacks, packTarget } from '../lib/pack.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
 import { memList, memRead } from '../lib/enc-resources.js';
@@ -213,6 +215,113 @@ switch (cmd) {
     break;
   }
 
+  case 'flow': {
+    const sub = argv[1] ?? 'help';
+    const file = argv[2] && !argv[2].startsWith('--') ? argv[2] : null;
+    if (sub === 'compile') {
+      if (!file) { console.error('rift flow compile <flow.json> [--out DIR] [--json]'); process.exitCode = 1; break; }
+      let flow;
+      try { flow = loadFlow(path.resolve(file)); } catch (e) { console.error(`RIFT flow · 读取失败：${e.message}`); process.exitCode = 1; break; }
+      const compiled = compileFlow(flow, { now: new Date().toISOString() });
+      if (compiled.errors.length) {
+        if (flag('json')) out({ ok: false, errors: compiled.errors, warnings: compiled.warnings });
+        else {
+          console.error('RIFT flow · 校验失败：');
+          for (const e of compiled.errors) console.error(`  !! ${e}`);
+        }
+        process.exitCode = 1;
+        break;
+      }
+      if (flag('plan') && !flag('out')) { process.stdout.write(compiled.plan); break; }
+      const outDir = typeof opt('out', null) === 'string' ? String(opt('out')) : '.riftflow';
+      const r = writeRun(compiled, outDir, flow);
+      if (flag('json')) out({ ok: true, planId: r.planId, dir: r.dir, steps: compiled.state.steps.length, warnings: compiled.warnings });
+      else {
+        console.log(`RIFT flow · ${flow.name} · ${compiled.state.steps.length} 步`);
+        console.log(`计划号 ${r.planId} → ${r.dir}`);
+        if (compiled.warnings.length) console.log(`警告 ${compiled.warnings.length} 条`);
+        console.log(`写盘：plan.md · steps/*.md（${r.files.length}） · state.json · flow.json`);
+      }
+      break;
+    }
+    if (sub === 'validate') {
+      if (!file) { console.error('rift flow validate <flow.json> [--json]'); process.exitCode = 1; break; }
+      const flow = loadFlow(path.resolve(file));
+      const v = validateFlow(flow);
+      if (flag('json')) out({ ok: v.errors.length === 0, name: flow.name, steps: flow.steps.length, edges: flow.edges.length, errors: v.errors, warnings: v.warnings });
+      else {
+        console.log(`RIFT flow validate · ${flow.name} · ${flow.steps.length} 步 / ${flow.edges.length} 条步骤线`);
+        for (const e of v.errors) console.log(`  !! ${e}`);
+        for (const w of v.warnings) console.log(`  !  ${w}`);
+        console.log(v.errors.length ? `失败（${v.errors.length}）` : '通过');
+      }
+      if (v.errors.length) process.exitCode = 1;
+      break;
+    }
+    if (sub === 'status') {
+      const dir = file ?? '.riftflow';
+      const st = readRun(dir);
+      if (!st) { console.error(`rift flow status <runDir>：${path.resolve(dir)} 下没有 state.json`); process.exitCode = 1; break; }
+      if (flag('json')) out(st);
+      else {
+        console.log(`RIFT flow status · ${st.name} · 计划号 ${st.planId} · ${st.runId}`);
+        for (const s of st.steps) console.log(`  ${String(s.status).padEnd(7)} ${s.id}  ${s.title ?? ''}`);
+      }
+      break;
+    }
+    console.log(`rift flow <validate|compile|status> <file|runDir> [--out DIR] [--json]`);
+    break;
+  }
+
+  case 'pack': {
+    const sub = argv[1] ?? 'help';
+    const dir = argv[2] && !argv[2].startsWith('--') ? argv[2] : null;
+    const into = typeof opt('into', null) === 'string' ? String(opt('into')) : 'claude';
+    if (sub === 'inspect') {
+      if (!dir) { console.error('rift pack inspect <packDir> [--json]'); process.exitCode = 1; break; }
+      const p = readPack(path.resolve(dir));
+      const bad = p.skills.flatMap((s) => s.files.filter((f) => f.ok === false).map((f) => `${s.name}/${f.path}`));
+      if (flag('json')) out({ ok: p.errors.length === 0 && bad.length === 0, ...p, bad });
+      else {
+        console.log(`RIFT pack · ${p.name ?? '?'} · ${p.format ?? '?'} · ${p.skills.length} 个技能`);
+        for (const s of p.skills) console.log(`  ${s.name}  ${s.files.length} 文件${s.files.some((f) => f.ok === false) ? '  !! 哈希不符' : ''}`);
+        for (const e of p.errors) console.log(`  !! ${e}`);
+        for (const b of bad) console.log(`  !! 哈希不符：${b}`);
+      }
+      if (p.errors.length || bad.length) process.exitCode = 2;
+      break;
+    }
+    if (sub === 'import') {
+      if (!dir) { console.error('rift pack import <packDir> [--into claude|agents] [--home DIR] [--force] [--dry-run] [--json]'); process.exitCode = 1; break; }
+      if (into !== 'claude' && into !== 'agents') { console.error('--into 只接受 claude 或 agents'); process.exitCode = 1; break; }
+      const r = importPack({ dir: path.resolve(dir), home: HOME, into, force: flag('force'), dryRun: flag('dry-run') });
+      if (flag('json')) out(r);
+      else {
+        console.log(`RIFT pack import · ${r.pack ?? '?'} · ${r.dryRun ? 'DRY-RUN' : 'APPLY'} → ${r.dest}`);
+        if (r.imported.length) console.log(`新增 ${r.imported.length}：${r.imported.join('、')}`);
+        if (r.replaced.length) console.log(`覆盖 ${r.replaced.length}：${r.replaced.join('、')}`);
+        for (const s of r.skipped) console.log(`跳过 ${s.skill}：${s.reason}`);
+        for (const b of r.badHash) console.log(`哈希不符，未导入 ${b.skill}：${b.files.join(', ')}`);
+        for (const e of r.errors) console.log(`  !! ${e}`);
+        if (r.dryRun) console.log('（未写盘）');
+      }
+      if (r.errors.length || r.badHash.length) process.exitCode = 2;
+      break;
+    }
+    if (sub === 'list') {
+      const list = listPacks(HOME, into);
+      if (flag('json')) out({ dest: packTarget(HOME, into), skills: list });
+      else {
+        console.log(`RIFT pack list · ${packTarget(HOME, into)}`);
+        for (const p of list) console.log(`  ${p.skill}  ← ${p.source}  ${p.files} 文件  ${p.importedAt}`);
+        if (!list.length) console.log('  （无包产物）');
+      }
+      break;
+    }
+    console.log('rift pack <inspect|import|list> [dir] [--into claude|agents] [--force] [--json]');
+    break;
+  }
+
   case 'doctor': {
     const home = HOME ?? claudeHome();
     const ev = claudeEvidence(home);
@@ -266,6 +375,8 @@ switch (cmd) {
   rift verify    [--preset redteam] [--skills none|parents|all] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset redteam] [--home DIR]
+  rift flow      validate|compile|status <flow.json|runDir> [--out DIR] [--plan] [--json]
+  rift pack      inspect|import|list [dir] [--into claude|agents] [--home DIR] [--force] [--dry-run] [--json]
   rift doctor    [--check] [--home DIR] [--json]  检查 Claude/注入/bypass；--check 用退出码供脚本判断
   rift assets    [--json]                     列出内嵌 SEA 资源（单文件构建诊断）
   rift skills    [--json]
