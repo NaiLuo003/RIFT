@@ -28,7 +28,7 @@ WebShell 特征、异常进程、持久化项、内存马线索。
 | 占位符 | 含义 |
 | --- | --- |
 | `HOST` | 主机名或 IP |
-| `WEBROOT` | Web 根目录 |
+| `WEBROOT` | Web 根目录或可写落点 |
 | `SUSPECT` | 可疑对象 |
 | `EVIDENCE_DIR` | 证据目录 |
 

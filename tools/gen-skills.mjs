@@ -239,9 +239,15 @@ function paramMeaning(p) {
     FREQ: '频段',
     CARD: '卡片类型',
 
+    // webshell
+    SHELL_LANG: '脚本语言与容器（php / jsp）',
+    WEBROOT: 'Web 根目录或可写落点',
+    SHELL_FILE: 'webshell 文件路径',
+    URL: '请求地址（含参数）',
+    CHECKER: '自检工具或规则',
+
     // SRC / 白盒
-    SCOPE: '范围声明（锁面/自由跳）',
-    SEED_LIST: '种子队列文件',
+    SCOPE: '范围声明（锁面/自由跳）',    SEED_LIST: '种子队列文件',
     REPO_PATH: '源码根路径',
     LANG: '语言栈',
     SINK: '危险调用点（文件:行）',
