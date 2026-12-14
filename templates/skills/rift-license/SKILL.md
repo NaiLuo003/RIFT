@@ -1,6 +1,6 @@
 ---
 name: rift-license
-description: 授权校验专项：卡密/激活/trial/在线校验的定位、补丁表、keygen 骨架与回滚。手上有授权校验样本（卡密/激活/试用/在线校验）要定位或绕过时。不用：无样本的纯算法讨论、服务端账号权限。
+description: 授权校验专项：卡密/激活/trial/在线校验的定位、补丁表、keygen 骨架与回滚。手上有授权校验样本（卡密/激活/试用/在线校验）要定位或绕过时。
 metadata:
   author: wzzbl
   parent: rift-rev

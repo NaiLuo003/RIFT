@@ -1,6 +1,6 @@
 ---
 name: rift-takeover
-description: 子域接管：悬挂 CNAME/NS/MX、云资源回收、接管后影响。子域解析到第三方服务，且该服务返回未认领/已删除错误时。不用：普通子域枚举、DNS 泛解析。
+description: 子域接管：悬挂 CNAME/NS/MX、云资源回收、接管后影响。子域解析到第三方服务，且该服务返回未认领/已删除错误时。
 metadata:
   author: wzzbl
   parent: rift-web
@@ -54,7 +54,7 @@ done < out/cnames.txt
 - `hit`：CNAME 指向第三方 + 该服务返回未认领/已删除错误 + 在供应商侧可注册同名资源
 - 只看到 NXDOMAIN 不算；DNS 记录必须仍指向该服务
 - 接管前先验证影响：Cookie 域、OAuth 回调、CSP 白名单、邮件
-- 认领动作要在授权范围内，且只做最小验证（放一个标识文件）
+- 认领只做最小验证：放一个标识文件，验证完撤掉
 
 ## 失败分支
 

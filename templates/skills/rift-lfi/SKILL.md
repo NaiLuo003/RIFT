@@ -1,6 +1,6 @@
 ---
 name: rift-lfi
-description: 文件包含与读取：LFI/RFI、路径穿越、伪协议、日志投毒与临时文件。参数像文件路径/模板名/语言包，或存在下载、预览、包含类功能时。不用：上传解析（用 rift-access）、SSRF。
+description: 文件包含与读取：LFI/RFI、路径穿越、伪协议、日志投毒与临时文件。参数像文件路径/模板名/语言包，或存在下载、预览、包含类功能时。
 metadata:
   author: wzzbl
   parent: rift-web

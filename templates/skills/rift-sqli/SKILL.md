@@ -1,6 +1,6 @@
 ---
 name: rift-sqli
-description: 注入类（SQL/命令/模板）：注入点判定、盲注与回显注入、命令注入与模板注入。参数、表单、查询串或模板渲染面的值可控时。不用：源码静态审计、检测规则编写。
+description: 注入类（SQL/命令/模板）：注入点判定、盲注与回显注入、命令注入与模板注入。参数、表单、查询串或模板渲染面的值可控时。
 metadata:
   author: wzzbl
   parent: rift-web

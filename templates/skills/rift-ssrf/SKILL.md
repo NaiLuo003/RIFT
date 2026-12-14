@@ -1,6 +1,6 @@
 ---
 name: rift-ssrf
-description: 服务端请求伪造：内网探测、协议利用、云元数据凭据、DNS 重绑定。目标有 URL 抓取/预览/导入/Webhook/PDF 渲染这类由服务端发请求的功能时。不用：纯客户端跳转、注入类。
+description: 服务端请求伪造：内网探测、协议利用、云元数据凭据、DNS 重绑定。目标有 URL 抓取/预览/导入/Webhook/PDF 渲染这类由服务端发请求的功能时。
 metadata:
   author: wzzbl
   parent: rift-web

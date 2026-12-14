@@ -1,6 +1,6 @@
 ---
 name: rift-cors
-description: CORS 与跨域信任：Origin 反射、凭据跨域、null 源与子域信任。接口返回 Access-Control-* 头，或前端跨域调用带 Cookie 的接口时。不用：XSS（无跨域头时）、CSRF。
+description: CORS 与跨域信任：Origin 反射、凭据跨域、null 源与子域信任。接口返回 Access-Control-* 头，或前端跨域调用带 Cookie 的接口时。
 metadata:
   author: wzzbl
   parent: rift-web

@@ -1,6 +1,6 @@
 ---
 name: rift-smuggle
-description: 请求走私与缓存投毒：前后端解析差异、CL/TE 走私、缓存键投毒、Host 头利用。目标前有 CDN / 反代 / 缓存层，或怀疑前后端对请求长度与头解析不一致时。不用：单层直连服务、注入类。
+description: 请求走私与缓存投毒：前后端解析差异、CL/TE 走私、缓存键投毒、Host 头利用。目标前有 CDN / 反代 / 缓存层，或怀疑前后端对请求长度与头解析不一致时。
 metadata:
   author: wzzbl
   parent: rift-web

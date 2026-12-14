@@ -1,6 +1,6 @@
 ---
 name: rift-triage
-description: 样本分诊：文件类型判定、字符串与导入、宏与脚本提取、家族初判。拿到未知文件/脚本样本、先要定性与留证时。不用：内存镜像取证、流量协议还原。
+description: 样本分诊：文件类型判定、字符串与导入、宏与脚本提取、家族初判。拿到未知文件/脚本样本、先要定性与留证时。
 metadata:
   author: wzzbl
   parent: rift-lab

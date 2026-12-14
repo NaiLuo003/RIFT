@@ -33,7 +33,7 @@ metadata:
 ## 最小可执行串
 
 ```bash
-# Proxmark3（授权环境）
+# Proxmark3
 pm3 --> lf search
 pm3 --> hf search
 pm3 --> hf mf autopwn

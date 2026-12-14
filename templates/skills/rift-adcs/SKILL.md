@@ -1,6 +1,6 @@
 ---
 name: rift-adcs
-description: ADCS 证书攻击：证书模板枚举、ESC1-ESC8 判定、证书申请与利用。域内存在证书服务、可枚举模板或 Web 注册端点时。不用：Kerberos 票据伪造、ACL 滥用。
+description: ADCS 证书攻击：证书模板枚举、ESC1-ESC8 判定、证书申请与利用。域内存在证书服务、可枚举模板或 Web 注册端点时。
 metadata:
   author: wzzbl
   parent: rift-ad

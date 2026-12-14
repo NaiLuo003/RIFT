@@ -1,6 +1,6 @@
 ---
 name: rift-agent
-description: Agent 与 MCP：工具描述注入、参数越权、RAG 投毒、记忆与资源边界。目标是 Agent、MCP 服务、插件或 RAG 管道，且模型能调工具或读资源时。不用：单轮问答的提示注入、传统 API 越权。
+description: Agent 与 MCP：工具描述注入、参数越权、RAG 投毒、记忆与资源边界。目标是 Agent、MCP 服务、插件或 RAG 管道，且模型能调工具或读资源时。
 metadata:
   author: wzzbl
   parent: rift-cloud

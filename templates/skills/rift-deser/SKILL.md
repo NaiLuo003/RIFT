@@ -1,6 +1,6 @@
 ---
 name: rift-deser
-description: 反序列化：Java/PHP/Python/.NET/Node 反序列化入口识别与利用。参数、Cookie 或隐藏字段出现序列化特征（rO0AB、O:、\x80、ViewState）时。不用：纯 JSON 接口、白盒源码审计。
+description: 反序列化：Java/PHP/Python/.NET/Node 反序列化入口识别与利用。参数、Cookie 或隐藏字段出现序列化特征（rO0AB、O:、\x80、ViewState）时。
 metadata:
   author: wzzbl
   parent: rift-web

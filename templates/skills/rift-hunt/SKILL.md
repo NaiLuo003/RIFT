@@ -1,6 +1,6 @@
 ---
 name: rift-hunt
-description: 后门与 WebShell 排查：WebShell 特征、异常进程、持久化项、内存马线索。怀疑主机已被写入 webshell 或后门、要落地排查时。不用：入侵时间线复盘、检测规则编写。
+description: 后门与 WebShell 排查：WebShell 特征、异常进程、持久化项、内存马线索。怀疑主机已被写入 webshell 或后门、要落地排查时。
 metadata:
   author: wzzbl
   parent: rift-blue

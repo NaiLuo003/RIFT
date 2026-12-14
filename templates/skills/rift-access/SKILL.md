@@ -1,6 +1,6 @@
 ---
 name: rift-access
-description: 越权与上传：IDOR、横向越权、未授权接口、文件上传解析与执行。有多个身份或可写入的落点、要判定权限边界时。不用：注入类、口令爆破。
+description: 越权与上传：IDOR、横向越权、未授权接口、文件上传解析与执行。有多个身份或可写入的落点、要判定权限边界时。
 metadata:
   author: wzzbl
   parent: rift-web

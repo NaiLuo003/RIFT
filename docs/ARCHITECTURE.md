@@ -3,10 +3,10 @@
 ## 一、分层
 
 ```
-┌─ 数据层  lib/registry.js ─────────────── 技能元数据（id/desc/when/notFor/keys/params/refs/四步）
+┌─ 数据层  lib/registry.js ─────────────── 技能元数据（id/desc/when/keys/params/refs/四步）
 │           content/skills/<id>/ ───────── 正文 body.md 与 references/*.md（作者手写）
 │
-├─ 模板层  templates/ ──────────────────── 席位稿 + 15 个组件
+├─ 模板层  templates/ ──────────────────── 席位稿 + 18 个组件
 │           └ tools/gen-skills.mjs ─────── 由数据层 + content 生成 skills/*/SKILL.md 与 references
 │
 ├─ 装配层  lib/render.js ───────────────── 占位符递归展开 → 一份正文
@@ -58,7 +58,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.11.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.12.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```

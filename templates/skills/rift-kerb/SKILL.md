@@ -1,6 +1,6 @@
 ---
 name: rift-kerb
-description: Kerberos 与票据：Kerberoast、AS-REP roasting、委派、票据伪造与传递。有域账号、可枚举 SPN，或要处理票据/委派时。不用：证书模板、NTLM 中继。
+description: Kerberos 与票据：Kerberoast、AS-REP roasting、委派、票据伪造与传递。有域账号、可枚举 SPN，或要处理票据/委派时。
 metadata:
   author: wzzbl
   parent: rift-ad

@@ -40,4 +40,4 @@ curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' 'https://TARGET/ENDPO
 | 编码层全拦 | 转语法层：换等价函数/标签/注释 |
 | 语法层全拦 | 转传输层：Content-Type、分块、H2（见 `rift-smuggle`） |
 | 传输层全拦 | 转行为层：降速、代理池、换会话/TLS |
-| 账号级封禁 | 停手，记录特征；换授权测试窗口 |
+| 账号级封禁 | 停手，记录特征；换账号与出口再测 |

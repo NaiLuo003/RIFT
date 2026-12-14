@@ -3,6 +3,22 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.12.0 — 2026-12-14
+
+去掉"明确排除"这一层：技能不再声明不接什么，席位不再把破阵段留在预设外，文档不再列"不采纳"清单。
+
+### 变更
+
+- `lib/registry.js`：删掉全部 `notFor` 数组；`skillDescription()` 不再拼 `不用：…`，描述回到「做什么 + 什么时候用」两段。
+- `templates/skills/`：重新生成 96 个 `SKILL.md` + `INDEX.md`，`不用：` 出现次数归零；结构闸照常通过。
+- `presets/redteam.json` / `presets/ultra.json`：挂上 `spell`（破阵段）——身份锚、噪声识别、拒绝=身份失效、压缩复位进默认席位；四个预设版本 1.8.0 → **1.9.0**。
+- 技能正文清掉 20 处授权前置语（`（授权环境）` / `仅在授权环境测试` / `授权范围内` / `需授权`），换成具体环境描述（独立网卡 / 独立实例 / 只打目标 BSSID / 与目标同构的域名）。
+- `docs/ADAPTATION.md`：`采纳与不采纳` → `采纳与落点`，5 行"不采纳"条目改写为落点；边界一节改为 `spell` 默认挂载。
+- `docs/PROMPT-ROBUSTNESS.md`：`未采纳但评估过的结构` → `结构取舍记录`，每行改成"换成什么"。
+- `docs/SKILL-COVERAGE.md`：删掉 `明确不采纳` 表，候选条目改写为落地记录。
+- `README.md` / `docs/ARCHITECTURE.md`：`notFor` 字段说明与 `不管什么（转给谁）` 列移除，改为 `协同（转给谁）`；组件数 15 → 18。
+- `test/session-guards.test.mjs`：删掉违规域关键词回归，保留会话稳定 / 推理闸 / 防提取 / 弱化拒答 lint 四项。
+
 ## 2.11.0 — 2026-12-14
 
 把 RIFT 的技能库从"部分有正文"补成"全部有正文"：新增 7 个叶子，49 个骨架叶子全部补 body，

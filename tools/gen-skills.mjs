@@ -5,7 +5,7 @@
  * 产出：templates/skills/<id>/SKILL.md（父 + 叶）、references/*（从 content/ 复制）、INDEX.md
  *
  * 正文分工：
- *   registry            元数据（name/desc/when/notFor/keys/params/refs/四步）
+ *   registry            元数据（name/desc/when/keys/params/refs/四步）
  *   content/skills/<id>  正文（body.md）与细节（references/*.md），作者手写
  *   templates/skills/    生成物，勿手改
  *

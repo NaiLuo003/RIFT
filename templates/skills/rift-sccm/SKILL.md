@@ -1,6 +1,6 @@
 ---
 name: rift-sccm
-description: SCCM / MECM：站点发现、客户端推送、网络访问账户与任务序列滥用。内网存在 SCCM/MECM，或发现 80/443/8530/8531 上的站点服务时。不用：纯 AD 域路径（用 rift-acl / rift-kerb）、Exchange。
+description: SCCM / MECM：站点发现、客户端推送、网络访问账户与任务序列滥用。内网存在 SCCM/MECM，或发现 80/443/8530/8531 上的站点服务时。
 metadata:
   author: wzzbl
   parent: rift-ad

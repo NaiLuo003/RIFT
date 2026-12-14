@@ -1,6 +1,6 @@
 ---
 name: rift-rsa
-description: RSA 专项：小指数、共模、广播、Wiener、Coppersmith、因子分解。给出 N/E/C、PEM 公钥或签名样本，要恢复明文或私钥时。不用：对称分组密码、随机数还原。
+description: RSA 专项：小指数、共模、广播、Wiener、Coppersmith、因子分解。给出 N/E/C、PEM 公钥或签名样本，要恢复明文或私钥时。
 metadata:
   author: wzzbl
   parent: rift-crypto

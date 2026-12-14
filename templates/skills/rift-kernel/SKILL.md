@@ -1,6 +1,6 @@
 ---
 name: rift-kernel
-description: 内核利用：Linux 内核 UAF / 堆喷 / 提权原语与 KASLR/SMEP/SMAP 绕过。目标是内核模块/驱动、CTF 内核题，或提供了 vmlinux / 模块与 rootfs 时。不用：用户态堆、Windows 内核。
+description: 内核利用：Linux 内核 UAF / 堆喷 / 提权原语与 KASLR/SMEP/SMAP 绕过。目标是内核模块/驱动、CTF 内核题，或提供了 vmlinux / 模块与 rootfs 时。
 metadata:
   author: wzzbl
   parent: rift-pwn

@@ -15,7 +15,7 @@ libapp.so（Android）
 - 证书绑定：常见在 Dart 层实现，需 patch `libflutter.so` 或 hook `ssl_verify_cert_chain`
 
 ```bash
-# reFlutter（授权环境）
+# reFlutter
 reflutter app.apk
 # 输出重打包后的 APK，按提示配置代理
 ```

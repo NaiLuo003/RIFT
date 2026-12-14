@@ -1,6 +1,6 @@
 ---
 name: rift-recon
-description: 资产侦察与测绘：子域、端口、指纹、目录、接口与参数面枚举。拿到根域、品牌名或一组 URL，要先把资产面画清楚时。不用：已知入口的单点利用、白盒代码审计。
+description: 资产侦察与测绘：子域、端口、指纹、目录、接口与参数面枚举。拿到根域、品牌名或一组 URL，要先把资产面画清楚时。
 metadata:
   author: wzzbl
   parent: rift-web

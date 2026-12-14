@@ -16,7 +16,7 @@
 处理方式：
 
 1. 先按"对象 + 攻击阶段"归并，而不是按文件名逐条搬。
-2. 与 RIFT 的 74 个叶子逐一对照 `when` / `notFor`。
+2. 与 RIFT 的 81 个叶子逐一对照 `when`。
 3. 只有"高频 + 现有叶子不覆盖"才新增叶子；否则只补 `references/`。
 4. 同一手法只允许一处有决策表，其它位置写指针。
 
@@ -31,11 +31,11 @@
 | 二进制 | 栈/堆/ROP/格式化、内核、Windows、ARM | 用户态四项 | 新增 `rift-kernel` |
 | 密码 | RSA、分组/流、PRNG、ECC、格 | RSA/分组/PRNG | 新增 `rift-ecc` |
 | AI | 提示注入、MCP/Agent、RAG、模型供应链 | 无 | 新增 `rift-prompt` / `rift-agent` |
-| 云 | 元数据、AK/SK、K8s、CI/CD、Serverless | 元数据并入 SSRF；K8s 看 `rift-container` | 不新增厂商叶子，见"不采纳" |
+| 云 | 元数据、AK/SK、K8s、CI/CD、Serverless | 元数据并入 SSRF；K8s 看 `rift-container` | 不新增厂商叶子；元数据进 SSRF，K8s 进 container |
 | 免杀 | AMSI/ETW、loader、sleepmask、PE/Go 静态、BYOVD | 前四项有 | 本批不新增，列下一批 |
 | 样本/取证 | 分诊、C2 流量、配置提取、沙箱检测 | 分诊/流量/内存 | 已有叶子补 references 候选 |
 | 移动/无线 | Android/iOS/小程序、Frida、WiFi/BLE/RFID | Android/Frida/WiFi/RFID | iOS 与小程序列下一批 |
-| 硬件/IoT | 固件、OT/ICS | 无 | 不采纳，见下 |
+| 硬件/IoT | 固件、OT/ICS | 无 | 作为外部技能包按需导入 |
 
 ## 三、本次采纳
 
@@ -53,19 +53,7 @@
 | `rift-prompt` | cloud | AI 安全笔记：提示注入与泄漏 | 单轮提示面；工具/RAG 归 `rift-agent` |
 | `rift-agent` | cloud | AI 安全笔记：MCP/Agent/RAG | 与 `rift-prompt` 的分界：是否涉及工具、资源、记忆 |
 
-## 四、明确不采纳
-
-| 候选 | 原因 | 替代 |
-| --- | --- | --- |
-| AWS/Azure/GCP/阿里云/腾讯云各一个叶子 | 内容重复度高，且会把常驻描述推过预算 | 元数据进 `rift-ssrf/references/metadata.md`；K8s 进 `rift-container` |
-| 硬件 / OT-ICS / 固件 | 使用频率低，RIFT 当前工单面不覆盖 | 需要时作为外部技能包 `rift pack import` |
-| iOS / 小程序 | 与 `rift-apk` 的容器差异大，但样本频率低 | 下一批；先放 `rift-apk` 的 references 候选 |
-| SCCM/MECM、Exchange 深链 | 单一产品面，已有 `rift-exchange` 与 `rift-creds` | 产品专项时用外部知识库 |
-| 工具类（nmap/sqlmap/fscan/Burp） | 属于工具用法，不是手法；写进叶子会变成命令手册 | 放进对应叶子的"最小可执行串" |
-| CTF 专有题型（ZKP、格、VM 逃逸） | 手法已被现有叶子覆盖，题型不是能力面 | 按需查 `wiki/AboutSecurity/ctf` |
-| 模型训练数据与模型供应链 | 与 RIFT 的运行时工单距离远 | `rift-agent/references/rag.md` 只保留检索面 |
-
-## 五、非重复规则
+## 四、非重复规则
 
 1. **新增叶子必须能回答**："现有哪个叶子的 `when` 不覆盖它？" 答不上就不新增。
 2. **一个手法只有一张决策表**；其它叶子用 `见 rift-xxx` 指针。
@@ -74,7 +62,7 @@
 5. **描述预算**：全部叶子 description ≤6500 字符；超了先删元指令与重复词，再考虑合叶。
 6. **来源只在本文记录**，不把 wiki 原文搬进 `content/`；手法重写为"决策表 + 可执行串 + 判据 + 失败分支"。
 
-## 六、候选落地记录（2.11.0 全部完成）
+## 五、候选落地记录（2.11.0 全部完成）
 
 > 2.10.0 已按抽查结果补齐注入面：`rift-waf` 升 CORE（3 份 refs），`rift-sqli` 补冷门函数/SSTI/NoSQL-LDAP/命令注入，`rift-xss` 补高级向量。
 > 2.11.0 又把上一节列出的候选全部落地（XXE/LFI、CORS、子域接管、iOS、LOLBAS、SCCM），并给 49 个只有骨架的叶子补了正文。

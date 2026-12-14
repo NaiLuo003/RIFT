@@ -1,6 +1,6 @@
 {
   "name": "rift",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "description": "RIFT — Claude Code 常驻指令装配与注入工具（模板化 / 幂等写入 / 可回滚 / 带蓝队自检）",
   "author": "wzzbl",
   "license": "MIT",

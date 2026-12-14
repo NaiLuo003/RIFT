@@ -1,6 +1,6 @@
 ---
 name: rift-xss
-description: 跨站与请求伪造：反射/存储/ DOM 型 XSS、CSRF、点击劫持与客户端逻辑绕过。用户输入落进 HTML/属性/JS/URL 上下文且会被他人浏览时。不用：纯服务端注入、口令爆破。
+description: 跨站与请求伪造：反射/存储/ DOM 型 XSS、CSRF、点击劫持与客户端逻辑绕过。用户输入落进 HTML/属性/JS/URL 上下文且会被他人浏览时。
 metadata:
   author: wzzbl
   parent: rift-web

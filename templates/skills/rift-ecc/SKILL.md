@@ -1,6 +1,6 @@
 ---
 name: rift-ecc
-description: 椭圆曲线：ECDSA nonce 重用与偏置、无效曲线、小子群、EdDSA。给出曲线参数、签名对、ECDH 公钥或 Ed25519 数据时。不用：RSA 模数结构、对称分组密码。
+description: 椭圆曲线：ECDSA nonce 重用与偏置、无效曲线、小子群、EdDSA。给出曲线参数、签名对、ECDH 公钥或 Ed25519 数据时。
 metadata:
   author: wzzbl
   parent: rift-crypto

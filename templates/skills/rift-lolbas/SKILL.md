@@ -1,6 +1,6 @@
 ---
 name: rift-lolbas
-description: 静态对抗与 LOLBAS：PE/Go 静态特征、签名与熵、LOLBAS 白名单执行、进程注入。载荷被静态查杀、需要白名单二进制执行，或要做进程注入时。不用：AMSI/ETW（用 rift-amsi）、webshell（用 rift-webshell）。
+description: 静态对抗与 LOLBAS：PE/Go 静态特征、签名与熵、LOLBAS 白名单执行、进程注入。载荷被静态查杀、需要白名单二进制执行，或要做进程注入时。
 metadata:
   author: wzzbl
   parent: rift-evasion

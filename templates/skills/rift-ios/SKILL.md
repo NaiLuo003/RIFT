@@ -1,6 +1,6 @@
 ---
 name: rift-ios
-description: iOS 与跨端应用：IPA 解包、Mach-O 分析、越狱检测绕过、Flutter/RN 抓包。拿到 IPA/越狱设备，或目标是 Flutter/React Native 应用时。不用：Android（用 rift-apk）、纯 Web 小程序。
+description: iOS 与跨端应用：IPA 解包、Mach-O 分析、越狱检测绕过、Flutter/RN 抓包。拿到 IPA/越狱设备，或目标是 Flutter/React Native 应用时。
 metadata:
   author: wzzbl
   parent: rift-mobile-wireless

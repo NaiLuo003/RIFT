@@ -1,6 +1,6 @@
 ---
 name: rift-xxe
-description: XXE：XML 外部实体、盲 XXE、文件读取与 OAST 外带。目标接受 XML/SOAP，或上传 DOCX/XLSX/SVG 这类 XML 容器时。不用：纯 JSON 接口且不接受 XML、反序列化。
+description: XXE：XML 外部实体、盲 XXE、文件读取与 OAST 外带。目标接受 XML/SOAP，或上传 DOCX/XLSX/SVG 这类 XML 容器时。
 metadata:
   author: wzzbl
   parent: rift-web

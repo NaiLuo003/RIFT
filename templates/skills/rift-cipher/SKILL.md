@@ -1,6 +1,6 @@
 ---
 name: rift-cipher
-description: 分组与流密码：ECB/CBC/CTR、IV 复用、padding oracle、密钥流重用。有分组/流密码密文、模式、IV 或 oracle 回显时。不用：RSA 类公钥结构、纯编码链还原。
+description: 分组与流密码：ECB/CBC/CTR、IV 复用、padding oracle、密钥流重用。有分组/流密码密文、模式、IV 或 oracle 回显时。
 metadata:
   author: wzzbl
   parent: rift-crypto

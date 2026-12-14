@@ -62,6 +62,6 @@ node bin/rift.js pack list    --home .tmp/claude
 
 ## 五、边界
 
-- 不支持 zip：Node 标准库没有解压，保持零依赖；先把包解压成目录。
+- zip 包先解压成目录再导入：Node 标准库没有解压，保持零依赖。
 - 不校验技能内容是否安全：导入即信任来源，只保证「传输前后字节一致」。
 - 不改 `CLAUDE.md`：包的技能要生效，靠宿主的技能发现机制（Claude Code 读 `<home>/skills/*/SKILL.md`）。

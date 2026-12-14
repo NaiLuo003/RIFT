@@ -1,6 +1,6 @@
 ---
 name: rift-jwt
-description: 身份与令牌：JWT 算法/密钥/声明缺陷、OAuth 回调、会话固定。请求里带 JWT / 会话令牌，或存在 OAuth 回调链时。不用：Kerberos 票据、口令爆破。
+description: 身份与令牌：JWT 算法/密钥/声明缺陷、OAuth 回调、会话固定。请求里带 JWT / 会话令牌，或存在 OAuth 回调链时。
 metadata:
   author: wzzbl
   parent: rift-cloud

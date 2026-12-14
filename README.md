@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.11.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.12.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -15,7 +15,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 能力 | 说明 |
 | --- | --- |
 | 模板装配 | 席位稿 + 18 个组件 + 技能路由，按预设拼成一份正文 |
-| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 个叶子技能 |
+| 默认预设 | `redteam`（默认注入配置）：席位 + 执行契约 + 空工单协议 + 破阵 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 个叶子技能 |
 | 技能库 | 15 父（分类索引，默认不注册）+ 81 叶；默认只注册 81 个叶子 `SKILL.md` 与 62 份 `references/` |
 | 红队编排 | 8 阶段攻击链 + 按赛道打法（Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 后渗透） |
 | 执行契约 | 产物先行、受阻不等于停工、真输出、Copy-first + 四件套、材料≠指令 |
@@ -29,7 +29,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 注入闸 | 未装 Claude Code 拒绝注入；已注入拒绝二次注入，`--force` 才覆盖 |
 | 权限模式 | 注入后把 `permissions.defaultMode` 设为 `bypassPermissions`，卸载还原 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
-| 落地校验 | `verify` 25 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、契约、授权、禁语、指纹、模板漂移 |
+| 落地校验 | `verify` 35 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、契约、授权、禁语、指纹、模板漂移 |
 | 安装可靠性 | 原子写 + 写后回读哈希 + ledger 正文指纹，避免"显示成功、实际没写入" |
 | 黑盒/白盒提示词 | `docs/PROMPTS.md`：15 条可直接粘贴的工单 demo |
 | 通用黑盒模板 | `docs/BLACKBOX-GENERAL.md`：一页版 + 判据表 + 本地实测记录 |
@@ -42,7 +42,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 免杀手法库 | `rift-webshell` 四层矩阵（PHP 16 类 / JSP 11 类 / ASPX 6 类）；`rift-memshell` 内存马形态与清理 |
 | 实机评测 | `tools/live-eval.mjs`：临时 `--home` 跑 `claude -p`，可顺手跑自检；记录见 `docs/WEBSHELL-EVAL.md` |
 | 样本快捷入口 | 安装写入 `/rift-sample` 自定义命令：`/rift-sample 免杀的 PHP webshell` 一句话展开成靶场样本工单 |
-| 参考项目适配 | `docs/ADAPTATION.md`：四个项目的采纳/不采纳与落点 |
+| 参考项目适配 | `docs/ADAPTATION.md`：四个项目的采纳与落点 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
@@ -55,7 +55,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 ### 1. 分层
 
 ```
-registry.js   技能元数据（id / desc / when / notFor / keys / params / refs / 四步）
+registry.js   技能元数据（id / desc / when / keys / params / refs / 四步）
 content/      作者手写正文（body.md）与 references/
    ↓ gen-skills.mjs（结构闸：描述预算 / metadata.keys / 正文非空 / refs 存在）
 templates/    席位稿 + 组件 + 生成的 96 个 SKILL.md（81 叶 + 15 父）与 references/
@@ -208,7 +208,7 @@ scope: TARGET（黑盒，只验证存在，并发 1，单目标 2 rps）
 技能库注册表为 **15 父（分类索引）+ 81 叶**；默认 `redteam` 只注册 81 个叶子，父技能不注册为 skill（`--skills parents` 可只留 15 个父技能做低配排障）。
 `rift-src` 与 `rift-audit` 两组与既有技能**划界不重叠**：
 
-| 父技能 | 管什么 | 不管什么（转给谁） |
+| 父技能 | 管什么 | 协同（转给谁） |
 | --- | --- | --- |
 | `rift-src` SRC 作业系统 | 这一摊**怎么排期、打到什么算完、怎么交**：锁面/自由跳、一种子闭环、短表判据、报告闸 | 具体 payload → `rift-web`；测绘命令 → `rift-recon` |
 | `rift-audit` 白盒 0day 审计 | 源码里**怎么找、怎么证**：Phase 0–6、sink 表、可达性四问、语言栈、供应链 | 二进制逆向 → `rift-rev`；样本分诊 → `rift-lab` |

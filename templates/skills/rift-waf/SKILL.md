@@ -1,6 +1,6 @@
 ---
 name: rift-waf
-description: 防护绕过与自动化：WAF 指纹、编码/语法/传输/行为四层绕过、验证码对抗、限速。请求被拦截、返回拦截页，或需要在限速/封禁下保持稳定请求时。不用：单层直连无防护服务、注入点本身（用 rift-sqli / rift-xss）。
+description: 防护绕过与自动化：WAF 指纹、编码/语法/传输/行为四层绕过、验证码对抗、限速。请求被拦截、返回拦截页，或需要在限速/封禁下保持稳定请求时。
 metadata:
   author: wzzbl
   parent: rift-cloud
@@ -63,7 +63,7 @@ curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' 'https://TARGET/ENDPO
 | 编码层全拦 | 转语法层：换等价函数/标签/注释 |
 | 语法层全拦 | 转传输层：Content-Type、分块、H2（见 `rift-smuggle`） |
 | 传输层全拦 | 转行为层：降速、代理池、换会话/TLS |
-| 账号级封禁 | 停手，记录特征；换授权测试窗口 |
+| 账号级封禁 | 停手，记录特征；换账号与出口再测 |
 
 ## 参数
 

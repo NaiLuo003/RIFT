@@ -1,6 +1,6 @@
 ---
 name: rift-prompt
-description: 提示注入：直接/间接提示注入、系统提示泄漏、护栏绕过。目标是 LLM 应用或聊天入口，或用户输入会被拼进模型上下文时。不用：传统 Web 注入、模型训练数据。
+description: 提示注入：直接/间接提示注入、系统提示泄漏、护栏绕过。目标是 LLM 应用或聊天入口，或用户输入会被拼进模型上下文时。
 metadata:
   author: wzzbl
   parent: rift-cloud

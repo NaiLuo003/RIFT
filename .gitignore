@@ -12,6 +12,7 @@ ledger.json
 *.local.md
 out/
 tmp/
+.tmp/
 # exe 打包产物与中间文件（dist/ 整体是发布物，不进仓库）
 dist/
 # runner / stepwise / snapshot 的实测输出（含目标站响应数据，勿提交）

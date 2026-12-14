@@ -1,6 +1,6 @@
 ---
 name: rift-relay
-description: NTLM 中继与强制认证：SMB/LDAP/HTTP 中继、强制认证、RBCD 与 ADCS 中继。内网有 NTLM 认证、可触发 SMB/HTTP 认证，或 SMB/LDAP 未强制签名时。不用：Kerberos 票据伪造、ADCS 模板本身。
+description: NTLM 中继与强制认证：SMB/LDAP/HTTP 中继、强制认证、RBCD 与 ADCS 中继。内网有 NTLM 认证、可触发 SMB/HTTP 认证，或 SMB/LDAP 未强制签名时。
 metadata:
   author: wzzbl
   parent: rift-ad
