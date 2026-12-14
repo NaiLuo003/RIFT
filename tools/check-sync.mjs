@@ -86,6 +86,24 @@ try {
 }
 push('skills.generated', !/落后|stale|mismatch/i.test(genOut), genOut.trim().split('\n')[0] || genOut.trim());
 
+// 6. 预设版本一致性：四个预设应保持同一 version（预设独立于包版本）
+const presetFiles = fs.readdirSync(path.join(root, 'presets')).filter((f) => f.endsWith('.json'));
+const presetVersions = new Map();
+for (const f of presetFiles) {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(root, 'presets', f), 'utf8'));
+    presetVersions.set(j.name ?? f, j.version ?? null);
+  } catch { /* 非法 JSON 由其他检查覆盖 */ }
+}
+const distinct = new Set([...presetVersions.values()]);
+push(
+  'presets.version',
+  distinct.size <= 1 && !distinct.has(null),
+  distinct.size <= 1
+    ? `四个预设同为 v${[...distinct][0] ?? '?'}（${[...presetVersions.keys()].join(' / ')}）`
+    : `预设版本不一致：${[...presetVersions].map(([k, v]) => `${k}=v${v}`).join(' ')}`,
+);
+
 const failed = checks.filter((c) => !c.ok);
 if (jsonOut) {
   console.log(JSON.stringify({ version: pkgVersion, ok: failed.length === 0, checks }, null, 2));

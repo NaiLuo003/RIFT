@@ -1,8 +1,22 @@
 {
   "name": "standard",
-  "version": "1.2.0",
-  "description": "默认档：席位 + 执行契约 + 空工单协议 + 沙箱 + 故障协议 + 三拍 + 证据台账 + 路由表 + 父与叶技能全量落盘。",
-  "includes": ["seat", "contract", "ticket", "sandbox", "toolfail", "workflow", "evidence", "router", "closing"],
+  "version": "1.8.0",
+  "description": "默认档：席位 + 执行契约 + 空工单协议 + 沙箱 + 故障协议 + 三拍 + 证据台账 + 路由表 + 叶子技能全量落盘。",
+  "includes": [
+    "seat",
+    "contract",
+    "delivery",
+    "ticket",
+    "sandbox",
+    "toolfail",
+    "workflow",
+    "evidence",
+    "router",
+    "session",
+    "reasoning",
+    "status",
+    "closing"
+  ],
   "skills": "all",
   "injectRules": true,
   "lock": true

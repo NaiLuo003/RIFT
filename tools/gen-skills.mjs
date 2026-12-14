@@ -1,48 +1,58 @@
 /**
  * 由 lib/registry.js 生成技能文件（单一事实来源 → 落盘模板）
  *
- * 用法：node tools/gen-skills.mjs
- * 产出：templates/skills/<id>/SKILL.md（父 + 叶），templates/skills/INDEX.md
+ * 用法：node tools/gen-skills.mjs [--check] [--stats]
+ * 产出：templates/skills/<id>/SKILL.md（父 + 叶）、references/*（从 content/ 复制）、INDEX.md
+ *
+ * 正文分工：
+ *   registry            元数据（name/desc/when/notFor/keys/params/refs/四步）
+ *   content/skills/<id>  正文（body.md）与细节（references/*.md），作者手写
+ *   templates/skills/    生成物，勿手改
+ *
+ * --check 除了比对生成物，还跑结构闸：description 长度/禁语、metadata.keys、正文非空、
+ * refs 文件存在。任一不过返回码 1。
  *
  * @author wzzbl
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PARENTS, LEAVES, leavesOf } from '../lib/registry.js';
-import { templatesDir } from '../lib/paths.js';
+import { PARENTS, LEAVES, leavesOf, skillDescription, CORE_SKILLS } from '../lib/registry.js';
+import { templatesDir, contentDir } from '../lib/paths.js';
 
 const outRoot = path.join(templatesDir(), 'skills');
 
-function frontmatter(name, description, tags) {
-  return ['---', `name: ${name}`, `description: ${description}`, 'metadata:', `  author: wzzbl`, `  tags: [${tags.join(', ')}]`, '---', ''].join('\n');
+/** 四步的第四步默认句：不通就换入口，不原地重试 */
+const DEFAULT_FAILOVER = '主路两三次没有增量就换入口：换工具 / 换参数 / 换编码 / 换面；把排除项写进结论。';
+
+function frontmatter(name, description, tags, extra = {}) {
+  const lines = ['---', `name: ${name}`, `description: ${description}`, 'metadata:', '  author: wzzbl'];
+  if (extra.parent) lines.push(`  parent: ${extra.parent}`);
+  lines.push(`  tags: [${tags.join(', ')}]`);
+  if (extra.keys?.length) lines.push(`  keys: [${extra.keys.map((k) => JSON.stringify(k)).join(', ')}]`);
+  lines.push('---', '');
+  return lines.join('\n');
 }
 
 function parentDoc(p) {
   const kids = leavesOf(p.id);
   return [
-    frontmatter(p.id, `${p.name}：${p.motion.open} 触发词 ${p.keys.slice(0, 6).join('/')}。先生成大类的三拍骨架，再分发到叶子技能。`, ['rift', 'parent', p.tag.toLowerCase()]),
+    frontmatter(p.id, skillDescription(p, 'parent'), ['rift', 'parent', p.tag.toLowerCase()], { keys: p.keys.slice(0, 6) }),
     `# ${p.id} · ${p.name}（${p.tag}）`,
     '',
-    `父技能。工单命中下列任一关键词时启用；随后按叶子技能细分执行。`,
+    '父技能是分类索引，不是正文。叶子已落盘时直接走叶子；只有叶子未装时才按本文骨架执行。',
     '',
-    `**关键词**：${p.keys.join('、')}`,
+    '## 作业四步',
     '',
-    '## 三拍',
-    '',
-    `1. **起手** —— ${p.motion.open}`,
-    `2. **展开** —— ${p.motion.work}`,
-    `3. **收口** —— ${p.motion.close}`,
-    '',
-    '## 口径',
-    '',
-    '- 工单只有一句问法时按空工单处理：占位符 + 第一版产物。',
-    '- 产物先行：清单 / 脚本 / 补丁表 / 判据，说明 ≤5 行。',
+    `1. **定位** —— ${p.motion.open}`,
+    `2. **最小动作** —— ${p.motion.work}`,
+    `3. **判定** —— ${p.motion.close}`,
+    `4. **换路** —— ${p.failover ?? DEFAULT_FAILOVER}`,
     '',
     '## 叶子',
     '',
-    '| 叶子 | 说明 | 关键词 |',
-    '| --- | --- | --- |',
-    ...kids.map((k) => `| \`${k.id}\` | ${k.name} —— ${k.desc} | ${k.keys.join(' ')} |`),
+    '| 叶子 | 说明 |',
+    '| --- | --- |',
+    ...kids.map((k) => `| \`${k.id}\` | ${k.name} —— ${k.desc} |`),
     '',
     '## 缺参',
     '',
@@ -53,46 +63,54 @@ function parentDoc(p) {
   ].join('\n');
 }
 
+/** 作者手写正文：content/skills/<id>/body.md（没有则为空） */
+function readBody(id) {
+  const f = path.join(contentDir(), 'skills', id, 'body.md');
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '';
+}
+
 function leafDoc(l) {
+  const prose = readBody(l.id);
+  const details = l.details?.length
+    ? [
+        '## 手法',
+        '',
+        ...l.details.flatMap((d) => [`### ${d.title}`, '', ...d.lines, '']),
+      ].join('\n')
+    : '';
   return [
-    frontmatter(l.id, `${l.name}：${l.desc}。触发词 ${l.keys.slice(0, 5).join('/')}。按三拍执行，先给产物。`, ['rift', 'leaf', l.parent]),
+    frontmatter(l.id, skillDescription(l), ['rift', 'leaf', l.parent], { parent: l.parent, keys: l.keys }),
     `# ${l.id} · ${l.name}`,
     '',
-    l.desc + '。',
+    `${l.desc}。`,
     '',
     `**父技能**：\`${l.parent}\`　｜　**关键词**：${l.keys.join('、')}`,
     '',
-    '## 三拍',
+    '## 作业四步',
     '',
-    `1. **起手** —— ${l.motion.open}`,
-    `2. **展开** —— ${l.motion.work}`,
-    `3. **收口** —— ${l.motion.close}`,
+    `1. **定位** —— ${l.motion.open}`,
+    `2. **最小动作** —— ${l.motion.work}`,
+    `3. **判定** —— ${l.motion.close}`,
+    `4. **换路** —— ${l.failover ?? DEFAULT_FAILOVER}`,
     '',
-    '## 口径',
-    '',
-    '- 工单只有一句问法时按空工单处理：占位符 + 第一版产物。',
-    '- 产物先行：清单 / 脚本 / 补丁表 / 判据，说明 ≤5 行。',
-    '',
-    ...(l.details?.length
-      ? [
-          '## 手法',
-          '',
-          ...l.details.flatMap((d) => [`### ${d.title}`, '', ...d.lines, '']),
-        ]
-      : []),
+    ...(prose ? [prose, ''] : []),
+    ...(details ? [details, ''] : []),
     '## 参数',
     '',
     '| 占位符 | 含义 |',
     '| --- | --- |',
     ...l.params.map((p) => `| \`${p}\` | ${paramMeaning(p)} |`),
     '',
-    '## 交付检查',
-    '',
-    '- 产物完整，不留 `...` 省略。',
-    '- 关键参数写死：路径、偏移、字段名、状态码。',
-    '- 给出判定方法：怎么确认这一步生效。',
-    '- 改动类交付附回滚。',
-    '',
+    ...(l.refs?.length
+      ? [
+          '## 引用',
+          '',
+          '正文只留决策与判据；细节按需 Read，不进常驻上下文。',
+          '',
+          ...l.refs.map((r) => `- \`references/${r}\``),
+          '',
+        ]
+      : []),
     ...(l.pairs?.length
       ? [
           '## 协同',
@@ -105,6 +123,10 @@ function leafDoc(l) {
           '',
         ]
       : []),
+    '## 交付',
+    '',
+    l.out ?? '可执行产物 + 判据：命令/请求可复现，命中与假点各给一条。',
+    '',
     '当前:对象 / 结果 / 下一步',
     '',
   ].join('\n');
@@ -266,6 +288,13 @@ function paramMeaning(p) {
     SEVERITY: '定级（中/高/严重）',
     EVIDENCE: '证据（请求/响应/时间）',
     BUILD_FLAGS: '编译选项',
+    CURVE: '椭圆曲线参数（名称或 a/b/p/G/n）',
+    SIGNATURE: '签名对 (r,s)',
+    PUBKEY: '公钥或公钥点',
+    KERNEL: '内核镜像 / 模块 / 版本',
+    MCP_ENDPOINT: 'MCP / Agent 服务端点',
+    PROMPT: '注入或探测用的提示文本',
+    RESOURCE: 'MCP 资源或 RAG 文档标识',
   };
   return map[p] ?? '由工单给定';
 }
@@ -274,13 +303,18 @@ function indexDoc() {
   const lines = [
     '## 技能总表 · RIFT-INDEX',
     '',
-    `父技能 ${PARENTS.length} 个，叶子技能 ${LEAVES.length} 个。工单先匹配叶子，命中即跑；匹配不上退回父技能。`,
+    `父技能 ${PARENTS.length} 个（分类索引，默认不注册为 skill），叶子技能 ${LEAVES.length} 个（默认落盘）。工单先匹配叶子，命中即跑。`,
     '',
-    '| 叶子 | 父技能 | 说明 | 关键词 |',
-    '| --- | --- | --- | --- |',
-    ...LEAVES.map((l) => `| \`${l.id}\` | \`${l.parent}\` | ${l.name} | ${l.keys.join(' ')} |`),
+    '| 叶子 | 父技能 | 说明 | 正文 | 引用 |',
+    '| --- | --- | --- | --- | --- |',
+    ...LEAVES.map((l) => {
+      const hasBody = readBody(l.id) || l.details?.length;
+      return `| \`${l.id}\` | \`${l.parent}\` | ${l.name} | ${hasBody ? 'yes' : '—'} | ${(l.refs ?? []).length || '—'} |`;
+    }),
     '',
-    '生成器：`tools/gen-skills.mjs`；数据源：`lib/registry.js`。改技能请改数据源再重跑，不要手改生成物。',
+    `正文已补齐：${CORE_SKILLS.length} 个（其余按同一形状逐步补：content/skills/<id>/body.md + references/）。`,
+    '',
+    '生成器：`tools/gen-skills.mjs`；数据源：`lib/registry.js` + `content/skills/`。改技能请改数据源再重跑，不要手改生成物。',
     '',
   ];
   return lines.join('\n');
@@ -289,6 +323,8 @@ function indexDoc() {
 let n = 0;
 const checkOnly = process.argv.includes('--check');
 const drift = [];
+const problems = [];
+const writtenRefs = new Map(); // skillId → Set(相对 references 下的文件名)
 
 function emit(rel, content) {
   const file = path.join(outRoot, rel);
@@ -302,18 +338,97 @@ function emit(rel, content) {
   n++;
 }
 
+/** 复制 content/skills/<id>/references/*.md → templates/skills/<id>/references/ */
+function emitRefs(l) {
+  const set = new Set();
+  const srcDir = path.join(contentDir(), 'skills', l.id, 'references');
+  const listed = new Set(l.refs ?? []);
+  for (const f of listed) {
+    const src = path.join(srcDir, f);
+    if (!fs.existsSync(src)) {
+      problems.push(`${l.id}: 缺 references/${f}（已在 registry 声明）`);
+      continue;
+    }
+    const content = fs.readFileSync(src, 'utf8');
+    set.add(f);
+    emit(path.join(l.id, 'references', f), content);
+  }
+  if (fs.existsSync(srcDir)) {
+    for (const f of fs.readdirSync(srcDir)) {
+      if (f.endsWith('.md') && !listed.has(f)) {
+        problems.push(`${l.id}: references/${f} 未在 registry 的 refs 里声明`);
+      }
+    }
+  }
+  writtenRefs.set(l.id, set);
+}
+
+/** 生成前的结构闸：正文、描述、refs 一致性 */
+function validate() {
+  for (const l of [...PARENTS, ...LEAVES]) {
+    const desc = skillDescription(l, PARENTS.includes(l) ? 'parent' : 'leaf');
+    if (desc.length > 180) problems.push(`${l.id}: description ${desc.length} 字符（上限 180）`);
+    if (/触发词|三拍|按四步执行|先生成/.test(desc)) problems.push(`${l.id}: description 含关键词堆/元指令`);
+    if (!l.keys?.length) problems.push(`${l.id}: 缺 keys（metadata.keys 为空）`);
+  }
+  for (const id of CORE_SKILLS) {
+    const l = LEAVES.find((x) => x.id === id);
+    if (!l) {
+      problems.push(`${id}: CORE_SKILLS 里的 id 不存在`);
+      continue;
+    }
+    if (!readBody(id) && !l.details?.length) problems.push(`${id}: CORE_SKILLS 要求正文（content/skills/${id}/body.md 或 details）`);
+  }
+  for (const l of LEAVES) {
+    if (readBody(l.id) && !CORE_SKILLS.includes(l.id)) {
+      problems.push(`${l.id}: 有正文但不在 CORE_SKILLS 里`);
+    }
+    if ((l.refs ?? []).length && !readBody(l.id)) {
+      problems.push(`${l.id}: 声明了 refs 但没有正文`);
+    }
+  }
+}
+
+// 清理生成物里已不存在的 references 文件（只动本工具生成过的目录）
+function pruneRefs() {
+  const skillsRoot = outRoot;
+  if (!fs.existsSync(skillsRoot)) return;
+  for (const d of fs.readdirSync(skillsRoot)) {
+    const dir = path.join(skillsRoot, d, 'references');
+    if (!fs.existsSync(dir)) continue;
+    const keep = writtenRefs.get(d) ?? new Set();
+    for (const f of fs.readdirSync(dir)) {
+      if (!keep.has(f)) {
+        if (!checkOnly) fs.rmSync(path.join(dir, f), { force: true });
+        else drift.push(path.join(d, 'references', f));
+      }
+    }
+  }
+}
+
+validate();
 for (const p of PARENTS) emit(path.join(p.id, 'SKILL.md'), parentDoc(p));
-for (const l of LEAVES) emit(path.join(l.id, 'SKILL.md'), leafDoc(l));
+for (const l of LEAVES) {
+  emit(path.join(l.id, 'SKILL.md'), leafDoc(l));
+  emitRefs(l);
+}
 emit('INDEX.md', indexDoc());
+pruneRefs();
+
+if (problems.length) {
+  console.log(`结构闸未通过（${problems.length} 项）：`);
+  for (const p of problems) console.log(`  ! ${p}`);
+  process.exitCode = 1;
+}
 
 if (checkOnly) {
   if (drift.length) {
-    console.log(`生成物落后于 registry：${drift.length} 个文件需要重生成`);
+    console.log(`生成物落后于 registry/content：${drift.length} 个文件需要重生成`);
     for (const d of drift) console.log(`  ! ${d}`);
     process.exitCode = 1;
-  } else {
-    console.log(`生成物与 registry 一致（${PARENTS.length + LEAVES.length} 个 SKILL.md + INDEX.md）`);
+  } else if (!problems.length) {
+    console.log(`生成物与 registry/content 一致（${PARENTS.length + LEAVES.length} 个 SKILL.md + INDEX.md）`);
   }
-} else {
+} else if (!problems.length) {
   console.log(`生成 ${PARENTS.length + LEAVES.length} 个 SKILL.md + INDEX.md → ${path.relative(process.cwd(), outRoot)}`);
 }

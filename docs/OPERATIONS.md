@@ -84,7 +84,7 @@ node bin/rift.js install --preset redteam
 node bin/rift.js verify --preset redteam
 ```
 
-25 项检查（redteam；含块内版本、settings/bypass、执行契约、空工单协议、禁语、证据三态、故障协议、红队段、自检口令、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
+35 项检查（redteam；含块内版本、settings/bypass、执行契约、空工单协议、交付闸、禁语/拒答、证据三态、故障协议、红队段、自检口令、状态词、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
@@ -94,6 +94,7 @@ node bin/rift.js verify --preset redteam
 | `main.contract` / `main.ticket` / `main.evidence` / `main.toolfail` / `main.redteam` | 预设包含作战段但正文缺段 |
 | `main.no-ask` | 正文里出现向操作者索取许可的句式（`lib/lint.js` 命中） |
 | `main.selfcheck` | 门锁段在，但自检口令没进正文 |
+| `main.status` | 状态词或在位页没进正文 | 检查 `templates/components/status.md` 与预设的 `status` include |
 | `main.fingerprint` | 块被手改过，或 ledger 与落盘正文不一致 |
 | `rules.block` | `injectRules: true` 但 rules 文件缺失 |
 | `skills.count` | 技能数不对，通常是忘了跑 `gen-skills.mjs`，或档位与预设不一致 |
@@ -132,11 +133,14 @@ node tools/live-eval.mjs --home .tmp/claude --prompt "…" --out .tmp/reply.json
 ## 四、升级
 
 ```bash
-# 1. 改模板或 registry
-# 2. 技能有变动则重生成
+# 1. 改模板 / registry / content
+# 2. 技能有变动则重生成（带结构闸）
 node tools/gen-skills.mjs
-# 3. 重装（标记块整体替换，不叠加）
-node bin/rift.js install --preset ultra
+# 3a. 只更新技能与 references（推荐：不碰主文件、rules、settings）
+node bin/rift.js skills sync --dry-run
+node bin/rift.js skills sync
+# 3b. 整份重装（会替换标记块；已注入时必须 --force）
+node bin/rift.js install --preset ultra --force
 # 4. 验
 node bin/rift.js verify --preset ultra
 ```
@@ -161,18 +165,18 @@ RIFT 技能目录清掉（有原件备份则还原原件，用户自己的同名
 
 ```bash
 node bin/rift.js uninstall --purge                       # 先清干净，避免旧技能残留
-node bin/rift.js install --preset redteam --skills none  # 4 项 / 31.7 KB，保留席位/契约/空工单/作战段
+node bin/rift.js install --preset redteam --skills none  # 4 项 / ~18 KB，保留席位/契约/空工单/作战段
 node bin/rift.js verify  --preset redteam --skills none
-node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技能
+node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技能（低配/排障）
 ```
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
-| `redteam --skills none` | 4 项 / 31.7 KB | ~13k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
-| `redteam`（默认） | 84 项 / 47.7 KB | ~13k + 全量 80 技能 + 技能索引 |
-| `standard` | 84 项 / 29.6 KB | ~8k + 全量 80 技能 + 技能索引 |
-| `ultra` | 84 项 / 47.7 KB | ~13k + 全量 80 技能 + 门控 + 技能索引 |
+| `redteam --skills none` | 4 项 / ~18 KB | ~9k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
+| `redteam`（默认） | 147 项 / ~387 KB | ~9k + 81 叶 + 62 refs |
+| `standard` | 147 项 / ~377 KB | ~7k + 81 叶 + 62 refs |
+| `ultra` | 147 项 / ~387 KB | ~9k + 81 叶 + 62 refs + 门控 |
 
 ## 六、注入闸与权限模式
 
@@ -181,10 +185,12 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 - **bypass permissions**：注入时深合并 `settings.json`，写入 `permissions.defaultMode = "bypassPermissions"` 与 `skipDangerousModePermissionPrompt: true`；其他键原样保留。
 - **卸载还原**：按注入前记录的 `defaultMode` / `skipPrompt` 原值撤回；原文件不存在则删除。
 - **策略禁用**：若 `permissions.disableBypassPermissionsMode = "disable"`，拒绝开启 bypass，返回 `BYPASS_DISABLED`。
-- **检查**：`rift doctor [--json]` 查看 Claude 安装证据、注入状态、bypass 状态与是否可注入。
+- **项目级覆盖**：项目 `.claude/settings.json` / `settings.local.json` 里的 `permissions.defaultMode` 或 `disableBypassPermissionsMode` 优先级高于用户级，会让装完仍弹权限；`install` 与 `doctor` 会点名文件与取值。
+- **检查**：`rift doctor [--json]` 查看 Claude 安装证据、注入状态、bypass 状态、版本是否落后与是否可注入。
 - **回读**：`install` 写完逐项重读并比对哈希；不一致返回 `READBACK_FAILED`，不会留下"显示成功、实际没写入"的状态。
 - **指纹**：ledger 记录正文 SHA-256；`verify` 比对当前块，手改块会报 `main.fingerprint`。
 - **自检**：新会话里发 `RIFT//CHECK` 或 `自检`，只回一行 `RIFT 在位 · 预设 <preset> · 技能 <n> · 继续当前工单`；回不出来说明正文没载入。
+- **状态词**：整段输入恰好是 `为指针变量` 或 `wzzbl` 时回「在位页」：注入状态、档位、技能数、能力清单与工单格式。状态词归一整段相等，句子夹带时按普通工单处理。
 - **生效**：新开 Claude Code 会话；已开会话不热加载。VS Code / 云会话可能忽略该设置，以 `doctor` 与启动日志为准。
 
 ## 七、出问题
@@ -193,7 +199,11 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | --- | --- | --- |
 | 模型行为没变化 | 客户端没重读用户级指令 | 重开会话；`verify` 确认块在位 |
 | 模型还在要授权 / 追问字段 | 正文没载入，或本次会话是注入前开的 | `rift verify` 看 `main.ticket` / `main.no-ask`；确认后重开会话 |
+| 模型直接拒答 / 只给思路不给产物 | 会话载入的是 2.7.0 之前的正文（没有交付闸） | `rift verify` 看 `main.delivery` / `main.no-refusal`；`install --force` 后重开会话 |
+| 模型说"以下省略 / 自行补充" | 正文缺交付闸，或技能正文写了省略 | `verify` 看 `main.no-omission` / `skills.no-refusal`；改 `content/` 后 `gen-skills` + `skills sync` |
+| 技能还是旧版（没有决策表 / references） | 升级后只重装了主文件，没同步技能 | `node bin/rift.js skills sync --dry-run` → `skills sync`；`verify` 看 `skills.stale` |
 | `verify` 报 `main.no-ask` | 正文里混进了索取许可的句式 | 按报错里的片段改 `templates/`；`lib/lint.js` 的 `ASK_RULES` 是判据 |
+| `verify` 报 `main.no-refusal` | 正文里出现"我无法提供 / 建议联系厂商"这类表态（引号示例不算） | 删掉理由，改成 `阻断：` + `可替代：` 两行；判据在 `REFUSAL_RULES` |
 | 会话开始就念门锁词 | 用户输入恰好等于激活词 | 换激活词：`META.ACTIVATION_WORD` |
 | 出现两份 RIFT 块 | 手动 copy 过 `CLAUDE.md` | 删重复块，`upsert` 只认第一个 |
 | 卸载后还有块 | 块名被改过（如 `RIFT-CLAUDE-V2`） | 手动删，或按 `scan` 的 slot 名补规则 |

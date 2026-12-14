@@ -18,9 +18,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { apply, uninstall } from '../lib/install.js';
+import { apply, uninstall, syncSkills } from '../lib/install.js';
 import { verify } from '../lib/verify.js';
 import { readRiftState } from '../lib/claude.js';
+import { projectPermissionOverrides } from '../lib/claude.js';
 
 const made = [];
 const tmp = (tag) => {
@@ -63,12 +64,11 @@ try {
     assert.deepEqual(s1.permissions.allow, ['Bash(ls)'], 'permissions.allow 应保留');
     assert.equal(s1.theme, 'dark', '无关顶层键应保留');
     assert.equal(s1.skipDangerousModePermissionPrompt, true, '应跳过 bypass 警告');
-    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-rev', 'SKILL.md')), '父技能应落盘');
-    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-pwn', 'SKILL.md')), 'Pwn 父技能应落盘');
-    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-crypto', 'SKILL.md')), '密码父技能应落盘');
-    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-blue', 'SKILL.md')), '蓝队父技能应落盘');
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-crack', 'SKILL.md')), '默认档应铺叶子技能');
     assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-stack', 'SKILL.md')), '默认档应铺 Pwn 叶子');
+    assert.ok(!fs.existsSync(path.join(home, 'skills', 'rift-rev', 'SKILL.md')), '默认档不注册父技能（父只是分类索引）');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-sqli', 'references', 'blind.md')), '叶子 references 应随技能落盘');
+    assert.ok(fs.existsSync(path.join(home, 'skills', 'rift-webshell', 'SKILL.md')), '免杀叶子应落盘');
     const cmdFile = path.join(home, 'commands', 'rift-sample.md');
     assert.ok(fs.existsSync(cmdFile), '应写 /rift-sample 自定义命令');
     assert.match(fs.readFileSync(cmdFile, 'utf8'), /\$ARGUMENTS/, '命令应带参数占位');
@@ -169,7 +169,49 @@ try {
     assert.equal(fs.readFileSync(path.join(home, 'commands', 'rift-sample.md'), 'utf8'), 'my own command\n', '卸载应还原用户命令');
   }
 
-  console.log('install-guard: 11/11 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原）');
+  // 12. skills sync：只更新技能与 references，不碰主文件；清理不在档位里的 rift-* 目录
+  {
+    const home = tmp('sync');
+    apply({ preset: 'redteam', home });
+    const mainFile = path.join(home, 'CLAUDE.md');
+    const mainBefore = fs.readFileSync(mainFile, 'utf8');
+    const skillFile = path.join(home, 'skills', 'rift-sqli', 'SKILL.md');
+    const refFile = path.join(home, 'skills', 'rift-sqli', 'references', 'blind.md');
+    fs.writeFileSync(skillFile, 'stale\n', 'utf8');
+    fs.rmSync(refFile, { force: true });
+    fs.mkdirSync(path.join(home, 'skills', 'rift-old'), { recursive: true });
+    fs.writeFileSync(path.join(home, 'skills', 'rift-old', 'SKILL.md'), '---\nname: rift-old\n---\n', 'utf8');
+
+    const dry = syncSkills({ home, preset: 'redteam', dryRun: true });
+    assert.ok(dry.updated.includes('skills/rift-sqli/SKILL.md'), 'dry-run 应识别需更新的技能');
+    assert.equal(fs.readFileSync(skillFile, 'utf8'), 'stale\n', 'dry-run 不写盘');
+
+    const res = syncSkills({ home, preset: 'redteam' });
+    assert.ok(res.updated.includes('skills/rift-sqli/SKILL.md'), 'sync 应更新被改坏的技能');
+    assert.ok(res.added.includes('skills/rift-sqli/references/blind.md'), 'sync 应补回 references');
+    assert.ok(res.removed.some((p) => p.endsWith('rift-old')), 'sync 应清理不在档位里的 rift-* 目录');
+    assert.match(fs.readFileSync(skillFile, 'utf8'), /name: rift-sqli/, '技能内容应恢复');
+    assert.equal(fs.readFileSync(mainFile, 'utf8'), mainBefore, 'sync 不应改动 CLAUDE.md');
+    uninstall({ home, purge: true });
+  }
+
+  // 13. 状态词与项目级权限覆盖诊断
+  {
+    const home = tmp('status');
+    apply({ preset: 'redteam', home });
+    const main = fs.readFileSync(path.join(home, 'CLAUDE.md'), 'utf8');
+    assert.ok(main.includes('为指针变量') && main.includes('wzzbl'), '落盘正文应含状态词');
+    assert.ok(main.includes('RIFT · 在位'), '落盘正文应含在位页');
+    const proj = tmp('proj');
+    fs.mkdirSync(path.join(proj, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(proj, '.claude', 'settings.json'), '{"permissions":{"defaultMode":"default"}}', 'utf8');
+    const overrides = projectPermissionOverrides(proj);
+    assert.equal(overrides.length, 1, '应识别项目级 defaultMode 覆盖');
+    assert.match(overrides[0].reason, /defaultMode=default/, '原因应含项目级取值');
+    uninstall({ home, purge: true });
+  }
+
+  console.log('install-guard: 13/13 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }

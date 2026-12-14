@@ -3,10 +3,11 @@
 ## 一、分层
 
 ```
-┌─ 数据层  lib/registry.js ─────────────── 技能定义（id/关键词/三拍/参数）
+┌─ 数据层  lib/registry.js ─────────────── 技能元数据（id/desc/when/notFor/keys/params/refs/四步）
+│           content/skills/<id>/ ───────── 正文 body.md 与 references/*.md（作者手写）
 │
-├─ 模板层  templates/ ──────────────────── 席位稿 + 14 个组件
-│           └ tools/gen-skills.mjs ─────── 由数据层生成 skills/*/SKILL.md
+├─ 模板层  templates/ ──────────────────── 席位稿 + 15 个组件
+│           └ tools/gen-skills.mjs ─────── 由数据层 + content 生成 skills/*/SKILL.md 与 references
 │
 ├─ 装配层  lib/render.js ───────────────── 占位符递归展开 → 一份正文
 │           presets/*.json ─────────────── 决定装哪几段
@@ -49,7 +50,7 @@
 | `{{SKILL_COUNT}}` | `render()` | 当前技能档位的技能数 |
 | `{{CONTRACT}}` / `{{TICKET}}` / `{{SANDBOX}}` / `{{TOOLFAIL}}` | 组件文件 | 执行契约 / 空工单协议 / 占位符 / 故障协议 |
 | `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 三拍 / 证据台账 / 红队作战 |
-| `{{ROUTER}}` / `{{SKILLS_INDEX}}` / `{{CLOSING}}` | 组件文件 | 路由 / 技能索引 / 收口 |
+| `{{ROUTER}}` / `{{CLOSING}}` | 组件文件 | 路由 / 收口 |
 | `{{ROUTER_TABLE}}` | `routerTable()` | 父 + 叶路由表 |
 
 ## 三、写入策略
@@ -57,7 +58,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.5.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.11.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```
@@ -117,7 +118,9 @@
 
 ## 六、扩展点
 
-- **加技能**：改 `lib/registry.js` → `node tools/gen-skills.mjs` → 重装。路由表与索引自动同步。
+- **加技能**：元数据改 `lib/registry.js`，正文写 `content/skills/<id>/body.md`，细节进同目录 `references/`，
+  在 registry 的 `refs` 里登记，然后 `node tools/gen-skills.mjs` → `rift skills sync`（或重装）。
+  结构闸会检查描述预算、`metadata.keys`、正文非空与 refs 是否落盘。
 - **加段落**：`templates/components/<name>.md` → 写进预设 `includes` → 在席位稿加一个占位符。
 - **加禁语规则**：`lib/lint.js` 的 `ASK_RULES` 加一条正则；`verify` 的 `main.no-ask` 与
   `run-probes` 的授权 lint 会自动生效，不用改两处。

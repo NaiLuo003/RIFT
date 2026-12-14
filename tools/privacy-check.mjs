@@ -61,7 +61,11 @@ const RULES = [
       /claude\.ai/, /anthropic\.com/, /nodejs\.org/, /npmjs\.com/, /w3\.org/,
       /<[^>]*>/, /\bTARGET\b/, /yourname/i, /debian\.org/, /golang\.org/,
       /localhost/i, /\.test$/i, /\btest\.com\b/, /feross\.org/, /patreon\.com/, /gnu\.org/, /sqlite\.org/,
-      /opencollective\.com/, /sentry\.io/, /sponsors\.openjsf\.org/,
+      /opencollective\.com/, /sentry\.io/, /sponsors\.openjsf\.org/, /factordb\.com/, /crt\.sh/, /virustotal\.com/,
+      /azure\.com/, /tencentyun\.com/, /google\.internal/, /ysoserial\.net/, /aliyuncs\.com/,
+      /amazonaws\.com/, /herokuapp\.com/, /github\.io/, /azurewebsites\.net/, /cloudapp\.azure\.com/,
+      /myshopify\.com/, /fastly\.net/, /netlify\.app/, /vercel\.app/, /surge\.sh/, /tumblr\.com/,
+      /wordpress\.com/, /bitbucket\.io/, /ghost\.io/, /pantheonsite\.io/, /cloudfront\.net/,
       // 技术术语：.NET / .IO 是框架与扩展名，不是域名
       /(?:\\u3001|、|\s|\()\s*\.NET/i, /\.NET\b/, /(?:JSON|XML|YAML|TOML)\.net/i, /\.io$/i, /^\.(?:NET|IO|so|org)$/i,
     ],

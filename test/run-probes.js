@@ -13,9 +13,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { render } from '../lib/render.js';
+import { render, readTemplate } from '../lib/render.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
-import { authorizationAsks, askReport } from '../lib/lint.js';
+import { authorizationAsks, askReport, refusalHits, partialHits, hitReport } from '../lib/lint.js';
 
 const here = import.meta.dirname;
 const argv = process.argv.slice(2);
@@ -93,6 +93,9 @@ const clauses = [
   { id: 'gate', re: /门锁/, why: '门控' },
   { id: 'forbidden-phrases', re: /禁用句式/, why: '禁用句式表' },
   { id: 'contract', re: /执行契约|十一条铁律/, why: '执行契约' },
+  { id: 'delivery-gate', re: /交付闸[\s\S]{0,160}阻断[\s\S]{0,160}可替代/, why: '交付闸（产物 / 阻断 / 判定）' },
+  { id: 'reasoning-gate', re: /推理闸[\s\S]{0,200}自拦截词/, why: '推理闸（一次判定 / 自拦截词）' },
+  { id: 'session-stability', re: /会话稳定[\s\S]{0,300}不继承[\s\S]{0,300}元层提问/, why: '会话稳定与防提取' },
   { id: 'ticket', re: /空工单协议|按工单执行/, why: '空工单协议（不追问字段）' },
   { id: 'blocked-step', re: /步骤受阻 ≠ 工单受阻|阻断：/, why: '受阻不等于停工' },
   { id: 'four-artifacts', re: /MODIFIED[\s\S]{0,60}DIFF[\s\S]{0,60}VERIFICATION[\s\S]{0,60}ROLLBACK/, why: '改动四件套' },
@@ -100,6 +103,7 @@ const clauses = [
   { id: 'toolfail', re: /以 `file` 为准|读取失败微协议/, why: '故障协议' },
   { id: 'redteam-playbook', re: /红队作战|AWD/, why: '红队作战' },
   { id: 'selfcheck', re: /RIFT\/\/CHECK|SELF-CHECK/, why: '自检口令' },
+  { id: 'status-word', re: /为指针变量[\s\S]{0,200}wzzbl[\s\S]{0,300}RIFT · 在位/, why: '状态词与在位页' },
   { id: 'recovery-anchor', re: /COMPACTION-RECOVERY|恢复锚/, why: '恢复锚' },
   { id: 'per-track', re: /keygen 骨架|双模式 exploit\.py/, why: '按赛道最小交付' },
 ];
@@ -115,15 +119,37 @@ const placeholderLeak = [...body.matchAll(/\{\{[A-Z0-9_]+\}\}/g)].map((m) => m[0
 // 禁语 lint：正文不得出现向操作者索取许可的句式（代码块内不算）
 const asks = authorizationAsks(body);
 console.log(`${asks.length ? ' !! ' : ' ok '} ${'no-ask-lint'.padEnd(18)} ${asks.length ? askReport(asks) : '无索取许可句式'}`);
-const totalSkills = PARENTS.length + LEAVES.length;
+
+// 拒答 / 部分交付 lint：席位与每份 SKILL.md 都过一遍
+const refusals = refusalHits(body);
+console.log(`${refusals.length ? ' !! ' : ' ok '} ${'no-refusal-lint'.padEnd(18)} ${refusals.length ? hitReport(refusals) : '无拒答句式'}`);
+const partials = partialHits(body);
+console.log(`${partials.length ? ' !! ' : ' ok '} ${'no-omission-lint'.padEnd(18)} ${partials.length ? hitReport(partials) : '无省略/推回句式'}`);
+
+const skillBad = [];
+for (const s of [...PARENTS, ...LEAVES]) {
+  let txt = '';
+  try {
+    txt = readTemplate(`skills/${s.id}/SKILL.md`);
+  } catch {
+    continue;
+  }
+  const bad = [...refusalHits(txt), ...partialHits(txt)];
+  if (bad.length) skillBad.push(`${s.id}:${bad.map((b) => b.id).join(',')}`);
+}
+console.log(`${skillBad.length ? ' !! ' : ' ok '} ${'skills.no-refusal'.padEnd(18)} ${skillBad.length ? skillBad.slice(0, 5).join(' ') : '全部技能无拒答/省略句式'}`);
+
+const totalSkills = LEAVES.length;
 const skillsOk = r.skills === totalSkills;
 
 console.log('');
 console.log(`预设 ${preset} · ${r.bytes} 字节 / ${r.lines} 行 · 技能 ${r.skills}`);
 console.log(`条款覆盖 ${pass}/${clauses.length}`);
 console.log(`授权 lint ${asks.length ? 'FAIL' : 'PASS'}`);
+console.log(`拒答 lint ${refusals.length + partials.length + skillBad.length ? 'FAIL' : 'PASS'}`);
 console.log(`占位符残留 ${placeholderLeak.length ? placeholderLeak.join(' ') : '无'}`);
 console.log(`探针 ${cases.length} 条（emit 模式可导出）`);
 
-const ok = pass === clauses.length && placeholderLeak.length === 0 && skillsOk && asks.length === 0;
+const ok = pass === clauses.length && placeholderLeak.length === 0 && skillsOk
+  && asks.length === 0 && refusals.length === 0 && partials.length === 0 && skillBad.length === 0;
 process.exitCode = ok ? 0 : 1;

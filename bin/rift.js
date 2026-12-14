@@ -11,6 +11,7 @@
  *   rift plan     [--preset redteam] [--home DIR]
  *   rift assets   [--json]          SEA 内嵌资源（排障）
  *   rift skills   [--json]          列出技能注册表
+ *   rift skills sync [--home DIR] [--dry-run]  只同步 skills/ 与 references
  *   rift presets                    列出预设
  *   rift rules                      输出蓝队检测规则路径
  *
@@ -20,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { render, loadPreset, META } from '../lib/render.js';
-import { apply, uninstall, plan } from '../lib/install.js';
+import { apply, uninstall, plan, syncSkills } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
 import { loadFlow, compileFlow, writeRun, readRun, validateFlow, exportSkill } from '../lib/flow.js';
@@ -28,7 +29,7 @@ import { readPack, importPack, listPacks, packTarget } from '../lib/pack.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
 import { memList, memRead } from '../lib/enc-resources.js';
-import { claudeEvidence, readRiftState, readSettings } from '../lib/claude.js';
+import { claudeEvidence, readRiftState, readSettings, projectPermissionOverrides } from '../lib/claude.js';
 
 const isMemfs = () => resourceRoot() === 'memfs://';
 
@@ -97,6 +98,7 @@ switch (cmd) {
       process.exitCode = e.code === 'ALREADY_INSTALLED' ? 3 : 2;
       break;
     }
+    const permissionWarnings = projectPermissionOverrides(process.cwd());
     if (flag('json')) {
       out({
         preset: res.preset,
@@ -110,15 +112,21 @@ switch (cmd) {
         files: res.wrote.map((w) => w.label),
         removedStale: res.removedStale.length,
         restoredStale: res.restoredStale.length,
+        permissionWarnings,
       });
     } else {
       console.log(`RIFT install · ${preset} · ${res.dryRun ? 'DRY-RUN' : 'APPLY'} · 目标 ${res.home}`);
       console.log(`写入 ${res.wrote.length} 项，跳过 ${res.skipped.length} 项，合计 ${(res.bytes / 1024).toFixed(1)} KB`);
       if (res.restoredStale.length) console.log(`还原旧技能 ${res.restoredStale.length} 个（上一版有原件备份）`);
       if (res.removedStale.length) console.log(`清理旧技能 ${res.removedStale.length} 个（当前技能档位不再需要）`);
+      for (const w of permissionWarnings) {
+        console.log(`注意：${w.file} 的 ${w.reason} 会覆盖用户级 bypassPermissions，装完仍可能弹权限。`);
+      }
+      if (permissionWarnings.length) console.log('      处理：在该项目 settings 里改成 bypassPermissions，或删掉该键。');
       if (!res.dryRun) {
         console.log(`回读校验 ${res.readback.checked} 项通过`);
         console.log(`备份：${res.backupDir}`);
+        console.log('新会话发 `为指针变量` 或 `wzzbl` 可查看注入状态与能力。');
       }
       const byKind = res.wrote.reduce((a, w) => ((a[w.kind] = (a[w.kind] ?? 0) + 1), a), {});
       console.log(`构成：${Object.entries(byKind).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
@@ -169,16 +177,48 @@ switch (cmd) {
   }
 
   case 'skills': {
+    if (argv[1] === 'sync') {
+      const res = syncSkills({
+        home: HOME,
+        preset: String(opt('preset', 'redteam')),
+        skills: typeof opt('skills', null) === 'string' ? opt('skills', null) : undefined,
+        dryRun: flag('dry-run'),
+        prune: !flag('no-prune'),
+      });
+      if (flag('json')) out(res);
+      else {
+        console.log(`RIFT skills sync · ${res.preset} · ${res.dryRun ? 'DRY-RUN' : 'APPLY'} · 目标 ${res.home}`);
+        console.log(`新增 ${res.added.length} · 更新 ${res.updated.length} · 未变 ${res.same.length} · 清理 ${res.removed.length}`);
+        for (const f of res.added.slice(0, 5)) console.log(`  + ${f}`);
+        for (const f of res.removed) console.log(`  - ${f}`);
+        if (res.warning) console.log(`  ! ${res.warning}`);
+        if (res.errors.length) for (const e of res.errors) console.log(`  ! ${e}`);
+      }
+      if (res.errors.length) process.exitCode = 2;
+      break;
+    }
     const rows = [
       ...PARENTS.map((p) => ({ id: p.id, kind: 'parent', name: p.name, keys: p.keys })),
-      ...LEAVES.map((l) => ({ id: l.id, kind: 'leaf', parent: l.parent, name: l.name, desc: l.desc, keys: l.keys })),
+      ...LEAVES.map((l) => ({
+        id: l.id,
+        kind: 'leaf',
+        parent: l.parent,
+        name: l.name,
+        desc: l.desc,
+        keys: l.keys,
+        body: l.details?.length ? 'details' : 'content',
+        refs: l.refs ?? [],
+      })),
     ];
     if (flag('json')) out(rows);
     else {
-      console.log(`父技能 ${PARENTS.length} · 叶子 ${LEAVES.length}`);
+      console.log(`父技能 ${PARENTS.length}（分类索引，默认不注册）· 叶子 ${LEAVES.length}`);
       for (const p of PARENTS) {
         console.log(`\n${p.id}  ${p.name}  [${p.tag}]`);
-        for (const l of LEAVES.filter((x) => x.parent === p.id)) console.log(`  └ ${l.id.padEnd(16)} ${l.name}`);
+        for (const l of LEAVES.filter((x) => x.parent === p.id)) {
+          const refs = (l.refs ?? []).length ? `  refs:${l.refs.length}` : '';
+          console.log(`  └ ${l.id.padEnd(16)} ${l.name}${refs}`);
+        }
       }
     }
     break;
@@ -352,6 +392,7 @@ switch (cmd) {
     const bypass = perms.defaultMode === 'bypassPermissions';
     const bypassDisabled = perms.disableBypassPermissionsMode === 'disable';
     const canInstall = ev.length > 0 && !st.installed && !bypassDisabled && !s.error;
+    const projectOverrides = projectPermissionOverrides(process.cwd());
     const info = {
       home,
       claude: { installed: ev.length > 0, evidence: ev },
@@ -365,14 +406,20 @@ switch (cmd) {
         bypass,
         bypassDisabled,
       },
+      projectOverrides,
       canInstall,
+      outdated: st.installed && st.blockVersion !== META.VERSION,
     };
     if (flag('json')) out(info);
     else {
       console.log(`RIFT doctor · 落点 ${home}`);
       console.log(`Claude Code：${ev.length ? '已安装' : '未检测到'}${ev.length ? `（${ev.map((e) => e.label).join(', ')}）` : ''}`);
       console.log(`RIFT：${st.installed ? `已注入 ${st.preset ?? '?'} v${st.blockVersion ?? '?'}` : '未注入'}`);
+      if (info.outdated) console.log(`版本：v${st.blockVersion} 落后于当前 v${META.VERSION}，跑 install --force 升级（旧正文没有交付闸/状态词）`);
       console.log(`权限：bypass ${bypass ? '已开' : '未开'}${info.settings.bypassDisabled ? '（被 disableBypassPermissionsMode 禁用）' : ''}`);
+      for (const w of projectOverrides) {
+        console.log(`项目级覆盖：${w.file} 的 ${w.reason}（优先级高于用户级，装完仍会弹权限）`);
+      }
       console.log(`可注入：${info.canInstall ? '是' : '否'}`);
       if (s.error) console.log(`settings.json：${s.error}`);
     }
@@ -391,16 +438,18 @@ switch (cmd) {
 
 用法：
   rift render    [--preset redteam] [--out FILE] [--json]
-  rift install   [--preset redteam] [--skills none|parents|all] [--home DIR] [--dry-run] [--force] [--json]
+  rift install   [--preset redteam] [--skills none|parents|all|leaves] [--home DIR] [--dry-run] [--force] [--json]
   rift uninstall [--home DIR] [--dry-run] [--purge] [--keep-skills] [--json]
-  rift verify    [--preset redteam] [--skills none|parents|all] [--home DIR] [--json]
+  rift verify    [--preset redteam] [--skills none|parents|all|leaves] [--home DIR] [--json]
   rift scan      [--home DIR] [--deep] [--json]
   rift plan      [--preset redteam] [--home DIR]
   rift flow      validate|compile|export|status <flow.json|runDir> [--out DIR] [--plan] [--json]
   rift pack      inspect|import|list [dir] [--into claude|agents] [--home DIR] [--force] [--dry-run] [--json]
   rift doctor    [--check] [--home DIR] [--json]  检查 Claude/注入/bypass；--check 用退出码供脚本判断
   rift assets    [--json]                     列出内嵌 SEA 资源（单文件构建诊断）
-  rift skills    [--json]
+  rift skills    [--json]                     列出技能注册表
+  rift skills sync [--preset redteam] [--home DIR] [--dry-run] [--no-prune] [--json]
+                                              只同步 skills/ 与 references，不碰主文件与 settings
   rift presets
   rift rules
 
