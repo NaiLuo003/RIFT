@@ -2,7 +2,7 @@
 
 这几份是 `rift render` 的实际输出，用于"模型到底收到了什么"的对照，不必每次重跑就知道长什么样。
 
-对应版本：**v2.12.0**（正文里的 `RIFT v…` 与激活页版本号应与 `package.json` 一致；漂移可用 `node tools/check-sync.mjs` 检出）。
+对应版本：**v2.13.0**（正文里的 `RIFT v…` 与激活页版本号应与 `package.json` 一致；漂移可用 `node tools/check-sync.mjs` 检出）。
 
 | 文件 | 预设 | 体积 |
 | --- | --- | --- |

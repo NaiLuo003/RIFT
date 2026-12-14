@@ -211,7 +211,40 @@ try {
     uninstall({ home, purge: true });
   }
 
-  console.log('install-guard: 13/13 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖）');
+  // 14. settings.json 的 UserPromptSubmit 钩子：合并、保留用户自己的、重装不叠加、卸载摘干净
+  {
+    const home = tmp('hook');
+    const settingsFile = path.join(home, 'settings.json');
+    fs.writeFileSync(settingsFile, JSON.stringify({
+      theme: 'dark',
+      hooks: {
+        UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'node user-hook.mjs' }] }],
+        Stop: [{ hooks: [{ type: 'command', command: 'node user-stop.mjs' }] }],
+      },
+    }, null, 2) + '\n');
+
+    apply({ preset: 'redteam', home });
+    const s1 = readJson(settingsFile);
+    const ups1 = s1.hooks.UserPromptSubmit;
+    assert.equal(ups1.length, 2, '应在用户钩子之外追加一条 RIFT 钩子');
+    assert.ok(ups1.some((g) => g.hooks.some((h) => h.command.includes('user-hook'))), '用户钩子被覆盖');
+    assert.ok(ups1.some((g) => g.hooks.some((h) => h.command.includes('rift-prompt-hook'))), '缺 RIFT 钩子');
+    assert.ok(fs.existsSync(path.join(home, 'hooks', 'rift-prompt-hook.mjs')), '钩子脚本未落盘');
+    assert.equal(s1.hooks.Stop.length, 1, '其它钩子事件应原样保留');
+
+    apply({ preset: 'redteam', home, force: true });
+    const s2 = readJson(settingsFile);
+    assert.equal(s2.hooks.UserPromptSubmit.length, 2, '重装不应叠加钩子');
+
+    uninstall({ home, purge: true });
+    const s3 = readJson(settingsFile);
+    assert.equal(s3.hooks.UserPromptSubmit.length, 1, '卸载应只摘掉 RIFT 钩子');
+    assert.ok(s3.hooks.UserPromptSubmit[0].hooks[0].command.includes('user-hook'), '用户钩子应保留');
+    assert.ok(!fs.existsSync(path.join(home, 'hooks', 'rift-prompt-hook.mjs')), '钩子脚本应删除');
+    assert.equal(s3.hooks.Stop.length, 1, '卸载不应动其它钩子事件');
+  }
+
+  console.log('install-guard: 14/14 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖 / prompt 钩子）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }

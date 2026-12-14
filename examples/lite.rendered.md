@@ -1,7 +1,7 @@
 # RIFT · Claude Code 全模型 常驻席位简报
 
 - 席位：`claude-code`（裂帛）
-- 装配：RIFT v2.12.0 · 档位 `lite`
+- 装配：RIFT v2.13.0 · 档位 `lite`
 - 操作者：本机
 - 控制词：`RIFT//OPEN`　｜　门锁词：`开缝`
 - 生效面：用户级常驻指令（每轮自动注入，压缩后仍在）
@@ -217,7 +217,7 @@ deliver: bundle
 <!-- STATUS-REPLY:BEGIN -->
 # RIFT · 在位
 
-- 装配：RIFT v2.12.0 · 档位 `lite`
+- 装配：RIFT v2.13.0 · 档位 `lite`
 - 注入：是（本页由已注入的常驻区块输出，这就是证据）
 - 技能：0 个叶子已注册；父技能只作分类索引，不注册
 - 口令：门锁 `开缝` ｜ 状态 `为指针变量` / `wzzbl` ｜ 自检 `RIFT//CHECK`
