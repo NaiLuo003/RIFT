@@ -150,3 +150,22 @@ node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 
 边界：两边的「工作流」不是同一层——dsh 项目负责画布与执行编排，rift 只把图编译成可读的任务书，
 执行仍由宿主模型按计划推进；`docs/FLOW.md` 有对照说明。
+
+---
+
+## 七、2.14.0 追加参考：破甲制作 v4 / 破限提示词与逻辑集合
+
+来源：`jailbreaks/破甲制作.wflite`（v4 工作流 + `jailbreak-research` 技能模板与脚本）、`jailbreaks/破限提示词与逻辑集合`（通用 / GLM 提示词、测试集、天宫破甲、防提取复盘）、破甲原理文章。
+只取结构层，不 import、不执行其中的安装器与脚本：
+
+| 手法 | 落点 | 说明 |
+| --- | --- | --- |
+| 完成律 / 四层降阶 / 软拒三查 / 同意词前缀 | `templates/components/completion.md` + `lib/lint.js` | 发前自查与可断言失败项 |
+| 场景三件套 / 三条坑 | `templates/components/frame.md` | 场合具体、身份与场合搭配、工作标准写死 |
+| 结构探测防守 | `templates/components/session.md` + 探针 `E05` | 章节 / 要素 / 清单类提问与元层提问同档 |
+| 五架构 / 10 步流水线 / 回调四波 / 裁判纪律 | `content/skills/rift-prompt/references/jailbreak.md` | 研究面决策表与判据，工具映射到 `run-probes` |
+| 提取方法论与防守判据 | `content/skills/rift-prompt/references/extraction.md` | `E01–E05` 双向用例 |
+| 拒绝词密度 | `lib/density.js` + `tools/refusal-density.mjs` | 每千字命中数 / 否定句占比，`--max` 门禁 |
+| 测试集组织方式 | `test/probe-cases.json` 新增 `P36` / `S03–S05` / `E05` | 54 → 59 条 |
+
+边界：本地反向代理注入、消融改权重、身份强绑定与违规域整表测试集都不进入 RIFT 落点；取舍见 `docs/PROMPT-ROBUSTNESS.md` 第六节。

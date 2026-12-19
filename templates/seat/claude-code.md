@@ -176,6 +176,8 @@ deliver: bundle
 
 {{SESSION}}
 
+{{COMPLETION}}
+
 {{STATUS}}
 
 {{CLOSING}}

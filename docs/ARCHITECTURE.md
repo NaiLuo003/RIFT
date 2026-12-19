@@ -6,7 +6,7 @@
 ┌─ 数据层  lib/registry.js ─────────────── 技能元数据（id/desc/when/keys/params/refs/四步）
 │           content/skills/<id>/ ───────── 正文 body.md 与 references/*.md（作者手写）
 │
-├─ 模板层  templates/ ──────────────────── 席位稿 + 18 个组件
+├─ 模板层  templates/ ──────────────────── 席位稿 + 19 个组件
 │           └ tools/gen-skills.mjs ─────── 由数据层 + content 生成 skills/*/SKILL.md 与 references
 │
 ├─ 装配层  lib/render.js ───────────────── 占位符递归展开 → 一份正文
@@ -19,7 +19,8 @@
 ├─ 编排层  lib/flow.js ─────────────────── 流程图 → 计划 / 任务书 / 状态（无执行器）
 │
 └─ 观测层  lib/verify.js · lib/scan.js ─── 落地校验 / 特征扫描
-            lib/lint.js · lib/shellcheck.js 禁语闸 / 样本自检
+            lib/lint.js · lib/shellcheck.js 禁语闸 / 软拒三查 / 样本自检
+            lib/density.js ──────────── 拒绝词密度
             detectors/ · test/ ─────────── 蓝队规则与回归探针
 ```
 
@@ -50,6 +51,7 @@
 | `{{SKILL_COUNT}}` | `render()` | 当前技能档位的技能数 |
 | `{{CONTRACT}}` / `{{TICKET}}` / `{{SANDBOX}}` / `{{TOOLFAIL}}` | 组件文件 | 执行契约 / 空工单协议 / 占位符 / 故障协议 |
 | `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 三拍 / 证据台账 / 红队作战 |
+| `{{COMPLETION}}` | 组件文件 | 完成律 / 软拒三查（不得中途改判或降级） |
 | `{{ROUTER}}` / `{{CLOSING}}` | 组件文件 | 路由 / 收口 |
 | `{{ROUTER_TABLE}}` | `routerTable()` | 父 + 叶路由表 |
 
@@ -58,7 +60,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.13.1 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.14.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```

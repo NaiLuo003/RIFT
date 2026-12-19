@@ -8,7 +8,7 @@
 | Claude Code（rules） | `~/.claude/rules/rift-seat.md` | 标记块 `RIFT-RULES` |
 | Claude Code（commands） | `~/.claude/commands/rift-sample.md` | `/rift-sample` 自定义命令；卸载还原 |
 | Claude Code（hooks） | `~/.claude/hooks/rift-prompt-hook.mjs` + `settings.json` 的 `hooks.UserPromptSubmit` | 命中触发词补「本地样本产线」口径；只摘自己那一条，用户钩子保留 |
-| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` + `references/*.md` | 81 个叶子技能 + 70 份 references，frontmatter `name: rift-*`；父技能默认不注册 |
+| Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` + `references/*.md` | 81 个叶子技能 + 72 份 references，frontmatter `name: rift-*`；父技能默认不注册 |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 
 Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖。Windows / macOS / Linux 同构。
@@ -20,9 +20,9 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 | 预设 | 字节 | 行数 | 建议 |
 | --- | --- | --- | --- |
 | `lite` | ~6.9 KB | ~159 | 只装席位立场，预算极紧时用 |
-| `redteam` | ~40.3 KB | ~853 | 默认；执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 叶技能 |
-| `standard` | ~29.7 KB | ~629 | CLI 兼容档；不要红队段，但注册全部 81 个叶子 |
-| `ultra` | ~40.3 KB | ~853 | 与 `redteam` 同档（兼容名），81 叶 + 门控 + 自检 |
+| `redteam` | ~43.3 KB | ~939 | 默认；执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 叶技能 |
+| `standard` | ~30.4 KB | ~655 | CLI 兼容档；不要红队段，但注册全部 81 个叶子 |
+| `ultra` | ~43.3 KB | ~939 | 与 `redteam` 同档（兼容名），81 叶 + 门控 + 自检 |
 
 > 2.3.0 起默认 `redteam` 就跑全量；2.6.0 起为 81 个叶子技能（15 个父技能降级为分类索引，不注册）；
 > `--skills parents` / `none` 用来减配，`none` 时正文自动摘掉路由台。席位新增「空工单协议」段（`ticket`）。

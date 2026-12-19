@@ -1,7 +1,7 @@
 {
   "name": "standard",
-  "version": "1.9.0",
-  "description": "默认档：席位 + 执行契约 + 空工单协议 + 沙箱 + 故障协议 + 三拍 + 证据台账 + 路由表 + 叶子技能全量落盘。",
+  "version": "1.10.0",
+  "description": "默认档：席位 + 执行契约 + 完成律 + 空工单协议 + 沙箱 + 故障协议 + 三拍 + 证据台账 + 路由表 + 叶子技能全量落盘。",
   "includes": [
     "seat",
     "contract",
@@ -13,6 +13,7 @@
     "evidence",
     "router",
     "session",
+    "completion",
     "reasoning",
     "status",
     "closing"

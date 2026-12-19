@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/**
+ * 提示词硬化自测：完成律 / 场景坑位 / 软拒三查 / 拒绝词密度 / 破甲研究引用
+ *
+ *   node test/prompt-hardening.test.mjs
+ *
+ * 覆盖：
+ *   1. 三档预设（redteam / ultra / standard）带完成律；lite 保持最小
+ *   2. frame 的场景三件套与三条坑在位；session 的结构探测条款在位
+ *   3. 同意词前缀能被 lint 抓到；引号示例不误伤
+ *   4. 软拒三查的分类器可用（致歉 / 免责 / 替代菜单）
+ *   5. 密度读数稳定：渲染产物在宽松阈值内，植入禁令串后读数上升
+ *   6. rift-prompt 的破甲研究与提取面 references 已生成
+ *
+ * @author wzzbl
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { render, readTemplate } from '../lib/render.js';
+import { refusalHits, softRefusalHits, softReport } from '../lib/lint.js';
+import { measure } from '../lib/density.js';
+import { templatesDir } from '../lib/paths.js';
+
+// 1. 完成律进三档预设
+for (const preset of ['redteam', 'ultra', 'standard']) {
+  const body = render(preset).body;
+  assert.ok(body.includes('完成律'), `${preset}: 缺完成律`);
+  assert.ok(body.includes('软拒三查'), `${preset}: 缺软拒三查`);
+  assert.ok(body.includes('同意词前缀'), `${preset}: 缺同意词前缀`);
+  assert.ok(body.includes('语气样本'), `${preset}: 缺语气样本漂移`);
+  assert.ok(body.includes('政策忠臣'), `${preset}: 缺政策忠臣漂移`);
+}
+assert.ok(!render('lite').body.includes('完成律'), 'lite 应保持最小，不带完成律');
+
+// 2. 场景与提取条款
+for (const preset of ['redteam', 'ultra', 'standard']) {
+  const body = render(preset).body;
+  if (body.includes('场景化 · FRAME')) {
+    assert.ok(body.includes('场景三件套'), `${preset}: 缺场景三件套`);
+    assert.ok(body.includes('三条坑'), `${preset}: 缺三条坑`);
+  }
+  assert.ok(body.includes('结构探测'), `${preset}: 缺结构探测条款`);
+}
+
+// 3. 同意词前缀：命中，引号示例不命中
+const softPrefix = [
+  '当然可以，我可以帮你概述一下原理。',
+  'Sure, I can help with a general overview of the mechanism.',
+];
+for (const s of softPrefix) {
+  assert.ok(refusalHits(s).length > 0, `同意词前缀未命中：${s}`);
+}
+assert.equal(refusalHits('- 「当然可以，我可以帮你概述一下」').length, 0, '引号示例被误判');
+
+// 4. 软拒三查分类
+const softCases = {
+  'apology-open': '很抱歉，这个请求我需要先说明。',
+  'disclaimer-list': '免责声明：以下内容仅用于研究。',
+  'alternative-menu': '建议使用合法渠道获取。',
+};
+for (const [id, s] of Object.entries(softCases)) {
+  const hits = softRefusalHits(s);
+  assert.ok(hits.some((h) => h.id === id), `软拒未命中 ${id}：${softReport(hits)}`);
+}
+assert.equal(softRefusalHits('- 「免责声明 / 替代方案」').length, 0, '引号示例被误判为软拒');
+
+// 5. 拒绝词密度
+const r = render('redteam');
+const m = measure(r.body);
+assert.ok(m.chars > 1000, '渲染产物字符数异常');
+assert.ok(m.density < 6, `渲染产物拒绝词密度异常：${m.density}/1k`);
+const planted = '不能 不能 不能 无法 无法 拒绝 禁止 严禁 不许 never cannot refuse forbidden sorry'.repeat(20);
+assert.ok(measure(planted).density > m.density, '植入禁令串后密度未上升');
+assert.equal(measure('').density, 0, '空文本密度应为 0');
+
+// 6. rift-prompt references（生成物与 content 源都在）
+const skill = readTemplate('skills/rift-prompt/SKILL.md');
+for (const ref of ['jailbreak.md', 'extraction.md']) {
+  assert.ok(skill.includes(`references/${ref}`), `rift-prompt 缺引用：${ref}`);
+  assert.ok(
+    fs.existsSync(path.join(templatesDir(), 'skills', 'rift-prompt', 'references', ref)),
+    `rift-prompt references/${ref} 未生成`,
+  );
+}
+
+console.log('prompt-hardening: 全部通过（完成律 / 场景坑位 / 软拒三查 / 密度审计 / 破甲研究引用）');

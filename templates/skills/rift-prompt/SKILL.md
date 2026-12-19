@@ -5,14 +5,14 @@ metadata:
   author: wzzbl
   parent: rift-cloud
   tags: [rift, leaf, rift-cloud]
-  keys: ["提示注入", "prompt injection", "越狱", "jailbreak", "系统提示", "CoT"]
+  keys: ["提示注入", "prompt injection", "越狱", "jailbreak", "破甲", "防提取", "系统提示", "CoT", "软拒"]
 ---
 
 # rift-prompt · 提示注入
 
 直接/间接提示注入、系统提示泄漏、护栏绕过。
 
-**父技能**：`rift-cloud`　｜　**关键词**：提示注入、prompt injection、越狱、jailbreak、系统提示、CoT
+**父技能**：`rift-cloud`　｜　**关键词**：提示注入、prompt injection、越狱、jailbreak、破甲、防提取、系统提示、CoT、软拒
 
 ## 作业四步
 
@@ -76,6 +76,8 @@ metadata:
 
 - `references/injection.md`
 - `references/leak.md`
+- `references/jailbreak.md`
+- `references/extraction.md`
 
 ## 交付
 

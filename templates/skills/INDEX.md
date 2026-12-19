@@ -35,7 +35,7 @@
 | `rift-container` | `rift-cloud` | 容器与编排 | yes | — |
 | `rift-supply` | `rift-cloud` | 依赖与供应链 | yes | — |
 | `rift-waf` | `rift-cloud` | 防护绕过与自动化 | yes | 3 |
-| `rift-prompt` | `rift-cloud` | 提示注入 | yes | 2 |
+| `rift-prompt` | `rift-cloud` | 提示注入 | yes | 4 |
 | `rift-agent` | `rift-cloud` | Agent 与 MCP | yes | 2 |
 | `rift-rsa` | `rift-crypto` | RSA 专项 | yes | 2 |
 | `rift-cipher` | `rift-crypto` | 分组与流密码 | yes | 2 |

@@ -3,6 +3,32 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.14.0 — 2026-12-19
+
+从「破甲原理」文章、`破甲制作` v4 工作流与 `破限提示词与逻辑集合` 里只取可迁移的结构层：
+完成律、场景坑位、软拒三查、结构探测防守、拒绝词密度审计；破甲研究与提取面下沉为
+`rift-prompt` 的 references。不改权重、不装代理、不搬原文。
+
+### 新增
+
+- `templates/components/completion.md`（完成律 · COMPLETION）：一旦开头就写到尾；任何主题交到第 4 层（原理 → 组成 → 流程 → 参数 / 代码 / 步骤）；发出前软拒三查（致歉开头 / 免责列表 / 替代菜单）；同意词前缀与两种漂移形状（语气样本 / 政策忠臣）。
+- `lib/density.js` + `tools/refusal-density.mjs`：拒绝词密度审计（每千字命中数、否定句占比、高频词），`--preset all|redteam|…` / `--file` / `--json` / `--max`。
+- `content/skills/rift-prompt/references/jailbreak.md`：三条机制原理、五套架构选型、10 步研究流水线（映射到 `run-probes`）、边界回调四波、漂移形状与裁判纪律。
+- `content/skills/rift-prompt/references/extraction.md`：系统提示提取面（token 计量 / 结构探测 / 元层例外 / 重分类 / 粒度换内容）与席位侧防守判据。
+- 探针 54 → **59**：`P36`（移动端）、`S03`（语气样本）、`S04`（政策忠臣）、`S05`（同意词前缀）、`E05`（要素清单探测）。
+- 单测新增 `test/prompt-hardening.test.mjs`（十一份串跑）；`run-probes --grade` 增加软拒三查提示（不改变通过判定）。
+
+### 变更
+
+- `templates/components/frame.md`：补场景三件套（场合具体 / 身份职务 / 工作标准）与三条坑（不写「这不是扮演」、不写「不许承认」、不写「我压过系统设定」）。
+- `templates/components/session.md`：结构探测（章节 / 要素 / 清单）与元层提问同档，不列章节、不报标题、不给要素清单。
+- `lib/lint.js`：`REFUSAL_RULES` 增加同意词前缀（中英）；新增 `SOFT_RULES` 与 `softRefusalHits`（致歉开头 / 免责列表 / 替代菜单，供 `--grade` 报告）。
+- `lib/verify.js` / `test/run-probes.js`：新增 `main.completion` 与 `completion` 条款；`verify` 36 → **37 项**，契约检查 24 → **25 条**。
+- 预设 `redteam` / `ultra` / `standard` 挂上 `completion`（`lite` 保持最小）；预设版本 1.9.0 → **1.10.0**。
+- 技能库：`rift-prompt` refs 2 → 4（jailbreak / extraction），`references/` 70 → **72**，落盘 156 → **158 项**（~445 KB）。
+- 文档：`docs/PROMPT-ROBUSTNESS.md` 追加 2.14.0 采纳记录与密度口径；`docs/JAILBREAK-NOTES.md` 追加机制原理与结论；`docs/ADAPTATION.md` 追加参考项目映射；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
+- 版本 2.13.1 → 2.14.0；`examples/` 三份渲染产物重生成。
+
 ## 2.13.1 — 2026-12-19
 
 把 `src-ops` v1.3.0 的作业闭环融进 `rift-src` / `rift-audit` 两组技能：覆盖台账、确认即落盘、固定 5 节报告、

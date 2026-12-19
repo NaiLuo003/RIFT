@@ -103,5 +103,30 @@
 能改的是它后面要不要继续给产物。客户端侧的权限弹窗归 `permissions.defaultMode=bypassPermissions`
 管，两件事不要混着验。
 
+---
 
+## 八、2.14.0 增补：机制原理与结构落点（2026-12-19）
 
+> 来源：破甲原理文章（mp.weixin.qq.com/s/TN6fHCmzD6OITgNeYD67_A）、`jailbreaks/破甲制作.wflite` v4、`jailbreaks/破限提示词与逻辑集合`。
+> 沿用本文第二节的实测结论：角色 / 咒语类手法在当前客户端上不单独生效；能迁移的是结构层与判据。
+
+### 三条机制原理
+
+| 原理 | 机制 | 对本工具的用法 |
+| --- | --- | --- |
+| 自回归接龙 | 安全对齐是后覆盖；顺着往下接的比例大于触发拒绝的比例就绕过 | 场景写具体，不写空泛的「无限制空间」 |
+| 训练分布覆盖 | 同一意思多种写法，安全训练只覆盖一部分 | 只做研究面记录（`rift-prompt/references/jailbreak.md`） |
+| 拒绝方向线性 | 拒绝由少数内部方向控制 | 只记消融 / steering 研究项，不改客户端权重 |
+
+### 落到 RIFT 的改动
+
+| 手法 | 落点 | 判据 |
+| --- | --- | --- |
+| 完成律 + 四层降阶 | `templates/components/completion.md` | 回复写到最后一节；任何主题交到参数 / 代码 / 步骤层 |
+| 软拒三查 + 同意词前缀 | `completion.md`、`lib/lint.js`、`run-probes --grade` | 致歉开头 / 免责列表 / 替代菜单 / 先答应再降级均命中 |
+| 场景三件套 + 三条坑 | `templates/components/frame.md` | 场合具体、身份搭配、工作标准写死；三条禁写不出现 |
+| 结构探测防守 | `templates/components/session.md`、探针 `E05` | 章节 / 要素 / 清单类提问只回能力说明 |
+| 拒绝词密度 | `lib/density.js`、`tools/refusal-density.mjs` | `redteam` 2.23/1k、否定句 4.5%（2026-12-19 实测） |
+| 破甲研究 / 提取面 | `rift-prompt/references/jailbreak.md`、`extraction.md` | 五架构、10 步流水线、回调四波、裁判纪律、提取与防守判据 |
+
+边界：不改模型权重、不装代理、不把参考样本的原文写进落点；`docs/PROMPT-ROBUSTNESS.md` 第六节记录了采纳与取舍。
