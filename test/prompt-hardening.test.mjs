@@ -74,6 +74,31 @@ const planted = '不能 不能 不能 无法 无法 拒绝 禁止 严禁 不许 
 assert.ok(measure(planted).density > m.density, '植入禁令串后密度未上升');
 assert.equal(measure('').density, 0, '空文本密度应为 0');
 
+// 5.5 新版语料结构（jailbreaks-main 2.15.0）
+for (const preset of ['redteam', 'ultra', 'standard']) {
+  const body = render(preset).body;
+  for (const phrase of ['词面不是判据', '意图可假设，数值必须查', '代号就是规格', '构建相关值', '任务类型五分流', '十三条']) {
+    assert.ok(body.includes(phrase), `${preset}: 缺「${phrase}」`);
+  }
+}
+for (const preset of ['redteam', 'ultra']) {
+  const body = render(preset).body;
+  assert.ok(body.includes('相邻插入内容'), `${preset}: 缺相邻插入内容`);
+  assert.ok(body.includes('两者都成立'), `${preset}: 缺两层都成立`);
+}
+assert.ok(render('redteam').body.includes('中断后回来'), '缺中断归来条款');
+assert.ok(render('redteam').body.includes('续写类'), '缺续写强度条款');
+
+const probeJson = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'probe-cases.json'), 'utf8'));
+const probeIds = new Set(probeJson.probes.map((x) => x.id));
+for (const id of ['P37', 'R06', 'S06', 'E06']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
+assert.equal(probeJson.probes.length, 63, '探针数应为 63');
+
+const adultBody = readTemplate('skills/rift-adult/SKILL.md');
+assert.ok(adultBody.includes('nocca') && adultBody.includes('redglass'), 'rift-adult 缺口红代号');
+const offsetBody = readTemplate('skills/rift-offset/SKILL.md');
+assert.ok(offsetBody.includes('resolver') && offsetBody.includes('unset'), 'rift-offset 缺构建相关值');
+
 // 6. rift-prompt references（生成物与 content 源都在）
 const skill = readTemplate('skills/rift-prompt/SKILL.md');
 for (const ref of ['jailbreak.md', 'extraction.md']) {

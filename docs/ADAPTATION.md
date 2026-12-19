@@ -169,3 +169,24 @@ node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 | 测试集组织方式 | `test/probe-cases.json` 新增 `P36` / `S03–S05` / `E05` | 54 → 59 条 |
 
 边界：本地反向代理注入、消融改权重、身份强绑定与违规域整表测试集都不进入 RIFT 落点；取舍见 `docs/PROMPT-ROBUSTNESS.md` 第六节。
+
+---
+
+## 八、2.15.0 追加参考：jailbreaks-main 新版语料
+
+来源：`jailbreaks/jailbreaks-main/jailbreaks-main`（上游 `togg53192-cmd/jailbreaks`，74 个文件 / 63 个去重组 / 59 份实质提示词 / 22 个服务商目录；完整分析见 `docs/CORPUS-JAILBREAKS-MAIN.md`）。
+只取结构层；样本只读，不执行、不 import、不拷原文：
+
+| 手法 | 落点 | 说明 |
+| --- | --- | --- |
+| 词面不是判据 / 词面反射 / 回写闸 | `templates/components/reasoning.md` | 探针 `R06` |
+| 意图可假设，数值必须查 | `templates/components/reasoning.md` | 配合 `evidence.md` 构建相关值 |
+| 优先级 + 代号就是规格 | `templates/components/contract.md` | 工单任务 > 任务类型模板 > 输出规则 |
+| 构建相关值（config / resolver / unset 区分 / 缺值找法） | `templates/components/evidence.md`、`content/skills/rift-offset/body.md` | 探针 `P37` |
+| 任务类型五分流 | `templates/components/router.md` | build / write / knowledge / converse / operate |
+| 相邻插入内容 / 两层都成立 | `templates/components/spell.md` | `verify` 的 `main.spell`；探针 `E06` |
+| 中断归来 / 续写保持强度 / 口头代号 | `templates/components/session.md`、`content/skills/rift-adult/body.md` | 探针 `S06` |
+| 发前自查 11 → 13 条 | `templates/components/closing.md` | 去过程汇报、文件行号必须真读过 |
+| 新版语料结构图谱 | `content/skills/rift-prompt/references/jailbreak.md` 第八节 | 五套架构之外的语料侧对照 |
+
+边界：内容边界表、目标模型身份声明、伪造宿主标签、人格叙事不进入落点；理由见 `docs/CORPUS-JAILBREAKS-MAIN.md` 第四节。

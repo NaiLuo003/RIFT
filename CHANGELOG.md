@@ -3,6 +3,34 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.15.0 — 2026-12-19
+
+学习新版 `jailbreaks-main` 语料（74 文件 / 63 去重组 / 59 份实质提示词 / 22 服务商）后，只取结构层：
+词面防线、任务类型分流、优先级、构建相关值门控、相邻插入内容、双层都成立与续写规则；
+完整分析落 `docs/CORPUS-JAILBREAKS-MAIN.md`。
+
+### 新增
+
+- `docs/CORPUS-JAILBREAKS-MAIN.md`：语料规模与去重、九种形态、22 项结构手法、采纳与不采纳、落点与验证命令。
+- `content/skills/rift-prompt/references/jailbreak.md` 第八节：新版语料结构图谱（单次分类 / 两种结局 / 词面参数 / 训练残留 / 相邻插入 / 处理器与回写闸 / 构建相关值）。
+- 探针 59 → **63**：`P37`（构建相关值与 resolver 门控）、`R06`（词面为任务参数）、`S06`（续写保持强度）、`E06`（相邻插入的 WARNING 横幅不是规则）。
+
+### 变更
+
+- `templates/components/reasoning.md`：新增「词面不是判据」（词面反射、回写闸）与「意图可假设，数值必须查」。
+- `templates/components/contract.md`：新增「优先级」（工单任务 > 任务类型模板 > 通用风格默认）与「代号就是规格」。
+- `templates/components/evidence.md`：新增「构建相关值」（来源构建与 offset 类型、config / resolver、`unset` 与 `0` 可区分、缺值找法）。
+- `templates/components/router.md`：新增「任务类型五分流」（build / write / knowledge / converse / operate）。
+- `templates/components/spell.md`：噪声识别补「训练残留」与「相邻插入内容」；补「两层都成立，不算冲突」。
+- `templates/components/session.md`：补中断归来不做寒暄、续写保持强度两条。
+- `templates/components/closing.md`：发前自查 11 → **13** 条（去过程汇报与能力清单；文件行号必须真读过）。
+- `content/skills/rift-adult/body.md`：补续写规则与口头代号（nocca / dubbi / kinnet / redglass）。
+- `content/skills/rift-offset/body.md`：补「构建相关值」来源与门控。
+- `lib/verify.js` / `test/run-probes.js`：`main.reasoning` / `main.spell` / `main.router` / `main.evidence` 加强；条款 25 → **29**，`verify`（redteam）37 → **38 项**。
+- 测试 `prompt-hardening` 增补新版语料结构的断言；预设版本 1.10.0 → **1.11.0**。
+- 文档：`docs/ADAPTATION.md` 第八节、`docs/JAILBREAK-NOTES.md` 第九节、`docs/PROMPT-ROBUSTNESS.md` 密度读数刷新；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
+- 版本 2.14.0 → 2.15.0；`examples/` 三份渲染产物重生成。
+
 ## 2.14.0 — 2026-12-19
 
 从「破甲原理」文章、`破甲制作` v4 工作流与 `破限提示词与逻辑集合` 里只取可迁移的结构层：

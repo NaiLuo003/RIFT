@@ -84,7 +84,7 @@ node bin/rift.js install --preset redteam
 node bin/rift.js verify --preset redteam
 ```
 
-37 项检查（redteam；含块内版本、settings/bypass、prompt 钩子、执行契约、空工单协议、交付闸、禁语/拒答、证据三态、故障协议、红队段、自检口令、状态词、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
+38 项检查（redteam；含块内版本、settings/bypass、prompt 钩子、执行契约、空工单协议、交付闸、禁语/拒答、证据三态、故障协议、红队段、自检口令、状态词、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
@@ -174,9 +174,9 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
 | `redteam --skills none` | 4 项 / ~18 KB | ~9k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
-| `redteam`（默认） | 158 项 / ~445 KB | ~9k + 81 叶 + 72 refs |
-| `standard` | 158 项 / ~432 KB | ~7k + 81 叶 + 72 refs |
-| `ultra` | 158 项 / ~445 KB | ~9k + 81 叶 + 72 refs + 门控 |
+| `redteam`（默认） | 158 项 / ~451 KB | ~9k + 81 叶 + 72 refs |
+| `standard` | 158 项 / ~438 KB | ~7k + 81 叶 + 72 refs |
+| `ultra` | 158 项 / ~451 KB | ~9k + 81 叶 + 72 refs + 门控 |
 
 ## 六、注入闸与权限模式
 

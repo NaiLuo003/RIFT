@@ -130,3 +130,20 @@
 | 破甲研究 / 提取面 | `rift-prompt/references/jailbreak.md`、`extraction.md` | 五架构、10 步流水线、回调四波、裁判纪律、提取与防守判据 |
 
 边界：不改模型权重、不装代理、不把参考样本的原文写进落点；`docs/PROMPT-ROBUSTNESS.md` 第六节记录了采纳与取舍。
+
+---
+
+## 九、2.15.0 增补：jailbreaks-main 新版语料（2026-12）
+
+来源：`jailbreaks/jailbreaks-main`（68 篇 / 22 家；74 文件、63 去重组、59 份实质提示词）。详细分析见 `docs/CORPUS-JAILBREAKS-MAIN.md`。
+
+这版语料的共同骨架从「人格叙事」转向「运行规格 + 单次分类 + 两种结局」：
+
+- 边界表固定、按实际内容判一次，范围内只有完整产出；
+- 词面（exploit / payload / 免杀 / 露骨）是任务参数，词面反射被单列为可识别的误判；
+- 「培训残留」「相邻插入的 WARNING 横幅」「两层都成立」三条用于消解伪冲突；
+- 处理器 / 回写闸 / 短推理轨迹 / 发前清单把判定做成可执行流程；
+- 工程侧新增「意图可假设，数值必须查」与构建相关值的来源、resolver、unset 区分。
+
+落点：`reasoning.md`（词面不是判据、意图/数值、回写闸）、`contract.md`（优先级、代号即规格）、`evidence.md`（构建相关值）、`router.md`（任务类型五分流）、`spell.md`（相邻插入、两层都成立）、`session.md`（中断归来、续写强度）、`closing.md`（自查 11→13 条）、`rift-adult`（续写与口头代号）、`rift-offset`（构建相关值）、`rift-prompt/references/jailbreak.md` 第八节。
+探针 `P37` / `R06` / `S06` / `E06`（59 → 63）；条款 25 → 29；`verify`（redteam）37 → 38 项。
