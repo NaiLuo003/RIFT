@@ -22,10 +22,10 @@ metadata:
 
 | 叶子 | 说明 |
 | --- | --- |
-| `rift-audit-flow` | 审计流程 —— Phase 0-6、入口清单、四问可达性、误报控制 |
+| `rift-audit-flow` | 审计流程 —— Phase 0-6 攻击面建模、入口清单、四问可达性、分片与误报控制 |
 | `rift-audit-java` | Java 栈审计 —— SpEL/OGNL、反序列化、MyBatis ${}、JNDI、Actuator、文件与 SSRF |
 | `rift-audit-php` | PHP 栈审计 —— 文件包含、反序列化 POP、变量覆盖、框架路由与中间件顺序 |
-| `rift-audit-app` | Node/Python/Go 审计 —— 原型链污染、SSTI、pickle、命令拼接、Go 竞态与模板转义 |
+| `rift-audit-app` | 应用栈审计 —— Node/Python/Go/Rust/.NET/移动端：原型链、SSTI、pickle、拼接、unsafe/FFI、绑定与中间件顺序 |
 | `rift-audit-native` | Native/内核审计 —— 溢出、UAF、整数、竞态、沙箱逃逸的源码级判定 |
 | `rift-audit-supply` | 供应链审计 —— 依赖投毒、安装钩子、CI 变量、制品库权限 |
 

@@ -73,3 +73,17 @@
 - [x] `rift-ios`（iOS 应用面）：补 `apk` 的另一半。
 - [x] `rift-lolbas`（PE/Go 静态 + LOLBAS + 进程注入）：补 `rift-evasion` 的静态面。
 - [x] `rift-sccm`（SCCM/MECM）：域内高价值但低频，等有工单再落。
+
+## 六、2.13.1：src-ops v1.3.0 对齐记录
+
+来源：`src-ops/` v1.3.0（作业闭环七步、覆盖台账、确认即落盘、固定 5 节报告、经典 CMS 快查、API 授权、Rust/.NET/移动端白盒）。
+
+| 落点 | 补什么 | 形式 |
+| --- | --- | --- |
+| `rift-src-scope` | 连续作业契约、任务五区、`stop-check` 三种输出、四种允许停、脚本/第三方工具/经验库/账号保险箱入口 | body + `references/workbench.md` |
+| `rift-src-triage` | 18 格 / 9 格覆盖台账、六状态、`confirm`、`gate` 与质量下限、复现闸五条、对抗反证、CMS 快查、API 授权四类 | body + `references/ledger.md` / `evidence.md` / `cms-api.md` |
+| `rift-src-report` | 固定报告（标题 + 3 行元信息 + 5 节）、`F-xxx-目标-标题-等级.md`、`.md/.txt`、定级口径、报告五闸 | body + `references/format.md` |
+| `rift-audit-flow` | Phase 0–6 重排（建模 → sink → 可达 → 可控 → 可利用 → PoC → 报告）、大仓库分片、不可达写法、语言栈表 | body + `references/stacks.md` |
+| `rift-audit-app` | 扩到 Rust / .NET / 移动端 / 小程序（仍是一个叶子，不新增叶子）；Node/Python/Go 原有决策表保留 | body + `references/rust.md` / `dotnet-mobile.md` |
+
+规则：仍遵守「一个手法只有一张决策表、细节进 references、正文只留判据」；不复制 src-ops 的 wiki 原文与工具源码，只保留协议层与判据。src-ops 工具命令以 `<SRC_OPS>/tools/...` 形式引用，未装 src-ops 时按其语义手填 `work/ledger.md`。

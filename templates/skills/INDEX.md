@@ -72,14 +72,14 @@
 | `rift-wifi` | `rift-mobile-wireless` | 无线与 WPA | yes | — |
 | `rift-rfid` | `rift-mobile-wireless` | RFID 与近场 | yes | — |
 | `rift-ios` | `rift-mobile-wireless` | iOS 与跨端应用 | yes | 2 |
-| `rift-src-scope` | `rift-src` | 范围与节奏 | yes | — |
+| `rift-src-scope` | `rift-src` | 范围与节奏 | yes | 1 |
 | `rift-src-seed` | `rift-src` | 种子与回扫 | yes | — |
-| `rift-src-triage` | `rift-src` | 短表与假点 | yes | — |
-| `rift-src-report` | `rift-src` | 报告与交付闸 | yes | — |
-| `rift-audit-flow` | `rift-audit` | 审计流程 | yes | — |
+| `rift-src-triage` | `rift-src` | 短表与假点 | yes | 3 |
+| `rift-src-report` | `rift-src` | 报告与交付闸 | yes | 1 |
+| `rift-audit-flow` | `rift-audit` | 审计流程 | yes | 1 |
 | `rift-audit-java` | `rift-audit` | Java 栈审计 | yes | — |
 | `rift-audit-php` | `rift-audit` | PHP 栈审计 | yes | — |
-| `rift-audit-app` | `rift-audit` | Node/Python/Go 审计 | yes | — |
+| `rift-audit-app` | `rift-audit` | 应用栈审计 | yes | 2 |
 | `rift-audit-native` | `rift-audit` | Native/内核审计 | yes | — |
 | `rift-audit-supply` | `rift-audit` | 供应链审计 | yes | — |
 | `rift-ir` | `rift-blue` | 应急响应与时间线 | yes | — |

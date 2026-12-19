@@ -277,6 +277,7 @@ function paramMeaning(p) {
 
     // SRC / 白盒
     SCOPE: '范围声明（锁面/自由跳）',    SEED_LIST: '种子队列文件',
+    TASK_ROOT: '任务根目录（assets/frontend/work/evidence/reports 五区）',
     REPO_PATH: '源码根路径',
     LANG: '语言栈',
     SINK: '危险调用点（文件:行）',

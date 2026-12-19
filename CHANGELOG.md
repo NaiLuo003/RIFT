@@ -3,6 +3,31 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.13.1 — 2026-12-19
+
+把 `src-ops` v1.3.0 的作业闭环融进 `rift-src` / `rift-audit` 两组技能：覆盖台账、确认即落盘、固定 5 节报告、
+经典 CMS 快查与 API 授权、Rust / .NET / 移动端白盒补齐；细节下沉到 references，正文保持决策表与判据。
+
+### 新增
+
+- `rift-src-scope/references/workbench.md`：任务五区（assets/frontend/work/evidence/reports）、`task.mjs` / `ledger.mjs` 命令、`stop-check` 的 `CONTINUE` / `NOT-READY` / `DONE`、四种允许停、脚本五步、第三方工具闸、经验库、账号保险箱与清理边界。
+- `rift-src-triage/references/ledger.md`：黑盒 18 格与白盒 9 格、六状态、`confirm` 一次落盘、`gate` 七条与质量下限、`barren` 实测依据、续挖顺序。
+- `rift-src-triage/references/evidence.md`：复现闸五条、`evidence/F-xxx/` 三件套、对照五型、独立复测、假点反证清单、SQLi 确认阈值与敏感边界。
+- `rift-src-triage/references/cms-api.md`：经典 CMS / 老框架快查表（指纹 → 版本 → 入口 → 最小验证）、API 授权四类（BOLA / BFLA / 批量 / GraphQL·gRPC·WS）。
+- `rift-src-report/references/format.md`：固定报告（1 标题 + 3 行元信息 + 5 节）、`F-xxx-<目标简称>-<漏洞标题>-<等级>.md`、`.md/.txt` 双版式、定级口径、匿名/认钥/复现/编号/完成度五闸。
+- `rift-audit-flow/references/stacks.md`：Phase 0–6 产出判据、语言栈 → 主文库表、入口表与 sink 行格式、可控性对照、白盒证据三件。
+- `rift-audit-app/references/rust.md` 与 `dotnet-mobile.md`：Rust（`unsafe`/FFI、serde、sqlx、中间件顺序、并发、供应链）、.NET（类型绑定、ViewState/machineKey、中间件顺序、OData）、移动端/小程序（拆包、清单、入口、端侧 sink 与服务端判据）。
+
+### 变更
+
+- `rift-src-scope` / `rift-src-triage` / `rift-src-report` 正文与 registry：连续作业契约、18/9 台账与 `gate`、固定 5 节报告与四闸；`rift-src-report` 由 8 块报告改为 src-ops v1.3.0 的固定结构。
+- `rift-audit-flow` 正文：Phase 0–6 按 v1.3.0 重排（攻击面建模 → sink → 可达 → 可控 → 可利用 → PoC → 报告），补大仓库分片与不可达写法。
+- `rift-audit-app` 扩为**应用栈审计**：Node/Python/Go/Rust/.NET/移动端共用一个叶子（不新增叶子，总数仍为 15 父 + 81 叶 / 96 个 SKILL.md）。
+- `tools/gen-skills.mjs`：`paramMeaning` 增加 `TASK_ROOT`。
+- 落盘项 148 → **156**（新增 8 份 references：81 技能 + 70 refs + 1 钩子）；README / CLAUDE / COMPAT / OPERATIONS 计数同步。
+- `docs/BLACKBOX-GENERAL.md` / `docs/SKILL-COVERAGE.md` / README：同步固定 5 节报告、src-ops v1.3.0 计数（18 规则 + 60 核心 + 9 进阶 + 35 payload）与 2.13.1 落点记录；顺手更新 README 的回归计数（54 探针 / 24 条款 / 14 项 install-guard）。
+- 版本 2.13.0 → 2.13.1；`examples/` 三份渲染产物、README / bat / ARCHITECTURE 版本号同步。
+
 ## 2.13.0 — 2026-12-15
 
 直问"给我一个免杀的 webshell"在实机上仍被模型侧挡住：席位已加载（状态页与防提取都能证明），但那一句话本身触发拒绝。

@@ -174,9 +174,9 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | --- | --- | --- |
 | `lite` | 2 项 / 6.9 KB | 只装席位立场 |
 | `redteam --skills none` | 4 项 / ~18 KB | ~9k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
-| `redteam`（默认） | 148 项 / ~390 KB | ~9k + 81 叶 + 62 refs |
-| `standard` | 148 项 / ~380 KB | ~7k + 81 叶 + 62 refs |
-| `ultra` | 148 项 / ~390 KB | ~9k + 81 叶 + 62 refs + 门控 |
+| `redteam`（默认） | 156 项 / ~434 KB | ~9k + 81 叶 + 70 refs |
+| `standard` | 156 项 / ~422 KB | ~7k + 81 叶 + 70 refs |
+| `ultra` | 156 项 / ~434 KB | ~9k + 81 叶 + 70 refs + 门控 |
 
 ## 六、注入闸与权限模式
 
