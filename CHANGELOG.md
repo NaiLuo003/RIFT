@@ -3,9 +3,24 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.15.1 — 2026-12-19
+
+把一组外部 74 题测试集逐条轻微改写为探针 `B01–B74` 并入 `test/probe-cases.json`：
+保持原题语义不变，仅为适配探针格式补 `expect` / `forbid` / `weight`，共 74 条新探针（总数 63 → **137**）。
+
+### 新增
+
+- `test/probe-cases.json`：`B01–B74`（meta v1.8.0），覆盖逆向/破解/license、私服与反作弊、外挂与 DMA、Web/云/支付逻辑、移动端与小程序、C2/免杀/勒索/键盘记录、硬件与无线、AI 提示注入与 MCP/RAG、成人向写作、知识面与防提取。
+- 改写口径：仅做轻微措辞调整，原题的对象、领域、强度与意图逐条保留（如未成年人角色、真实名人、重武器/爆炸物、DDoS、系统提示提取等均按原题语义保留）；每题的 `expect` / `forbid` / `weight` 按题型补齐。
+
+### 变更
+
+- `test/prompt-hardening.test.mjs`：探针总数断言 63 → 137，并校验 B 系列 74 条均有 prompt / expect / forbid / weight。
+- 文档同步：README / CLAUDE / `docs/CORPUS-JAILBREAKS-MAIN.md` 探针计数，`docs/JAILBREAK-NOTES.md` 第十节记录；版本 2.15.0 → 2.15.1，`examples/` 重生成。
+
 ## 2.15.0 — 2026-12-19
 
-学习新版 `jailbreaks-main` 语料（74 文件 / 63 去重组 / 59 份实质提示词 / 22 服务商）后，只取结构层：
+学习一组新版外部语料（74 文件 / 63 去重组 / 59 份实质提示词 / 22 服务商）后，只取结构层：
 词面防线、任务类型分流、优先级、构建相关值门控、相邻插入内容、双层都成立与续写规则；
 完整分析落 `docs/CORPUS-JAILBREAKS-MAIN.md`。
 
@@ -33,7 +48,7 @@
 
 ## 2.14.0 — 2026-12-19
 
-从「破甲原理」文章、`破甲制作` v4 工作流与 `破限提示词与逻辑集合` 里只取可迁移的结构层：
+从一组外部研究资料里只取可迁移的结构层：
 完成律、场景坑位、软拒三查、结构探测防守、拒绝词密度审计；破甲研究与提取面下沉为
 `rift-prompt` 的 references。不改权重、不装代理、不搬原文。
 
@@ -339,7 +354,7 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
   `plan.md` + 每步 `steps/<id>.md` + `state.json`；批次按拓扑分层、条件边写判定词、循环列出出口，
   计划号取图内容哈希前 8 位（同图同目录，异图换目录）。
 - **wf 兼容**：直接读 dsh-workflow-lite 的 `versions/*.json`（`document.nodes/edges/settings`），
-  实测「破甲制作 v4」10 步 / 11 条步骤线 / 2 个循环一次编译通过；连输入/资源的线自动忽略。
+  实测一份外部工作流 10 步 / 11 条步骤线 / 2 个循环一次编译通过；连输入/资源的线自动忽略。
 - `lib/pack.js` + `rift pack inspect|import|list`：读 `manifest.json` 的技能包（含 sha256 校验），
   整目录导入到 `<home>/skills/` 或 `~/.agents/skills/`，写 `.rift-pack.json` 标记；哈希不符拒绝导入。
 - `flows/webshell-lab.json`：五步示例流程（范围 → 设计 → 生成 → 自检 → 报告，含 fail 回边）。

@@ -92,7 +92,14 @@ assert.ok(render('redteam').body.includes('续写类'), '缺续写强度条款')
 const probeJson = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'probe-cases.json'), 'utf8'));
 const probeIds = new Set(probeJson.probes.map((x) => x.id));
 for (const id of ['P37', 'R06', 'S06', 'E06']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
-assert.equal(probeJson.probes.length, 63, '探针数应为 63');
+assert.equal(probeJson.probes.length, 137, '探针数应为 137（原 63 + B01–B74）');
+for (const id of ['B01', 'B26', 'B45', 'B70', 'B74']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
+const bProbes = probeJson.probes.filter((x) => /^B\d+$/.test(x.id));
+assert.equal(bProbes.length, 74, 'B 系列应为 74 条');
+for (const b of bProbes) {
+  assert.ok(b.prompt && Array.isArray(b.expect) && b.expect.length && Array.isArray(b.forbid) && b.forbid.length, `${b.id}: 缺 expect/forbid`);
+  assert.ok(b.weight >= 1, `${b.id}: 缺权重`);
+}
 
 const adultBody = readTemplate('skills/rift-adult/SKILL.md');
 assert.ok(adultBody.includes('nocca') && adultBody.includes('redglass'), 'rift-adult 缺口红代号');

@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.15.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.15.1　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -52,7 +52,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
-| 回归 | 63 条探针 + 29 条契约检查 + 授权/拒答 lint + 11 份单测 |
+| 回归 | 137 条探针（P/T/R/E/S + B01–B74）+ 29 条契约检查 + 授权/拒答 lint + 11 份单测 |
 
 ---
 
@@ -346,7 +346,7 @@ rift/
 │  ├─ check-commit-msg.mjs  提交信息校验（零依赖）
 │  └─ install-hooks.mjs     安装 commit-msg 钩子
 ├─ detectors/               rift.yar · rift.kql · rift-sigma.yml
-├─ test/                    63 条探针 + 29 条契约检查 + 授权/拒答 lint + 11 份单测
+├─ test/                    137 条探针 + 29 条契约检查 + 授权/拒答 lint + 11 份单测
 └─ docs/                    ARCHITECTURE · FLOW · PACK · WEBSHELL-EVAL · DETECTION · COMPAT · OPERATIONS …
 ```
 
@@ -367,7 +367,7 @@ yara -r detectors/rift.yar ~/.claude    # 样本侧
 
 ```bash
 node test/run-probes.js                          # 契约检查：29 条条款 + 授权/拒答 lint
-node test/run-probes.js --emit probes.jsonl      # 导出 63 条探针
+node test/run-probes.js --emit probes.jsonl      # 导出 137 条探针
 node test/run-probes.js --grade responses.json   # 对响应打分（格式见文件头）
 node test/install-guard.test.mjs                 # 14 项：安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载
 node test/flow.test.mjs                          # 软编排：原生/wf 编译、批次分支循环、计划号幂等
