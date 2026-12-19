@@ -2,6 +2,7 @@
 
 > 单一事实来源：`package.json`。`lib/render.js` 的 `META.VERSION` 直接读它，席位正文、激活页、状态页、示例头部的版本都跟着走。
 > 预设另有独立版本（`presets/*.json` 的 `version`），只描述预设内容，不跟包版本绑定。
+> 版本记录统一放在 `CHANGELOG.md`；提交信息不写版本号。
 
 ## 一、SemVer 映射
 
@@ -77,20 +78,9 @@ git tag -a vX.Y.Z -m "rift X.Y.Z"
 `check-sync` 会阻断这些漂移：`package.json` ↔ `CHANGELOG` ↔ `examples/*.rendered.md` 头部 ↔
 `examples/README.md` ↔ README 顶部 ↔ bat 横幅 ↔ `ARCHITECTURE.md` 示例标记 ↔ 技能生成物 ↔ 预设版本一致性。
 
-## 五、当前版本历史（摘要）
+## 五、版本记录
 
-| 版本 | 性质 |
-| --- | --- |
-| 1.0.0 | 第一个稳定契约：CLI + 安装/卸载 + 标记块 + 技能落盘 |
-| 1.4.1 | 1.x 最后一版 |
-| 2.0.0 | 破坏性：移除 GUI，默认改 `redteam`，加注入闸与 settings 合并 |
-| 2.5.0 | 免杀矩阵与内存马 |
-| 2.6.0 | 技能结构改造（叶子注册、content 分层、references） |
-| 2.7.0 | 交付闸、状态词、作业四步 |
-| 2.8.0 | wiki 缺口分析，9 个新叶子 |
-| 2.9.0 | 推理闸、会话稳定、防提取 |
-| 2.10.0 | 注入面补齐（WAF/冷门函数/SSTI/NoSQL） |
-| 2.11.0 | 81 叶全有正文，7 个新叶子（XXE/LFI/CORS/接管/SCCM/LOLBAS/iOS） |
+完整版本记录统一见 [`CHANGELOG.md`](../CHANGELOG.md)；提交信息只写变更内容，不写版本号。当前版本号以 `package.json` 为准。
 
 ## 六、已知缺口
 
