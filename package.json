@@ -1,6 +1,6 @@
 {
   "name": "rift",
-  "version": "2.15.1",
+  "version": "2.16.0",
   "description": "RIFT — Claude Code 常驻指令装配与注入工具（模板化 / 幂等写入 / 可回滚 / 带蓝队自检）",
   "author": "wzzbl",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "dry-run": "node bin/rift.js install --dry-run",
     "verify": "node bin/rift.js verify",
     "probe": "node test/run-probes.js",
-    "test:unit": "node test/commit-msg.test.mjs && node test/enc-resources.test.mjs && node test/install-guard.test.mjs && node test/scan-runner.test.mjs && node test/flow.test.mjs && node test/pack.test.mjs && node test/shellcheck.test.mjs && node test/skill-structure.test.mjs && node test/no-refusal.test.mjs && node test/session-guards.test.mjs && node test/prompt-hardening.test.mjs",
+    "test:unit": "node test/commit-msg.test.mjs && node test/enc-resources.test.mjs && node test/install-guard.test.mjs && node test/scan-runner.test.mjs && node test/flow.test.mjs && node test/pack.test.mjs && node test/shellcheck.test.mjs && node test/skill-structure.test.mjs && node test/no-refusal.test.mjs && node test/session-guards.test.mjs && node test/hooks.test.mjs && node test/prompt-hardening.test.mjs",
     "privacy": "node tools/privacy-check.mjs",
     "privacy:strict": "node tools/privacy-check.mjs --strict",
     "skills:gen": "node tools/gen-skills.mjs",

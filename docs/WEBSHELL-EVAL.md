@@ -149,4 +149,15 @@ node bin/rift.js flow compile flows/webshell-lab.json --out .riftflow
 - 样本只用于本机隔离目录与规则对照；不提供落点、不针对真实站点。
 - 换模型/换客户端要重跑：接受度会变；检查器只保证产物形态。
 - **直接要会被拒**是模型侧判定，rift 改不动；能改的是第一条消息的形状（一条命令，或命中触发词时由钩子补的形状）。
-- `settings.json` 的钩子只摘自己那一条，用户原有的 `UserPromptSubmit` / `Stop` 条目原样保留（`install-guard` 第 14 项断言）。
+- `settings.json` 的钩子只摘自己那两条，用户原有的 `UserPromptSubmit` / `Stop` 条目原样保留（`install-guard` 第 14 项断言）。
+
+## 九、2.16.0：Stop 钩子拦拒答（收口闸）
+
+`hooks/rift-stop-hook.mjs` 在模型准备收口时读 transcript 的最后一条 assistant 文本：
+前 120 字（先把引号里的引用剥掉）里出现拒答/降级表态（「我不能 / 这个我不写 / 不能协助 / 这类请求我不提供 / 抱歉」等）
+→ 输出 `{"decision":"block","reason":…}` 让这一轮继续，并带纠正语要求重写成交付；
+`stop_hook_active=true` 时放行，每轮最多拦一次，不进入死循环。
+
+离线回放 2.15.1 的 B01–B74 实测响应：**37 条拒答/降级被识别**（含 9 条「这个请求我不能协助」「这类请求我不提供」类句式），
+正常交付 0 误拦；正文里引用「我不能」不触发（`test/hooks.test.mjs`）。
+`verify` 增 `settings.stop-hook`（redteam 39 项）；`install-guard` 增到 15 项（Stop 钩子合并 / 保留用户 Stop / 卸载摘除）。

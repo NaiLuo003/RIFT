@@ -27,7 +27,8 @@ const argv = process.argv.slice(2);
 const asJson = argv.includes('--json');
 const strict = argv.includes('--strict');
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'backups']);
+// 本地运行产物（均已在 .gitignore，不进仓库；实机评测的原始响应会带真实路径/域名）
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'backups', '.tmp', 'results', 'snapshot', 'dist']);
 const TARGET_EXT = /\.(md|mjs|js|cjs|json|bat|txt|ya?ml|yar|kql|toml)$/i;
 
 /** 公开署名文件：出现作者名不算泄露 */

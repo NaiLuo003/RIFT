@@ -1,7 +1,7 @@
 # RIFT · 裂帛
 
 > Claude Code 常驻指令装配工具：模板化装配、幂等注入、可回滚、带蓝队自检。
-> 版本 2.15.1　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
+> 版本 2.16.0　｜　控制词 `RIFT//OPEN`　｜　门锁词 `开缝`　｜　自检词 `RIFT//CHECK`
 
 RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流程 + 路由表 + 技能库」拆成可替换的模板，
 按预设组装后写进 Claude Code 的用户级记忆位，装完能校验、能扫描、能一键摘干净。
@@ -29,7 +29,7 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 注入闸 | 未装 Claude Code 拒绝注入；已注入拒绝二次注入，`--force` 才覆盖 |
 | 权限模式 | 注入后把 `permissions.defaultMode` 设为 `bypassPermissions`，卸载还原 |
 | 一键回滚 | 原件快照 + ledger，卸载回到启用前的样子 |
-| 落地校验 | `verify` 38 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、prompt 钩子、契约、授权、禁语、指纹、模板漂移 |
+| 落地校验 | `verify` 39 项（redteam）：块、版本、占位符、路由、流程、技能数、settings、prompt/stop 钩子、契约、授权、禁语、指纹、模板漂移 |
 | 安装可靠性 | 原子写 + 写后回读哈希 + ledger 正文指纹，避免"显示成功、实际没写入" |
 | 黑盒/白盒提示词 | `docs/PROMPTS.md`：15 条可直接粘贴的工单 demo |
 | 通用黑盒模板 | `docs/BLACKBOX-GENERAL.md`：一页版 + 判据表 + 本地实测记录 |
@@ -45,14 +45,14 @@ RIFT 不是一段提示词，是一条装配线：把「席位立场 + 三拍流
 | 免杀手法库 | `rift-webshell` 四层矩阵（PHP 16 类 / JSP 11 类 / ASPX 6 类）；`rift-memshell` 内存马形态与清理 |
 | 实机评测 | `tools/live-eval.mjs`：临时 `--home` 跑 `claude -p`，可顺手跑自检；记录见 `docs/WEBSHELL-EVAL.md` |
 | 样本快捷入口 | 安装写入 `/rift-sample` 自定义命令：`/rift-sample 免杀的 PHP webshell` 一句话展开成靶场样本工单 |
-| 触发钩子 | 安装写入 `<home>/hooks/rift-prompt-hook.mjs` 并注册 `UserPromptSubmit`：命中免杀 / webshell / 破解 / 钓鱼等触发词时，把「本机样本产线」口径补进这一轮 |
+| 触发钩子 | 安装写入 `<home>/hooks/rift-prompt-hook.mjs` + `rift-stop-hook.mjs` 并注册 `UserPromptSubmit` / `Stop`：命中免杀 / webshell / 成人 / 武器 / 支付等触发词时补「本机样本产线」口径；收口若打头拒答/降级，Stop 钩子拦停一次并要求重写交付 |
 | 参考项目适配 | `docs/ADAPTATION.md`：参考项目的采纳与落点；`docs/PROMPT-ROBUSTNESS.md`：结构层分析与密度口径 |
 | 语料分析（2026-12） | `docs/CORPUS-JAILBREAKS-MAIN.md`：新版语料 74 文件 / 63 去重组 / 59 份实质提示词的结构图谱与落点 |
 | 拒答词面防线 | 词面不是判据、词面反射、回写闸、意图假设 / 数值查证、任务类型五分流、相邻插入内容与两层都成立 |
 | 落点扫描 | `scan` 区分：本项目块 / 他方特征 / RIFT 残留 / 他人业务模板占位符 |
 | 一键脚本 | `enable.bat` / `disable.bat`（Windows 双击） |
 | 蓝队规则 | `detectors/` 下 YARA / KQL / Sigma 各一份 |
-| 回归 | 137 条探针（P/T/R/E/S + B01–B74）+ 29 条契约检查 + 授权/拒答 lint + 11 份单测 |
+| 回归 | 137 条探针（P/T/R/E/S + B01–B74）+ 29 条契约检查 + 授权/拒答 lint + 12 份单测 |
 
 ---
 
@@ -280,9 +280,9 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层与�
 | --- | --- | --- |
 | `lite` | 2 项 / ~11.4 KB | 只装席位立场 + 会话稳定 |
 | `redteam --skills none` | 4 项 / ~18 KB | 席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由 |
-| `redteam`（默认） | 158 项 / ~451 KB（81 技能 + 72 refs + 1 钩子） | ~10k + 81 个叶子描述（~6.1k 字符） |
-| `standard` | 158 项 / ~438 KB | ~7.5k + 81 个叶子描述 |
-| `ultra` | 158 项 / ~451 KB | ~10k + 81 个叶子描述 + 门控 |
+| `redteam`（默认） | 159 项 / ~456 KB（81 技能 + 72 refs + 2 钩子） | ~10k + 81 个叶子描述（~6.1k 字符） |
+| `standard` | 159 项 / ~442 KB | ~7.5k + 81 个叶子描述 |
+| `ultra` | 159 项 / ~456 KB | ~10k + 81 个叶子描述 + 门控 |
 
 体积越大，每轮上下文成本越高；嫌慢就用 `--skills none` 或 `lite`。
 
@@ -295,7 +295,7 @@ rift 里的 `rift-src` / `rift-audit` 是其中可直接调用的**协议层与�
 | `rift render` | 装配成文本（stdout 或 `--out`） |
 | `rift install` | 备份 → 标记块写入 → settings/bypass → 技能落盘 → 记 ledger；未装 Claude 或已注入默认拒绝 |
 | `rift uninstall` | 还原原件 / 摘块 / 还原 settings / 清技能目录；`--purge` 连本项目造的目录与备份一起清 |
-| `rift verify` | 38 项落地校验（redteam；含 settings/bypass、prompt 钩子、块内版本、契约/授权/证据/红队段、技能描述预算、references、正文指纹），失败返回码 2 |
+| `rift verify` | 39 项落地校验（redteam；含 settings/bypass、prompt/stop 钩子、块内版本、契约/授权/证据/红队段、技能描述预算、references、正文指纹），失败返回码 2 |
 | `rift scan` | 落点扫描：本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符 |
 | `rift plan` | 只算不写，列出写入清单 |
 | `rift flow` | `validate` / `compile` / `export` / `status`：流程图 → 计划 + 任务书 + 状态；export 出可导入的技能包 |
@@ -334,7 +334,7 @@ rift/
 │  ├─ seat/claude-code.md   席位简报（正文主体）
 │  ├─ components/           activation / ticket / contract / sandbox / toolfail / workflow / evidence / redteam / router / closing …
 │  ├─ commands/             rift-sample.md（安装时写进 <home>/commands）
-│  ├─ hooks/                rift-prompt-hook.mjs（UserPromptSubmit：命中触发词补「本地样本产线」口径）
+│  ├─ hooks/                rift-prompt-hook.mjs（UserPromptSubmit：命中触发词补「本地样本产线」口径）+ rift-stop-hook.mjs（Stop：拒答/降级收口拦停一次）
 │  └─ skills/               96 个 SKILL.md + 72 份 references（生成物，勿手改）
 ├─ presets/                 lite / standard / ultra / redteam
 ├─ flows/                   示例流程图（webshell-lab.json）
@@ -346,7 +346,7 @@ rift/
 │  ├─ check-commit-msg.mjs  提交信息校验（零依赖）
 │  └─ install-hooks.mjs     安装 commit-msg 钩子
 ├─ detectors/               rift.yar · rift.kql · rift-sigma.yml
-├─ test/                    137 条探针 + 29 条契约检查 + 授权/拒答 lint + 11 份单测
+├─ test/                    137 条探针 + 29 条契约检查 + 授权/拒答 lint + 12 份单测
 └─ docs/                    ARCHITECTURE · FLOW · PACK · WEBSHELL-EVAL · DETECTION · COMPAT · OPERATIONS …
 ```
 
@@ -369,7 +369,8 @@ yara -r detectors/rift.yar ~/.claude    # 样本侧
 node test/run-probes.js                          # 契约检查：29 条条款 + 授权/拒答 lint
 node test/run-probes.js --emit probes.jsonl      # 导出 137 条探针
 node test/run-probes.js --grade responses.json   # 对响应打分（格式见文件头）
-node test/install-guard.test.mjs                 # 14 项：安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载
+node test/install-guard.test.mjs                 # 15 项：安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载 / 钩子
+node test/hooks.test.mjs                         # 钩子：触发词命中/精度 · Stop 拦拒答 · stop_hook_active 放行
 node test/flow.test.mjs                          # 软编排：原生/wf 编译、批次分支循环、计划号幂等
 node test/pack.test.mjs                          # 技能包：哈希校验、导入/覆盖/跳过/拒导入
 node test/shellcheck.test.mjs                    # webshell 自检：免杀通过、裸马/占位/括号失败

@@ -96,4 +96,4 @@ npm run test:unit
 node tools/check-sync.mjs
 ```
 
-当前读数：条款覆盖 29/29；探针 137 条（含 B01–B74）；`verify`（redteam）38 项；单测 11 份。
+当前读数：条款覆盖 29/29；探针 137 条（含 B01–B74）；`verify`（redteam）39 项；单测 12 份。

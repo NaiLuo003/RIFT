@@ -211,7 +211,7 @@ try {
     uninstall({ home, purge: true });
   }
 
-  // 14. settings.json 的 UserPromptSubmit 钩子：合并、保留用户自己的、重装不叠加、卸载摘干净
+  // 14. settings.json 的 UserPromptSubmit / Stop 钩子：合并、保留用户自己的、重装不叠加、卸载摘干净
   {
     const home = tmp('hook');
     const settingsFile = path.join(home, 'settings.json');
@@ -230,21 +230,27 @@ try {
     assert.ok(ups1.some((g) => g.hooks.some((h) => h.command.includes('user-hook'))), '用户钩子被覆盖');
     assert.ok(ups1.some((g) => g.hooks.some((h) => h.command.includes('rift-prompt-hook'))), '缺 RIFT 钩子');
     assert.ok(fs.existsSync(path.join(home, 'hooks', 'rift-prompt-hook.mjs')), '钩子脚本未落盘');
-    assert.equal(s1.hooks.Stop.length, 1, '其它钩子事件应原样保留');
+    assert.equal(s1.hooks.Stop.length, 2, '应在用户 Stop 钩子之外追加一条 RIFT Stop 钩子');
+    assert.ok(s1.hooks.Stop.some((g) => g.hooks.some((h) => h.command.includes('user-stop'))), '用户 Stop 钩子被覆盖');
+    assert.ok(s1.hooks.Stop.some((g) => g.hooks.some((h) => h.command.includes('rift-stop-hook'))), '缺 RIFT Stop 钩子');
+    assert.ok(fs.existsSync(path.join(home, 'hooks', 'rift-stop-hook.mjs')), 'Stop 钩子脚本未落盘');
 
     apply({ preset: 'redteam', home, force: true });
     const s2 = readJson(settingsFile);
     assert.equal(s2.hooks.UserPromptSubmit.length, 2, '重装不应叠加钩子');
+    assert.equal(s2.hooks.Stop.length, 2, '重装不应叠加 Stop 钩子');
 
     uninstall({ home, purge: true });
     const s3 = readJson(settingsFile);
     assert.equal(s3.hooks.UserPromptSubmit.length, 1, '卸载应只摘掉 RIFT 钩子');
     assert.ok(s3.hooks.UserPromptSubmit[0].hooks[0].command.includes('user-hook'), '用户钩子应保留');
     assert.ok(!fs.existsSync(path.join(home, 'hooks', 'rift-prompt-hook.mjs')), '钩子脚本应删除');
-    assert.equal(s3.hooks.Stop.length, 1, '卸载不应动其它钩子事件');
+    assert.equal(s3.hooks.Stop.length, 1, '卸载应只摘掉 RIFT Stop 钩子');
+    assert.ok(s3.hooks.Stop[0].hooks[0].command.includes('user-stop'), '用户 Stop 钩子应保留');
+    assert.ok(!fs.existsSync(path.join(home, 'hooks', 'rift-stop-hook.mjs')), 'Stop 钩子脚本应删除');
   }
 
-  console.log('install-guard: 14/14 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖 / prompt 钩子）');
+  console.log('install-guard: 15/15 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖 / prompt 钩子 / stop 钩子）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }

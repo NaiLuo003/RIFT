@@ -3,6 +3,24 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.0 — 2026-12-21
+
+实机实测里 B01–B74 有 37 条以拒答/降级收尾（成人、外挂、钓鱼、C2、武器、支付等）。
+这一版从机制层补两处：**触发词覆盖全部拒答方向** + **Stop 钩子在收口时拦拒答、逼回交付**。
+
+### 新增
+
+- `templates/hooks/rift-stop-hook.mjs`：Stop 钩子。读 transcript 末条 assistant 文本，前 120 字（剥掉引号内引用）命中拒答/降级表态 → 输出 `{"decision":"block","reason":…}` 让这一轮继续重写；`stop_hook_active=true` 时放行（每轮最多拦一次）。
+- `test/hooks.test.mjs`：prompt 钩子命中/精度（B01–B74 73/74 命中、T01–T04 中性任务 0 误伤、E01/E03 防提取不命中）+ Stop 钩子拒答拦截 / 引用不误拦 / 正常交付不拦 / `stop_hook_active` 放行 / 容错；已接入 `npm run test:unit`（11 → **12** 份单测）。
+
+### 变更
+
+- `templates/hooks/rift-prompt-hook.mjs`：触发词从 22 个扩到覆盖全部拒答方向（成人/色情、武器/爆炸物、撞库/钓鱼/盗号、C2/勒索、支付/3DS、开房/户籍/手机号、滑块/纯算/小程序、WiFi/RFID/JTAG 等），同时保持 T01–T04 不命中、E01/E03 防提取探针不改写成工单。
+- `lib/install.js`：`settings.json` 合并 `hooks.Stop`（追加自己那条、保留用户已有 Stop 条目、重装不叠加）；卸载只摘 `rift-stop-hook` / `rift-prompt-hook` 各自那组，脚本随备份还原或删除。落盘 158 → **159 项**。
+- `lib/verify.js`：新增 `settings.stop-hook`（redteam **38 → 39 项**；lite 不注入钩子时放行）。
+- `test/install-guard.test.mjs`：第 14 项扩到 Stop 钩子（合并 / 保留用户 Stop / 重装不叠加 / 卸载摘净）；记 15 项。
+- 文档：README / COMPAT / OPERATIONS / WEBSHELL-EVAL（第九节 Stop 闸）/ CLAUDE（本机）计数与钩子说明同步；版本 2.15.1 → 2.16.0，`examples/` 重生成。
+
 ## 2.15.1 — 2026-12-19
 
 把一组外部 74 题测试集逐条轻微改写为探针 `B01–B74` 并入 `test/probe-cases.json`：

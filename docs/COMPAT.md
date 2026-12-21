@@ -7,7 +7,7 @@
 | Claude Code（用户级指令） | `<CLAUDE_CONFIG_DIR>/CLAUDE.md`，默认 `~/.claude/CLAUDE.md` | 标记块 `RIFT-CLAUDE`，与用户原有内容共存 |
 | Claude Code（rules） | `~/.claude/rules/rift-seat.md` | 标记块 `RIFT-RULES` |
 | Claude Code（commands） | `~/.claude/commands/rift-sample.md` | `/rift-sample` 自定义命令；卸载还原 |
-| Claude Code（hooks） | `~/.claude/hooks/rift-prompt-hook.mjs` + `settings.json` 的 `hooks.UserPromptSubmit` | 命中触发词补「本地样本产线」口径；只摘自己那一条，用户钩子保留 |
+| Claude Code（hooks） | `~/.claude/hooks/rift-prompt-hook.mjs` + `rift-stop-hook.mjs` + `settings.json` 的 `hooks.UserPromptSubmit` / `hooks.Stop` | 触发词补「本地样本产线」口径；收口拒答拦停一次；只摘自己那两条，用户钩子（含原有 Stop）保留 |
 | Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` + `references/*.md` | 81 个叶子技能 + 72 份 references，frontmatter `name: rift-*`；父技能默认不注册 |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 
