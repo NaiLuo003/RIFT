@@ -64,7 +64,7 @@ comm -13 old_hosts.txt new_hosts.txt
 | 占位符 | 含义 |
 | --- | --- |
 | `SEED_LIST` | 种子队列文件 |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `RESULT_DIR` | 结果目录 |
 
 ## 协同

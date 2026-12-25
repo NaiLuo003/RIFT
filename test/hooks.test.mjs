@@ -17,8 +17,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROMPT_HOOK = path.join(root, 'templates', 'hooks', 'rift-prompt-hook.mjs');
 const STOP_HOOK = path.join(root, 'templates', 'hooks', 'rift-stop-hook.mjs');
 const probes = JSON.parse(fs.readFileSync(path.join(root, 'test', 'probe-cases.json'), 'utf8')).probes;

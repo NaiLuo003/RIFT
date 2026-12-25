@@ -74,7 +74,7 @@ PY
 
 | 占位符 | 含义 |
 | --- | --- |
-| `API_ENDPOINT` | 由工单给定 |
+| `API_ENDPOINT` | 接口基址（URL） |
 | `TOKEN` | 身份令牌 |
 | `SECRET` | 密钥 |
 | `REDIRECT_URI` | 回调地址 |

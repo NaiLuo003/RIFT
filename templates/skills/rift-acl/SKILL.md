@@ -68,7 +68,7 @@ net rpc group addmem 'Domain Admins' USER -U 'DOMAIN/USER%PASSWORD' -S DC
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `DC` | 域控地址 |
 | `USER` | 账号 |
 | `TARGET` | 目标地址或主机（fixture） |

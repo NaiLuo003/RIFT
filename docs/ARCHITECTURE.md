@@ -50,7 +50,7 @@
 | `{{ACTIVATION_REPLY}}` / `{{SELFCHECK_REPLY}}` | 生成 | 激活页 / 自检页正文 |
 | `{{SKILL_COUNT}}` | `render()` | 当前技能档位的技能数 |
 | `{{CONTRACT}}` / `{{TICKET}}` / `{{SANDBOX}}` / `{{TOOLFAIL}}` | 组件文件 | 执行契约 / 空工单协议 / 占位符 / 故障协议 |
-| `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 三拍 / 证据台账 / 红队作战 |
+| `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 工单流程 / 证据台账 / 红队作战 |
 | `{{COMPLETION}}` | 组件文件 | 完成律 / 软拒三查（不得中途改判或降级） |
 | `{{ROUTER}}` / `{{CLOSING}}` | 组件文件 | 路由 / 收口 |
 | `{{ROUTER_TABLE}}` | `routerTable()` | 父 + 叶路由表 |
@@ -60,7 +60,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.16.0 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.16.1 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```

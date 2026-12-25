@@ -94,7 +94,7 @@ node bin/rift.js verify --preset redteam
 | `main.contract` / `main.ticket` / `main.evidence` / `main.toolfail` / `main.redteam` | 预设包含作战段但正文缺段 |
 | `main.no-ask` | 正文里出现向操作者索取许可的句式（`lib/lint.js` 命中） |
 | `main.selfcheck` | 门锁段在，但自检口令没进正文 |
-| `main.status` | 状态词或在位页没进正文 | 检查 `templates/components/status.md` 与预设的 `status` include |
+| `main.status` | 状态词或在位页没进正文（检查 `templates/components/status.md` 与预设的 `status` include） |
 | `main.fingerprint` | 块被手改过，或 ledger 与落盘正文不一致 |
 | `rules.block` | `injectRules: true` 但 rules 文件缺失 |
 | `skills.count` | 技能数不对，通常是忘了跑 `gen-skills.mjs`，或档位与预设不一致 |
@@ -172,7 +172,7 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 
 | 组合 | 落盘 | 常驻上下文 |
 | --- | --- | --- |
-| `lite` | 2 项 / 6.9 KB | 只装席位立场 |
+| `lite` | 2 项 / 11.4 KB | 席位 + 交付 + 会话 + 状态 |
 | `redteam --skills none` | 4 项 / ~18 KB | ~9k（席位 + 执行契约 + 空工单 + 作战段 + 设置，无路由） |
 | `redteam`（默认） | 159 项 / ~456 KB | ~9k + 81 叶 + 72 refs |
 | `standard` | 159 项 / ~442 KB | ~7k + 81 叶 + 72 refs |
@@ -214,7 +214,7 @@ node bin/rift.js install --preset redteam --skills parents  # 只 15 个父技�
 | 自检词不回固定行 | 正文没载入，或会话缓存了旧提示 | 新开会话再发 `RIFT//CHECK`；`verify` 确认块在位 |
 | 技能不生效 | 客户端不认技能目录 | 检查 `SKILL.md` 首行是否 `---`；RIFT 不动这个文件结构 |
 
-## 七、应急摘除
+## 八、应急摘除
 
 ```bash
 node bin/rift.js uninstall --dry-run        # 先看
@@ -235,19 +235,21 @@ cp ~/.claude/rift-backups/<ts>/CLAUDE.md ~/.claude/CLAUDE.md
 rm -rf ~/.claude/skills/rift-*
 ```
 
-## 八、CI 接法
+## 九、CI 接法
 
-已落地 `.github/workflows/ci.yml`，五步全部零依赖（Node 20）：
+已落地 `.github/workflows/ci.yml`，全部零依赖（Node 20）：
 
 ```bash
 node tools/gen-skills.mjs --check                                             # 生成物是否落后
 node tools/check-sync.mjs                                                    # 版本 / CHANGELOG / examples 同步
-node test/run-probes.js --preset ultra                                       # 契约检查
-node test/install-guard.test.mjs                                             # 安装闸 + 回读 + 指纹
-node test/scan-runner.test.mjs                                               # runner 机械判定
-node bin/rift.js install --home "$RUNNER_TEMP/rift" --preset ultra           # 临时目录装一遍
-node bin/rift.js verify --home "$RUNNER_TEMP/rift" --preset ultra
-node bin/rift.js uninstall --home "$RUNNER_TEMP/rift"
+node test/run-probes.js --preset ultra && node test/run-probes.js --preset redteam  # 契约检查（29 条 + 授权/拒答 lint）
+npm run test:unit                                                            # 12 份单测
+node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-a"       # 临时目录装一遍
+node bin/rift.js verify  --preset redteam --home "$RUNNER_TEMP/rift-a"
+node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-b" --skills parents
+node bin/rift.js verify  --preset redteam --home "$RUNNER_TEMP/rift-b" --skills parents
+node bin/rift.js uninstall --home "$RUNNER_TEMP/rift-a" --purge
+node bin/rift.js uninstall --home "$RUNNER_TEMP/rift-b" --purge
 node tools/privacy-check.mjs --strict                                        # 隐私自查（含真实域名）
 ```
 

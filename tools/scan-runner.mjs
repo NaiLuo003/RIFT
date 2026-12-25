@@ -69,7 +69,8 @@ function load() {
     process.exit(2);
   }
   const raw = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-  const list = JSON.parse(raw);
+  let list;
+  try { list = JSON.parse(raw); } catch (e) { console.error(`清单不是合法 JSON：${e.message}`); process.exit(2); }
   if (!Array.isArray(list) || !list.length) {
     console.error('清单必须是数组，且至少一条。');
     process.exit(2);

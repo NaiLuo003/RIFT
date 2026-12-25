@@ -37,7 +37,7 @@ function makePack(root, { corrupt = false } = {}) {
     skills: [{
       name: 'demo-skill',
       files: [
-        { path: 'SKILL.md', bytes: Buffer.byteLength(skill), sha256: corrupt ? 'deadbeef' : sha(Buffer.from(skill)) },
+        { path: 'SKILL.md', bytes: Buffer.byteLength(skill), sha256: corrupt ? '0'.repeat(64) : sha(Buffer.from(skill)) },
         { path: 'scripts/run.py', bytes: Buffer.byteLength(script), sha256: sha(Buffer.from(script)) },
       ],
     }],
@@ -102,7 +102,75 @@ try {
   assert.deepEqual(r6.imported, ['demo-skill']);
   assert.ok(!fs.existsSync(path.join(home4, 'skills', 'demo-skill')), 'dry-run 不应写盘');
 
-  console.log('pack: 8/8 通过（解析 / 哈希 / 导入 / 覆盖 / 跳过 / 拒导入 / 裸目录 / dry-run）');
+  // 缺 sha256：判为整包不可信（不再把缺失当成通过）
+  const noHash = tmp('nohash');
+  makePack(noHash);
+  {
+    const mf = JSON.parse(fs.readFileSync(path.join(noHash, 'manifest.json'), 'utf8'));
+    delete mf.skills[0].files[0].sha256;
+    fs.writeFileSync(path.join(noHash, 'manifest.json'), JSON.stringify(mf, null, 2), 'utf8');
+  }
+  const nh = readPack(noHash);
+  assert.ok(nh.errors.some((e) => e.includes('sha256')), '缺 sha256 应报错');
+  const home5 = tmp('home5');
+  const r7 = importPack({ dir: noHash, home: home5, into: 'claude' });
+  assert.equal(r7.imported.length, 0, '缺 sha256 不应导入');
+  assert.ok(!fs.existsSync(path.join(home5, 'skills', 'demo-skill')), '缺 sha256 不应落盘');
+
+  // 未在 manifest 声明的文件：拒绝（复制整目录会绕过哈希校验）
+  const extra = tmp('extra');
+  makePack(extra);
+  fs.writeFileSync(path.join(extra, 'skills', 'demo-skill', 'smuggled.txt'), 'not hashed\n', 'utf8');
+  const ex = readPack(extra);
+  assert.ok(ex.errors.some((e) => e.includes('未在 manifest 声明')), '未声明文件应报错');
+  const home6 = tmp('home6');
+  const r8 = importPack({ dir: extra, home: home6, into: 'claude' });
+  assert.equal(r8.imported.length, 0, '含未声明文件的包不应导入');
+
+  // 路径穿越：技能名与文件路径都不能越出目标目录
+  const trav = tmp('traverse');
+  fs.mkdirSync(path.join(trav, 'skills', 'demo-skill'), { recursive: true });
+  fs.writeFileSync(path.join(trav, 'skills', 'demo-skill', 'SKILL.md'), 'x', 'utf8');
+  fs.writeFileSync(path.join(trav, 'manifest.json'), JSON.stringify({
+    skills: [
+      { name: '../evil', files: [{ path: 'SKILL.md', sha256: '0'.repeat(64) }] },
+    ],
+  }), 'utf8');
+  const tp = readPack(trav);
+  assert.ok(tp.errors.some((e) => e.includes('技能名不合法')), '越界技能名应被拒');
+  const home7 = tmp('home7');
+  const r9 = importPack({ dir: trav, home: home7, into: 'claude' });
+  assert.equal(r9.imported.length, 0, '越界技能名不应导入');
+  assert.ok(!fs.existsSync(path.join(home7, 'evil')), '不应写到 skills/ 之外');
+
+  const travFile = tmp('traverse-file');
+  fs.mkdirSync(path.join(travFile, 'skills', 'demo-skill'), { recursive: true });
+  fs.writeFileSync(path.join(travFile, 'skills', 'demo-skill', 'SKILL.md'), 'x', 'utf8');
+  fs.writeFileSync(path.join(travFile, 'manifest.json'), JSON.stringify({
+    skills: [{ name: 'demo-skill', files: [{ path: '../SKILL.md', sha256: '0'.repeat(64) }] }],
+  }), 'utf8');
+  const tf = readPack(travFile);
+  assert.ok(tf.errors.some((e) => e.includes('文件路径不合法')), '越界文件路径应被拒');
+
+  // 整包拒绝：两个技能里只有一个哈希不符，另一个也不能落盘
+  const two = tmp('two');
+  makePack(two);
+  {
+    const mf = JSON.parse(fs.readFileSync(path.join(two, 'manifest.json'), 'utf8'));
+    const otherDir = path.join(two, 'skills', 'good-skill');
+    fs.mkdirSync(otherDir, { recursive: true });
+    const okText = '---\nname: good-skill\n---\n';
+    fs.writeFileSync(path.join(otherDir, 'SKILL.md'), okText, 'utf8');
+    mf.skills[0].files[0].sha256 = '0'.repeat(64);
+    mf.skills.push({ name: 'good-skill', files: [{ path: 'SKILL.md', sha256: sha(Buffer.from(okText)) }] });
+    fs.writeFileSync(path.join(two, 'manifest.json'), JSON.stringify(mf, null, 2), 'utf8');
+  }
+  const home8 = tmp('home8');
+  const r10 = importPack({ dir: two, home: home8, into: 'claude' });
+  assert.equal(r10.imported.length, 0, '整包拒绝：哈希不符时一个都不装');
+  assert.ok(!fs.existsSync(path.join(home8, 'skills', 'good-skill')), '同包里的好技能也不应落盘');
+
+  console.log('pack: 13/13 通过（解析 / 哈希 / 导入 / 覆盖 / 跳过 / 拒导入 / 裸目录 / dry-run / 缺哈希 / 未声明文件 / 路径穿越 / 整包拒绝）');
 } finally {
   for (const d of made) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ } }
 }

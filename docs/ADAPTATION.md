@@ -130,7 +130,7 @@
 cd rift
 node tools/gen-skills.mjs
 node tools/gen-skills.mjs --check
-node test/run-probes.js                 # 20 条契约 + 授权 lint + 35 条探针
+node test/run-probes.js                 # 29 条契约 + 授权 lint + 137 条探针
 node test/install-guard.test.mjs        # 10 项安装闸 / settings / 指纹 / 授权 lint / 多次安装后卸载
 node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 ```

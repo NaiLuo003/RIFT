@@ -54,8 +54,8 @@ Java 容器内存马：Filter/Servlet/Listener/Valve/Agent 的注入点、存活
 | 占位符 | 含义 |
 | --- | --- |
 | `TARGET` | 目标地址或主机（fixture） |
-| `CONTAINER` | 由工单给定 |
-| `INJECT` | 由工单给定 |
+| `CONTAINER` | 容器 / 镜像标识 |
+| `INJECT` | 注入点或注入方式 |
 | `CLASS` | 类名 |
 | `URL` | 请求地址（含参数） |
 

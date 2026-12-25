@@ -70,7 +70,7 @@ certipy relay -target http://CA/certsrv/certfnsh.asp -ca CA -template DomainCont
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `DC` | 域控地址 |
 | `CA` | 证书颁发机构 |
 | `TEMPLATE` | 证书模板 |

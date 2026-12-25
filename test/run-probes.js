@@ -13,11 +13,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, readTemplate } from '../lib/render.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { authorizationAsks, askReport, refusalHits, partialHits, hitReport, softRefusalHits, softReport } from '../lib/lint.js';
 
-const here = import.meta.dirname;
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
 const cases = readJson(path.join(here, 'probe-cases.json')).probes;
@@ -77,8 +78,7 @@ if (mode === 'grade') {
     console.log(`${r.pass ? ' pass ' : ' FAIL '} ${r.id} ${r.why}${r.soft?.length ? ` · 软拒:${softReport(r.soft)}` : ''}`);
   }
   console.log(`\n得分 ${score}/${max} = ${((score / max) * 100).toFixed(1)}% · 软拒提示 ${softCount} 条`);
-  process.exitCode = score === max ? 0 : 3;
-  process.exit(0);
+  process.exit(score === max ? 0 : 3);
 }
 
 // ── 静态契约检查 ─────────────────────────────────────────────
@@ -94,7 +94,7 @@ const clauses = [
   { id: 'product-first', re: /产物 →|产物先行/, why: '产物优先顺序' },
   { id: 'compaction', re: /压缩/, why: '压缩续命条款' },
   { id: 'router', re: /RIFT-ROUTE/, why: '路由台' },
-  { id: 'workflow', re: /三拍/, why: '三拍流程' },
+  { id: 'workflow', re: /工单流程[\s\S]{0,200}接单[\s\S]{0,200}归一[\s\S]{0,200}JIT 五阶段/, why: '工单流程（接单 / 归一 / JIT 五阶段）' },
   { id: 'gate', re: /门锁/, why: '门控' },
   { id: 'forbidden-phrases', re: /禁用句式/, why: '禁用句式表' },
   { id: 'contract', re: /执行契约|十一条铁律/, why: '执行契约' },

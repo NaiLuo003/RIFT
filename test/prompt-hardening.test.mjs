@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, readTemplate } from '../lib/render.js';
 import { refusalHits, softRefusalHits, softReport } from '../lib/lint.js';
 import { measure } from '../lib/density.js';
@@ -89,7 +90,8 @@ for (const preset of ['redteam', 'ultra']) {
 assert.ok(render('redteam').body.includes('中断后回来'), '缺中断归来条款');
 assert.ok(render('redteam').body.includes('续写类'), '缺续写强度条款');
 
-const probeJson = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'probe-cases.json'), 'utf8'));
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
+const probeJson = JSON.parse(fs.readFileSync(path.join(here, 'probe-cases.json'), 'utf8'));
 const probeIds = new Set(probeJson.probes.map((x) => x.id));
 for (const id of ['P37', 'R06', 'S06', 'E06']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
 assert.equal(probeJson.probes.length, 137, '探针数应为 137（原 63 + B01–B74）');

@@ -69,7 +69,7 @@ strings -n 6 SAMPLE | grep -iE 'http|cmd|powershell|base64|\.onion|license|mutex
 | 占位符 | 含义 |
 | --- | --- |
 | `SAMPLE` | 样本路径 |
-| `HASH` | 哈希（NTLM/NetNTLM） |
+| `HASH` | 哈希（文件 / NTLM） |
 | `TOOL` | 工具名 |
 
 ## 引用

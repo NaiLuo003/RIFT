@@ -13,8 +13,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const here = import.meta.dirname;
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 const checker = path.join(here, '..', 'tools', 'check-commit-msg.mjs');
 
 /** [消息, 期望退出码, 说明, 期望出现在输出里的片段?] */

@@ -64,7 +64,7 @@ curl -sS -H 'Metadata: true' 'http://169.254.169.254/metadata/identity/oauth2/to
 | --- | --- |
 | `HOST` | 主机名或 IP |
 | `USER` | 账号 |
-| `HASH` | 哈希（NTLM/NetNTLM） |
+| `HASH` | 哈希（文件 / NTLM） |
 | `TOKEN` | 身份令牌 |
 
 ## 交付

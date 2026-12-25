@@ -6,7 +6,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo   RIFT - Claude Code user-level instruction assembler
-echo   version: 2.16.0
+echo   version: 2.16.1
 echo ============================================================
 echo.
 
@@ -138,18 +138,18 @@ goto :installed
 
 :usage
 echo Usage:
-echo   enable.bat                 install redteam (default, 94 items)
+echo   enable.bat                 install redteam (default, 159 items)
 echo   enable.bat ^<preset^>        install a named preset:
-echo       redteam    default: seat + ticket + RoE + killchain + 65 leaves   94 items
+echo       redteam    default: seat + ticket + RoE + killchain + 81 leaves   159 items
 echo       lite       seat brief only                                           2 items
-echo       standard   CLI compat: 65 leaves, no redteam sections               94 items
-echo       ultra      CLI compat: same as default (65 leaves + gate)            94 items
+echo       standard   CLI compat: 81 leaves, no redteam sections               159 items
+echo       ultra      CLI compat: same as default (81 leaves + gate)            159 items
 echo   enable.bat --dry-run       show what would be written, write nothing
 echo   enable.bat --force         overwrite an existing injection (upgrade)
 echo   enable.bat --skills MODE   override the preset skill level:
 echo       none       no skill files (also drops router from the brief)
 echo       parents    only the 15 parent skills (low-spec / troubleshooting)
-echo       all        same as leaves: 65 leaf skills (default)
+echo       all        same as leaves: 81 leaf skills (default)
 echo   enable.bat help            this text
 echo.
 echo Injection also sets permissions.defaultMode=bypassPermissions and

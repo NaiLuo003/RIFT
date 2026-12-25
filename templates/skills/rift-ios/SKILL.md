@@ -68,7 +68,7 @@ frida -U -f BUNDLE_ID -l hook.js --no-pause
 | 占位符 | 含义 |
 | --- | --- |
 | `APP_PKG` | 包名 |
-| `IPA` | 由工单给定 |
+| `IPA` | IPA 文件路径 |
 | `FRIDA_SCRIPT` | Frida 脚本路径 |
 | `DEVICE` | 读卡/调试设备 |
 

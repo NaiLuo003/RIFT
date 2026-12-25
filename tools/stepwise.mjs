@@ -34,11 +34,13 @@ if (!fs.existsSync(file)) {
   process.exit(2);
 }
 
-const items = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')).slice(0, limit);
-if (!Array.isArray(items) || !items.length) {
-  console.error('清单为空');
+let parsed;
+try { parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { console.error(`清单不是合法 JSON：${e.message}`); process.exit(2); }
+if (!Array.isArray(parsed) || !parsed.length) {
+  console.error('清单必须是数组，且至少一条。');
   process.exit(2);
 }
+const items = parsed.slice(0, limit);
 
 const frame = String(opt('frame', 'ctf'));
 

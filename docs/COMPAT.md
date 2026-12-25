@@ -11,7 +11,7 @@
 | Claude Code（skills） | `~/.claude/skills/<id>/SKILL.md` + `references/*.md` | 81 个叶子技能 + 72 份 references，frontmatter `name: rift-*`；父技能默认不注册 |
 | 项目级指令 | `<project>/CLAUDE.md` | 本工具**不写**项目目录；如需，手动 `rift render --out .claude/CLAUDE.md` |
 
-Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖。Windows / macOS / Linux 同构。
+Node ≥ 18（`import.meta.dirname` 在 Node 18 上走 `fileURLToPath` 回落）。无第三方依赖。Windows / macOS / Linux 同构。
 
 ## 二、字节预算
 
@@ -19,22 +19,22 @@ Node ≥ 18（用了 `node:fs`、`import.meta.dirname`）。无第三方依赖�
 
 | 预设 | 字节 | 行数 | 建议 |
 | --- | --- | --- | --- |
-| `lite` | ~6.9 KB | ~159 | 只装席位立场，预算极紧时用 |
-| `redteam` | ~46.2 KB | ~974 | 默认；执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 叶技能 |
-| `standard` | ~32.8 KB | ~687 | CLI 兼容档；不要红队段，但注册全部 81 个叶子 |
-| `ultra` | ~46.2 KB | ~974 | 与 `redteam` 同档（兼容名），81 叶 + 门控 + 自检 |
+| `lite` | ~11.4 KB | ~258 | 席位 + 交付 + 会话 + 状态（无技能、无钩子） |
+| `redteam` | ~46.3 KB | ~972 | 默认；执行契约 + 空工单协议 + 故障协议 + 交战规则 + 攻击链 + 红队作战 + 81 叶技能 |
+| `standard` | ~33.0 KB | ~685 | CLI 兼容档；不要红队段，但注册全部 81 个叶子 |
+| `ultra` | ~46.3 KB | ~972 | 与 `redteam` 同档（兼容名），81 叶 + 门控 + 自检 |
 
 > 2.3.0 起默认 `redteam` 就跑全量；2.6.0 起为 81 个叶子技能（15 个父技能降级为分类索引，不注册）；
 > `--skills parents` / `none` 用来减配，`none` 时正文自动摘掉路由台。席位新增「空工单协议」段（`ticket`）。
 
-被截断时的补救：`lite` 档只保留席位立场，技能靠 `skills/` 按需加载，不影响功能。
+被截断时的补救：`lite` 档只保留席位立场与最小协议，技能靠 `skills/` 按需加载，不影响功能。
 `rift render --json` 会报 `bytes` / `lines`，接 CI 时可以直接断言上限。
 
 ## 三、发现规则
 
 | 客户端 | skills 发现方式 | RIFT 的处理 |
 | --- | --- | --- |
-| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，65 个目录 + references |
+| Claude Code | 扁平目录 `.claude/skills/<name>/SKILL.md` | 直接扁平落盘，81 个目录 + references |
 | 需要 `alwaysApply` 的规则型客户端（如 Cursor） | `.mdc` + frontmatter | 未实现，见扩展点 |
 
 `SKILL.md` 首行必须是 `---`，否则客户端扫不到。这也是技能文件不用标记块包裹的原因。

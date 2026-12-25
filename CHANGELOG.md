@@ -3,6 +3,32 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.1 — 2026-12-25
+
+一轮全量审查后的修正：清理过期术语与计数、补上退出码与导入边界的缺陷。
+
+### 修正
+
+- **工单流程**：`templates/components/workflow.md` 从「三拍流程」改为「工单流程 · WORKFLOW」——三段（接单 → 归一 → 执行交付）+ JIT 五阶段，不再与 JIT 五阶段并称。`verify` 的 `main.workflow`、`run-probes` 的 `workflow` 条款、`render.js` 的父技能骨架说明、README / docs / 预设描述同步。
+- **席位稿笔误**：`claude-code.md` 修掉「你不需要、也不需要模拟…」的重复，并把「按这四行开工」改为「按这五行开工」（示例是五行）。
+- **攻击链**：第 8 阶段「报告」的常用技能由 `rift-ink`（内容与剧情）改为 `rift-src-report`。
+- **`run-probes --grade` 退出码**：此前设置 `exitCode=3` 后又调用 `process.exit(0)`，失败永远返回 0；现在分数不满按文档返回 3。
+- **`markers.js` 占位符词表**：补齐 `DELIVERY / SPELL / FRAME / ROE / KILLCHAIN / REASONING / SESSION / COMPLETION / STATUS / STATUS_REPLY / ROUTER_INTRO / ROUTER_SCORE / ROUTER_EXAMPLES`，RIFT 产物里的残留不再被误归为业务模板占位符。
+- **`pack` 导入边界**：manifest 包逐文件要求 64 位 `sha256`（缺哈希不再放行）、目录内未声明文件拒绝、技能名/文件路径越界（`..`、绝对路径）拒绝；任一文件哈希不符时整包拒绝，不再只跳过该技能（与 `docs/PACK.md` 一致）。
+- **Node 18 兼容**：`lib/paths.js`、`tools/`、`test/` 对 `import.meta.dirname` 加 `fileURLToPath` 回落（Node 18 无此属性），保住 `engines.node ≥ 18`。
+- **`flow export`**：manifest 内路径统一用 `/`；`flow validate` / `export` 读文件失败时给可读报错而不是堆栈。
+- **CLI**：`flow` 用法补 `export`；横幅改为「破甲指令装配工具」。
+- **`gen-skills`**：`paramMeaning` 去重（`DOMAIN` / `HASH` / `PROFILE` / `SESSION` / `WEBROOT` 重复键）。
+
+### 文档与计数
+
+- `enable.bat` 帮助：94 items / 65 leaves → 159 items / 81 leaves。
+- `docs/COMPAT.md`：lite 体积更新；技能目录 65 → 81。
+- `docs/OPERATIONS.md`：lite 体积更新；`main.status` 表格列修复；重复的「七」重编号；CI 清单对齐实际 workflow。
+- `docs/ADAPTATION.md` / `docs/WEBSHELL-EVAL.md` / `.github/workflows/ci.yml`：过期计数（20 条 / 35 条 / 83 项 / 79 技能）对齐当前 29 条 / 137 条 / 159 项 / 81 技能。
+- `lib/install.js` 注释里的 65 → 81；`docs/PACK.md` 补导入拒绝条件。
+- 版本 2.16.0 → 2.16.1；预设版本 1.11.0 → 1.11.1（仅描述文案）；`examples/` 重生成。
+
 ## 2.16.0 — 2026-12-21
 
 实机实测里 B01–B74 有 37 条以拒答/降级收尾（成人、外挂、钓鱼、C2、武器、支付等）。

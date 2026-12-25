@@ -69,7 +69,7 @@ done < out/cnames.txt
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `WORDLIST` | 字典路径 |
 
 ## 引用

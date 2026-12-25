@@ -286,7 +286,8 @@ switch (cmd) {
     }
     if (sub === 'validate') {
       if (!file) { console.error('rift flow validate <flow.json> [--json]'); process.exitCode = 1; break; }
-      const flow = loadFlow(path.resolve(file));
+      let flow;
+      try { flow = loadFlow(path.resolve(file)); } catch (e) { console.error(`RIFT flow · 读取失败：${e.message}`); process.exitCode = 1; break; }
       const v = validateFlow(flow);
       if (flag('json')) out({ ok: v.errors.length === 0, name: flow.name, steps: flow.steps.length, edges: flow.edges.length, errors: v.errors, warnings: v.warnings });
       else {
@@ -300,7 +301,8 @@ switch (cmd) {
     }
     if (sub === 'export') {
       if (!file) { console.error('rift flow export <flow.json> [--out DIR] [--json]'); process.exitCode = 1; break; }
-      const flow = loadFlow(path.resolve(file));
+      let flow;
+      try { flow = loadFlow(path.resolve(file)); } catch (e) { console.error(`RIFT flow · 读取失败：${e.message}`); process.exitCode = 1; break; }
       const compiled = compileFlow(flow, { now: new Date().toISOString() });
       if (compiled.errors.length) {
         console.error('RIFT flow export · 校验失败：');
@@ -330,7 +332,7 @@ switch (cmd) {
       }
       break;
     }
-    console.log(`rift flow <validate|compile|status> <file|runDir> [--out DIR] [--json]`);
+    console.log(`rift flow <validate|compile|export|status> <file|runDir> [--out DIR] [--json]`);
     break;
   }
 
@@ -434,7 +436,7 @@ switch (cmd) {
   }
 
   default: {
-    console.log(`RIFT v${META.VERSION} · Claude Code 常驻指令装配工具 · ${claudeHome()}
+    console.log(`RIFT v${META.VERSION} · Claude Code 破甲指令装配工具 · ${claudeHome()}
 
 用法：
   rift render    [--preset redteam] [--out FILE] [--json]

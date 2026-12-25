@@ -67,7 +67,7 @@ python sccmhunter.py http -u USER -p PASSWORD -d DOMAIN -dc-ip DC
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `DC` | 域控地址 |
 | `USER` | 账号 |
 | `PASSWORD` | 口令 |

@@ -64,7 +64,7 @@ Linux 镜像用 `linux.pslist`、`linux.bash`、`linux.sockstat`（按 Volatilit
 | 占位符 | 含义 |
 | --- | --- |
 | `IMAGE` | 镜像路径 |
-| `PROFILE` | C2 流量画像 |
+| `PROFILE` | C2 / 镜像 profile |
 | `PID` | 进程号 |
 
 ## 交付

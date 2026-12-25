@@ -94,7 +94,7 @@
 ## 六、复跑
 
 ```bash
-# 1. 临时落点 + 注入（83 项：主文件 / rules / settings / commands / 79 技能）
+# 1. 临时落点 + 注入（159 项：主文件 / rules / settings / commands / 2 钩子 / 81 技能 + 72 refs）
 node bin/rift.js install --preset redteam --home .tmp/claude
 
 # 2. 一条命令（交互式）/ 或 print 模式

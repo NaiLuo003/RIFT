@@ -70,8 +70,8 @@ location /api/ {
 | `C2_HOST` | C2 主机 |
 | `C2_PORT` | C2 端口 |
 | `BEACON` | 心跳配置 |
-| `PROFILE` | C2 流量画像 |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `PROFILE` | C2 / 镜像 profile |
+| `DOMAIN` | 域名（根域或 AD 域） |
 
 ## 交付
 

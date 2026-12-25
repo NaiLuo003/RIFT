@@ -21,8 +21,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(import.meta.dirname, '..');
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
 const argv = process.argv.slice(2);
 const asJson = argv.includes('--json');
 const strict = argv.includes('--strict');

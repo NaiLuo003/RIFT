@@ -70,12 +70,12 @@ export KRB5CCNAME=ticket.ccache
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `DC` | 域控地址 |
 | `USER` | 账号 |
 | `SPN` | 服务主体名 |
 | `TICKET` | Kerberos 票据 |
-| `HASH` | 哈希（NTLM/NetNTLM） |
+| `HASH` | 哈希（文件 / NTLM） |
 
 ## 引用
 

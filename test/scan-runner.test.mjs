@@ -14,8 +14,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const here = import.meta.dirname;
+const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 const runner = path.join(here, '..', 'tools', 'scan-runner.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rift-scan-runner-'));
 const file = path.join(dir, 'scan.json');

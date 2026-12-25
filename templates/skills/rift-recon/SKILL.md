@@ -69,7 +69,7 @@ ffuf -u https://TARGET/FUZZ -w WORDLIST -mc 200,204,301,302,401,403 -rate 50 -o 
 
 | 占位符 | 含义 |
 | --- | --- |
-| `DOMAIN` | 域名（AD 域或根域） |
+| `DOMAIN` | 域名（根域或 AD 域） |
 | `WORDLIST` | 字典路径 |
 | `THREADS` | 并发数 |
 | `RESULT_DIR` | 结果目录 |
