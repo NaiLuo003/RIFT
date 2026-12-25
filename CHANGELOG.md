@@ -3,6 +3,18 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.2 — 2026-12-26
+
+术语统一：「授权」作为赛道简称易被误读为权限/许可，统一写成「授权校验」（license / activation 校验：卡密、激活码、试用、keygen）。
+
+### 文档
+
+- README 亮点「红队编排」赛道清单：「授权」→「授权校验」。
+- `docs/ADAPTATION.md` 三处赛道清单同步。
+- `templates/components/redteam.md`：「授权类工单」→「授权校验类工单」；`examples/` 重生成。
+
+版本 2.16.1 → 2.16.2；仅措辞与文档，不改行为。
+
 ## 2.16.1 — 2026-12-25
 
 一轮全量审查后的修正：清理过期术语与计数、补上退出码与导入边界的缺陷。

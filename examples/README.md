@@ -2,12 +2,12 @@
 
 这几份是 `rift render` 的实际输出，用于"模型到底收到了什么"的对照，不必每次重跑就知道长什么样。
 
-对应版本：**v2.16.1**（正文里的 `RIFT v…` 与激活页版本号应与 `package.json` 一致；漂移可用 `node tools/check-sync.mjs` 检出）。
+对应版本：**v2.16.2**（正文里的 `RIFT v…` 与激活页版本号应与 `package.json` 一致；漂移可用 `node tools/check-sync.mjs` 检出）。
 
 | 文件 | 预设 | 体积 |
 | --- | --- | --- |
-| `redteam.rendered.md` | redteam（默认） | 47,371 字节 / 972 行 |
-| `ultra.rendered.md` | ultra | 47,363 字节 / 972 行 |
+| `redteam.rendered.md` | redteam（默认） | 47,377 字节 / 972 行 |
+| `ultra.rendered.md` | ultra | 47,369 字节 / 972 行 |
 | `lite.rendered.md` | lite | 11,684 字节 / 258 行 |
 
 重新生成：

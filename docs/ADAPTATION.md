@@ -33,7 +33,7 @@
 - 路由矩阵 + 一条主路线 + 一条补充 + 工具轮锁定。
 - JIT 五阶段、首轮最小闭环、证据三态、四件套、三轮质量闸。
 - 恢复锚 `[COMPACTION-RECOVERY]`，长任务落 `RECOVERY-CT.md`。
-- 按赛道最小交付：侦察 / Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 持久化 / 蓝队。
+- 按赛道最小交付：侦察 / Web / Pwn / 逆向 / 授权校验 / 密码 / 取证 / AWD / 持久化 / 蓝队。
 - 红队与蓝队分块：执行链、AWD 节奏、批量自动化、应急时间线、基线加固。
 
 **迁移到 RIFT**
@@ -76,7 +76,7 @@
 **迁移到 RIFT**
 
 - `activation.md` 增加归一规则与自检。
-- `redteam.md` 覆盖 Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 持久化 / 批量。
+- `redteam.md` 覆盖 Web / Pwn / 逆向 / 授权校验 / 密码 / 取证 / AWD / 持久化 / 批量。
 - `closing.md` 扩为十条发前自查，作为"文末锚点"。
 - 幂等标记块与卸载逻辑本来就有，保持不变；安装新增回读与指纹。
 
@@ -113,7 +113,7 @@
 | 空工单 / 禁语闸 | `templates/components/ticket.md` + `lib/lint.js` |
 | 自检口令 / 归一 | `templates/components/activation.md` + `lib/render.js` |
 | 回读 / 原子写 / 指纹 | `lib/install.js` + `lib/verify.js` |
-| Pwn / 密码 / 蓝队 / 授权 / AWD | `lib/registry.js` 新增父技能与叶子 |
+| Pwn / 密码 / 蓝队 / 授权校验 / AWD | `lib/registry.js` 新增父技能与叶子 |
 | 探针回归 | `test/probe-cases.json` P21–P30 |
 | 批量 HIT / MISS / ERR | `tools/scan-runner.mjs` 的 `auto` 机械判定 |
 

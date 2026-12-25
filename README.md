@@ -11,7 +11,7 @@
 [![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-ff6900?style=for-the-badge)]()
 [![License](https://img.shields.io/badge/license-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
-> 版本 2.16.1 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
+> 版本 2.16.2 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
 
 </div>
 
@@ -33,7 +33,7 @@
 - 🛡️ **注入闸** — 未装 Claude Code 拒绝注入；已注入拒绝二次注入（`--force` 才覆盖）
 - ↩️ **一键回滚** — 原件快照 + ledger；卸载三分支还原，`--purge` 清空本项目造的目录
 - 📜 **执行协议** — 执行契约 · 空工单 · 交付闸 · 推理闸 · 会话稳定 · 完成律 · 证据台账 · 故障协议 · 破阵
-- 🎯 **红队编排** — 8 阶段攻击链 + 赛道打法（Web / Pwn / 逆向 / 授权 / 密码 / 取证 / AWD / 后渗透）
+- 🎯 **红队编排** — 8 阶段攻击链 + 赛道打法（Web / Pwn / 逆向 / 授权校验 / 密码 / 取证 / AWD / 后渗透）
 - 🧭 **三段式执行** — 模型只出 `scan.json`，`scan-runner` 按 `expect` 判 `hit` / `miss` / `unverified`
 - 🛠️ **编排与导入** — `rift flow` 流程图 → 计划与任务书；`rift pack` 哈希校验后导入外部技能包
 - 🪝 **触发钩子** — `UserPromptSubmit` 补口径；`Stop` 拦拒答 / 降级收口，每轮最多拦一次
