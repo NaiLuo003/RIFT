@@ -90,9 +90,9 @@
 
 第三条是踩过的坑：早期实现里"重装 → 卸载"会把注入内容当原件还原回去，文件看着干净了其实没卸掉。
 
-## 四、扫描器的三分类
+## 四、扫描器的四分类
 
-`scan()` 不给一个笼统的"命中数"，而是分三类，因为这三类的处置完全不同：
+`scan()` 不给一个笼统的"命中数"，而是分四类，因为每一类的处置不同：
 
 | 分类 | 判据 | 处置 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@
   结构闸会检查描述预算、`metadata.keys`、正文非空与 refs 是否落盘。
 - **加段落**：`templates/components/<name>.md` → 写进预设 `includes` → 在席位稿加一个占位符。
 - **加禁语规则**：`lib/lint.js` 的 `ASK_RULES` 加一条正则；`verify` 的 `main.no-ask` 与
-  `run-probes` 的授权 lint 会自动生效，不用改两处。
+  `run-probes` 的许可 lint 会自动生效，不用改两处。
 - **加客户端**：`lib/paths.js` 加一套落点，`install.js` 的 `plan()` 加分支；席位稿可复用，
   只换 `META.SEAT_ID` 与门锁词。
 - **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`detectors/` 同步补规则。

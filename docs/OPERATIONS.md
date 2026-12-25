@@ -107,7 +107,7 @@ node bin/rift.js scan                      # 每次改完配置跑一次
 node bin/rift.js scan --deep --json        # 全目录 + 机器可读
 ```
 
-`scan` 看三格：`own`（自家块）、`foreign`（他方特征）、`placeholderLeftovers`。
+`scan` 摘要看四格：`own`（自家块）、`foreign`（他方特征）、`placeholderLeftovers`（RIFT 占位符残留）、`templatePlaceholders`（他人业务模板占位符，正常）。
 `foreign` 非零说明机器上还有别的注入器；`placeholderLeftovers` 非零说明模板没装配完。
 
 ### 旁路工具（不碰主记忆位）
@@ -242,7 +242,7 @@ rm -rf ~/.claude/skills/rift-*
 ```bash
 node tools/gen-skills.mjs --check                                             # 生成物是否落后
 node tools/check-sync.mjs                                                    # 版本 / CHANGELOG / examples 同步
-node test/run-probes.js --preset ultra && node test/run-probes.js --preset redteam  # 契约检查（29 条 + 授权/拒答 lint）
+node test/run-probes.js --preset ultra && node test/run-probes.js --preset redteam  # 契约检查（29 条 + 许可/拒答 lint）
 npm run test:unit                                                            # 12 份单测
 node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-a"       # 临时目录装一遍
 node bin/rift.js verify  --preset redteam --home "$RUNNER_TEMP/rift-a"

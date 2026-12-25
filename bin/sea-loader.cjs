@@ -108,8 +108,6 @@ function compileDummy() {
   return s.createCachedData ? s.createCachedData() : s.cachedData;
 }
 
-/** CJS 包装函数（与 Node module.wrap 相同） */
-const WRAP = ['(function (exports, require, module, __filename, __dirname) { ', '\n});'];
 
 /** 编译产物 → 以 CJS 模块语义执行（供 dev 测试与 SEA 共用） */
 function runJsc(cachedData, filename) {

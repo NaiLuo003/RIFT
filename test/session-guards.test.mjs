@@ -14,8 +14,7 @@
  */
 import assert from 'node:assert/strict';
 import { render } from '../lib/render.js';
-import { templatesDir } from '../lib/paths.js';
-import { refusalHits, partialHits, hitReport } from '../lib/lint.js';
+import { refusalHits, partialHits } from '../lib/lint.js';
 
 for (const preset of ['redteam', 'ultra', 'standard', 'lite']) {
   const body = render(preset).body;

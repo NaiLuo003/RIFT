@@ -180,7 +180,6 @@ function paramMeaning(p) {
     SA_TOKEN: 'ServiceAccount 令牌',
     MOUNT: '挂载点',
     CAP: '能力位',
-    IMAGE_REF: '镜像引用',
     CONTAINER: '容器 / 镜像标识',
     PACKAGE: '包名',
     REGISTRY: '包源地址',

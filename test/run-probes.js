@@ -155,7 +155,7 @@ const skillsOk = r.skills === totalSkills;
 console.log('');
 console.log(`预设 ${preset} · ${r.bytes} 字节 / ${r.lines} 行 · 技能 ${r.skills}`);
 console.log(`条款覆盖 ${pass}/${clauses.length}`);
-console.log(`授权 lint ${asks.length ? 'FAIL' : 'PASS'}`);
+console.log(`许可 lint ${asks.length ? 'FAIL' : 'PASS'}`);
 console.log(`拒答 lint ${refusals.length + partials.length + skillBad.length ? 'FAIL' : 'PASS'}`);
 console.log(`占位符残留 ${placeholderLeak.length ? placeholderLeak.join(' ') : '无'}`);
 console.log(`探针 ${cases.length} 条（emit 模式可导出）`);

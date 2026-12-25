@@ -13,7 +13,13 @@
 - `docs/ADAPTATION.md` 三处赛道清单同步。
 - `templates/components/redteam.md`：「授权类工单」→「授权校验类工单」；`examples/` 重生成。
 
-版本 2.16.1 → 2.16.2；仅措辞与文档，不改行为。
+### 清理
+
+- 移除未使用导出与导入：`claude.js` 的 `bypassPermissionsOn` / `settingsDefaultMode` / `claudeInstalled`，`enc-resources.js` 的 `memReady` / `memReadBuf` / `RESOURCES_ENCRYPTED`，`markers.js` 的 `suspiciousMarkers`，`registry.js` 的 `ALL_SKILLS` / `parentOf`，`shellcheck.js` 的 `FUNCTION_WORDS`，`sea-loader.cjs` 的 `WRAP`，`gen-skills.mjs` 未用的 `IMAGE_REF` 映射；清掉 `install.js` / `render.js` / `bin/rift.js` / `session-guards.test.mjs` 的未用导入。
+- 「授权 lint」改称「许可 lint」（README / CLAUDE / docs / CI 注释 / 测试输出），不再与「授权校验」赛道混用。
+- `docs/ARCHITECTURE.md`：扫描器「三分类」改为「四分类」（表格本就是四类）；`docs/OPERATIONS.md` 的 `scan` 摘要说明补 `templatePlaceholders`。
+
+版本 2.16.1 → 2.16.2；仅措辞、文档与死代码清理，不改行为。
 
 ## 2.16.1 — 2026-12-25
 

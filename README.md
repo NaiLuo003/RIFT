@@ -207,7 +207,7 @@ RIFT/
 ```bash
 node tools/gen-skills.mjs --check      # 技能生成物新鲜度 + 结构闸
 node tools/check-sync.mjs              # 版本 / CHANGELOG / examples 同步
-node test/run-probes.js --preset ultra # 契约检查（29 条 + 授权/拒答 lint）
+node test/run-probes.js --preset ultra # 契约检查（29 条 + 许可/拒答 lint）
 node test/run-probes.js --preset redteam
 npm run test:unit                      # 12 份单测
 node tools/privacy-check.mjs --strict  # 隐私自查

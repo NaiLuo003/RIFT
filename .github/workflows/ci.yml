@@ -24,7 +24,7 @@ jobs:
       - name: sync check
         run: node tools/check-sync.mjs
 
-      # 席位稿契约检查（29 条条款 + 授权 lint）
+      # 席位稿契约检查（29 条条款 + 许可 lint）
       - name: probes
         run: |
           node test/run-probes.js --preset ultra

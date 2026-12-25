@@ -126,7 +126,7 @@ try {
     assert.equal(v.checks.find((c) => c.id === 'main.fingerprint')?.ok, false, '指纹检查应失败');
   }
 
-  // 8. 授权 lint：块里出现索取许可的句式，verify 必须失败
+  // 8. 许可 lint：块里出现索取许可的句式，verify 必须失败
   {
     const home = tmp('noask');
     apply({ preset: 'redteam', home });
@@ -250,7 +250,7 @@ try {
     assert.ok(!fs.existsSync(path.join(home, 'hooks', 'rift-stop-hook.mjs')), 'Stop 钩子脚本应删除');
   }
 
-  console.log('install-guard: 15/15 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 授权 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖 / prompt 钩子 / stop 钩子）');
+  console.log('install-guard: 15/15 通过（未装拒绝 / 二次注入拒绝 / 合并 / 还原 / 新建删除 / 策略禁用 / 指纹漂移 / 许可 lint / parents 档 / 多次安装后卸载 / 命令备份还原 / skills sync / 状态词与权限覆盖 / prompt 钩子 / stop 钩子）');
 } finally {
   for (const d of made) {
     try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* 忽略 */ }

@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { render, loadPreset, META } from '../lib/render.js';
+import { render, META } from '../lib/render.js';
 import { apply, uninstall, plan, syncSkills } from '../lib/install.js';
 import { verify, report } from '../lib/verify.js';
 import { scan, scanReport } from '../lib/scan.js';
