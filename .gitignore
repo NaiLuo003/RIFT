@@ -44,7 +44,3 @@ dist/rift-sea-prep.blob
 dist/rift-bundle.jsc
 dist/rift-bundle.cjs
 dist/rift-bundle.raw.cjs
-
-native/libnode.a
-native/node.def
-native/*.o

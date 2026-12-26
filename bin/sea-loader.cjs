@@ -16,11 +16,6 @@ const path = require('node:path');
 // ── 反调试闸：inspector 附加 / 调试端口 / NODE_OPTIONS 注入，任一命中即拒绝执行 ──
 // RIFT_LOADER_TEST=1 豁免（仅构建期 smoke / dev 测试使用；分发 exe 无此变量）。
 // 说明：这挡的是 inspector 协议层的动态调试（VSCode attach、--inspect、chrome devtools）。
-// 原生调试器（x64dbg）不受此闸管，那层需要 native code（无编译环境，见 build-exe.mjs 注记）。
-function inSeaEnv() {
-  try { return require('node:sea').isSea(); } catch { return false; }
-}
-
 (function antiDebug() {
   if (process.env.RIFT_LOADER_TEST === '1') return;
   try {
@@ -29,44 +24,6 @@ function inSeaEnv() {
   } catch { /* 非调试环境 */ }
   const bad = (process.env.NODE_OPTIONS ?? '').match(/--inspect|--debug|--check/) || process.execArgv.join(' ').match(/--inspect|--debug/);
   if (bad) fail();
-  // 原生层：x64dbg 等调试器附加检测（N-API addon，SEA asset 释放后即删）
-  if (inSeaEnv() && process.env.RIFT_NATIVE_AD === '1') {  // 默认关：SEA 装载外部 addon 会挂起
-    try {
-      const { getAsset } = require('node:sea');
-      const fs = require('node:fs');
-      const path = require('node:path');
-      const buf = Buffer.from(getAsset('rift-antidebug.node'));
-      // 依次尝试 Temp 与 exe 同目录（受限环境 Temp 可能不可写）
-      const dirs = [require('node:os').tmpdir(), path.dirname(process.execPath)];
-      let loaded = false;
-      for (const dir of dirs) {
-        const tmp = path.join(dir, `rift-ad-${process.pid}-${Date.now()}.node`);
-        try {
-          fs.writeFileSync(tmp, buf);
-          try {
-            // SEA 的 require 只解析内建模块；原生 addon 用 process.dlopen 装载（需 NODE_GYP_MODULE_NAME）
-            const mod = { exports: {} };
-            process.dlopen(mod, tmp);
-            const ad = mod.exports;
-            loaded = true;
-            if (ad.isDebuggerPresent()) fail();
-          } finally {
-            try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
-          }
-          break;
-        } catch (e) {
-          if (process.env.RIFT_AD_DEBUG) console.error('[ad] attempt failed:', dir, '-', e && e.message);
-          if (e && /拒绝执行/.test(String(e.message))) throw e;
-          try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
-        }
-      }
-      void loaded;
-    } catch (e) {
-      if (process.env.RIFT_AD_DEBUG) console.error('[ad] native check skipped:', e && e.message);
-      if (e && /拒绝执行/.test(String(e.message))) throw e;
-    }
-  }
-  if (process.env.RIFT_AD_DEBUG) console.error('[ad] native check passed or not applicable');
   function fail() {
     console.error('检测到调试环境，拒绝执行。');
     process.exit(3);

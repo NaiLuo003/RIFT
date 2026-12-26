@@ -3,6 +3,19 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.4 — 2026-12-26
+
+README 导航改版；移除已无用的 native 反调试 addon。
+
+### 变更
+
+- README 顶部四个标签改为 shields.io 徽章式页内导航，点击跳到「工作原理」对应步骤（装配 / 落盘 / 回滚 / 校验）；四步补锚点 `#step-render` / `#step-install` / `#step-rollback` / `#step-verify`。
+- 移除 `native/`（`antidebug.c`、`rift-antidebug.node`、`README.md`）：GUI 已在 2.0.0 删除，该 addon 仅在 SEA loader 里以 `RIFT_NATIVE_AD=1` 门控加载（默认关闭，且 SEA 装载外部 addon 会挂起），实际不走。
+- `bin/sea-loader.cjs` 删掉原生层检查、`inSeaEnv()` 与 `RIFT_AD_DEBUG` 分支，保留 inspector / `NODE_OPTIONS` 反调试闸。
+- `tools/build-exe.mjs` 不再把 `rift-antidebug.node` 打进 SEA asset；`bin/rift.js assets` 与 `.gitignore` 同步去掉该条目。
+
+版本 2.16.3 → 2.16.4；打包产物不再含 native addon。
+
 ## 2.16.3 — 2026-12-26
 
 用词专业化：项目自称从「破甲」改为「越狱」（jailbreak 的通用译法）。

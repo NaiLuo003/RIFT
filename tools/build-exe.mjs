@@ -14,7 +14,7 @@
  *   4. templates/presets/detectors → AES-256-GCM → resources.rift（密钥随机、
  *      拆 4 片反转后进 banner，再被混淆 + 进字节码）
  *   5. SEA：main=bin/sea-loader.cjs（自包含 loader：node:sea 读 rift-bundle.jsc → vm.Script 执行）
- *      assets = jsc + resources.rift + 可选 rift-antidebug.node
+ *      assets = jsc + resources.rift
  *
  * 防逆向形态（实测审计）：
  *   - exe 明文不含：模板/技能正文、密钥、代码结构
@@ -162,7 +162,7 @@ fs.writeFileSync(path.join(dist, 'resources.rift'),
   Buffer.concat([Buffer.from('RIFTPKG1', 'latin1'), iv, cipher.getAuthTag(), encData]));
 console.log(`资源加密：resources.rift · ${(encData.length / 1024).toFixed(1)} KB · ${files.length} 文件 · AES-256-GCM`);
 
-// ── 5. SEA（loader + jsc + resources + 可选反调试）──
+// ── 5. SEA（loader + jsc + resources）──
 // loader 密钥注入：SEA main 是静态文件 → build 时生成 dist/sea-loader-final.cjs（loader 源 + 密钥行前插）
 const seaMain = skipObf ? 'dist/rift-bundle.cjs' : 'dist/sea-loader-final.cjs';
 if (!skipObf) {
@@ -174,9 +174,6 @@ if (!skipObf) {
 const seaAssets = {};
 if (!skipObf) seaAssets['rift-bundle.jsc'] = 'dist/rift-bundle.jsc';
 seaAssets['resources.rift'] = 'dist/resources.rift';
-// 原生反调试 addon（A8：x64dbg 等调试器附加检测）；已编译则随 SEA 分发
-const adPath = path.join(root, 'native', 'rift-antidebug.node');
-if (!skipObf && fs.existsSync(adPath)) seaAssets['rift-antidebug.node'] = 'native/rift-antidebug.node';
 const seaConfig = {
   main: seaMain,
   output: 'dist/rift-sea-prep.blob',

@@ -64,7 +64,7 @@ const HOME = typeof opt('home', null) === 'string' ? opt('home', null) : undefin
 
 switch (cmd) {
   case 'assets': {
-    const names = ['rift-bundle.jsc', 'resources.rift', 'rift-antidebug.node'];
+    const names = ['rift-bundle.jsc', 'resources.rift'];
     const list = names.filter((n) => seaAsset(n) !== null);
     if (flag('json')) out(list);
     else console.log(list.length ? list.join('\n') : '当前不是 SEA 构建（无内嵌 asset）');
