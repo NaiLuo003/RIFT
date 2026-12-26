@@ -12,7 +12,7 @@
  *   3. 云与代码托管密钥：AKIA… / sk-… / ghp_…
  *   4. 私网地址：10.x / 172.16-31.x / 192.168.x
  *   5. 长 hex 串（32+，40 位 git sha 除外）
- *   6. --strict：本机用户名出现在正文（署名文件白名单除外）
+ *   6. --strict：本机用户名出现在正文（署名文件与通用账号名除外）
  *
  * 退出码：0 干净；1 命中；2 用法错误。
  *
@@ -94,8 +94,16 @@ function mask(s) {
 }
 
 const hits = [];
+// 通用账号名不是个人信息：GitHub Actions 的默认用户名 runner 会与仓库里的 runner 术语（scan-runner 等）撞词
+const GENERIC_USERS = new Set([
+  'runner', 'runneradmin', 'root', 'user', 'users', 'admin', 'administrator',
+  'ubuntu', 'debian', 'github', 'ci', 'dev', 'test', 'guest', 'vagrant',
+  'docker', 'node', 'builder', 'azureuser',
+]);
 const me = process.env.USERNAME || process.env.USER || '';
-const meRe = me && me.length >= 3 ? new RegExp(`\\b${me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi') : null;
+const meRe = me && me.length >= 3 && !GENERIC_USERS.has(me.toLowerCase())
+  ? new RegExp(`\\b${me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi')
+  : null;
 
 for (const file of walk(root)) {
   const rel = path.relative(root, file).replace(/\\/g, '/');

@@ -38,6 +38,7 @@ node tools/privacy-check.mjs --strict   # 额外查本机用户名是否出现�
 
 设计取舍：**作者署名不算隐私**（`AUTHORS.md` / `LICENSE` / `package.json` 的 author 字段放行），
 `C:\Users\USER`、`%USERPROFILE%`、`<name>` 这类占位写法也放行——它们说明的是位置，不是某个人。
+`--strict` 的本机用户名检查跳过通用账号名（`runner` / `root` / `user` / `admin` 等）：GitHub Actions 的默认用户名就是 `runner`，会和仓库里的 runner 术语（`scan-runner`）撞词。
 落点备份（`rift-backups/`、`ledger.json`）已被 `.gitignore` 排除，永远不会进版本库。
 
 ### 为什么 bat 里没有中文

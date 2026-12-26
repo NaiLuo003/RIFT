@@ -17,6 +17,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 ### CI
 
 - `.github/workflows/ci.yml`：`actions/checkout` v4 → v7、`actions/setup-node` v4 → v7。本仓库是 SHA-256 对象格式，checkout v3/v4/v5 在 SHA-256 仓库上检出报 `couldn't find remote ref`（actions/checkout#1843，v6.0.3 起修复）；此前两次 CI 均卡在 checkout 步骤。
+- `tools/privacy-check.mjs`：`--strict` 的本机用户名检查跳过通用账号名（`runner` / `root` / `user` / `admin` 等，见 `docs/OPERATIONS.md` 隐私边界）；GitHub Actions 默认用户名 `runner` 此前与仓库术语 `scan-runner` 撞词，报 59 处误命中。
 
 版本 2.16.3 → 2.16.4；打包产物不再含 native addon，CI 恢复。
 
