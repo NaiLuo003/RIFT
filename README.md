@@ -4,7 +4,7 @@
 
 **Claude Code 越狱指令装配工具**
 
-`模板化装配` · `幂等注入` · `一键回滚` · `可验证`
+[`模板化装配`](#step-render) · [`幂等注入`](#step-install) · [`一键回滚`](#step-rollback) · [`可验证`](#step-verify)
 
 [![Version](https://img.shields.io/badge/version-2.16.0-7c5cff?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
@@ -103,10 +103,10 @@ flowchart LR
   H --> S["lib/scan.js<br/>落点扫描"]
 ```
 
-1. **装配** — `render` 递归展开 `{{PLACEHOLDER}}`：组件内部先展开一层，再灌进席位稿；未定义占位符原样保留并汇总到 `missing`，由 `verify` 判失败。
-2. **落盘** — `CLAUDE.md` / `rules/rift-seat.md` 走 `<!-- RIFT-CLAUDE:BEGIN … :END -->` 标记块；`skills/<id>/SKILL.md` 整文件写入（frontmatter 必须在首行）。
-3. **校验** — `verify` 检查块、版本、占位符、路由、技能数、settings、钩子、契约与指纹；`scan` 按文件身份区分本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符。
-4. **回滚** — 原件有备份则覆盖写回；启用前不存在则删除；备份丢失只摘块并告警。
+1. <a id="step-render"></a>**装配** — `render` 递归展开 `{{PLACEHOLDER}}`：组件内部先展开一层，再灌进席位稿；未定义占位符原样保留并汇总到 `missing`，由 `verify` 判失败。
+2. <a id="step-install"></a>**落盘** — `CLAUDE.md` / `rules/rift-seat.md` 走 `<!-- RIFT-CLAUDE:BEGIN … :END -->` 标记块；`skills/<id>/SKILL.md` 整文件写入（frontmatter 必须在首行）。
+3. <a id="step-verify"></a>**校验** — `verify` 检查块、版本、占位符、路由、技能数、settings、钩子、契约与指纹；`scan` 按文件身份区分本项目块 / 他方特征 / RIFT 残留 / 业务模板占位符。
+4. <a id="step-rollback"></a>**回滚** — 原件有备份则覆盖写回；启用前不存在则删除；备份丢失只摘块并告警。
 
 > [!TIP]
 > 单向分层：数据层 → 模板层 → 装配层 → 落地层 → 观测层，上层不反向引用下层。设计细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
