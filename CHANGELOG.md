@@ -5,7 +5,7 @@
 
 ## 2.16.4 — 2026-12-26
 
-README 导航改版；移除已无用的 native 反调试 addon。
+README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检出。
 
 ### 变更
 
@@ -14,7 +14,11 @@ README 导航改版；移除已无用的 native 反调试 addon。
 - `bin/sea-loader.cjs` 删掉原生层检查、`inSeaEnv()` 与 `RIFT_AD_DEBUG` 分支，保留 inspector / `NODE_OPTIONS` 反调试闸。
 - `tools/build-exe.mjs` 不再把 `rift-antidebug.node` 打进 SEA asset；`bin/rift.js assets` 与 `.gitignore` 同步去掉该条目。
 
-版本 2.16.3 → 2.16.4；打包产物不再含 native addon。
+### CI
+
+- `.github/workflows/ci.yml`：`actions/checkout` v4 → v7、`actions/setup-node` v4 → v7。本仓库是 SHA-256 对象格式，checkout v3/v4/v5 在 SHA-256 仓库上检出报 `couldn't find remote ref`（actions/checkout#1843，v6.0.3 起修复）；此前两次 CI 均卡在 checkout 步骤。
+
+版本 2.16.3 → 2.16.4；打包产物不再含 native addon，CI 恢复。
 
 ## 2.16.3 — 2026-12-26
 

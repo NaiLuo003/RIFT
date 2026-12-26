@@ -1,5 +1,7 @@
 # CI：生成物新鲜度 + 契约检查 + 临时 home 安装/校验 + 隐私自查
 # 对应 docs/OPERATIONS.md 第九节；全部 --home 临时目录，不碰真实 ~/.claude
+# 本仓库是 SHA-256 对象格式：checkout 必须 ≥ v6.0.3（v3/v4/v5 在 SHA-256 仓库上
+# 检出报 `couldn't find remote ref`，见 actions/checkout#1843 / #2439）
 name: ci
 
 on:
@@ -11,8 +13,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
