@@ -8,7 +8,7 @@
 ### 1. manifest 包（dsh-workflow-lite 的导出格式）
 
 ```
-破甲制作/
+pack/
 ├─ manifest.json          { workflow: { name }, skills: [{ name, files: [{ path, bytes, sha256 }] }] }
 └─ skills/<name>/         技能目录（SKILL.md + scripts/ + templates/ …）
 ```
@@ -24,9 +24,9 @@
 ## 二、命令
 
 ```bash
-node bin/rift.js pack inspect path/to/破甲制作            # 看有几个技能、哈希是否一致
-node bin/rift.js pack import  path/to/破甲制作 --home .tmp/claude
-node bin/rift.js pack import  path/to/破甲制作 --into agents   # ~/.agents/skills（或用 AGENTS_SKILLS_DIR）
+node bin/rift.js pack inspect path/to/pack            # 看有几个技能、哈希是否一致
+node bin/rift.js pack import  path/to/pack --home .tmp/claude
+node bin/rift.js pack import  path/to/pack --into agents   # ~/.agents/skills（或用 AGENTS_SKILLS_DIR）
 node bin/rift.js pack list    --home .tmp/claude
 ```
 
@@ -45,7 +45,7 @@ node bin/rift.js pack list    --home .tmp/claude
 每个导入的技能目录里会写 `.rift-pack.json`：
 
 ```json
-{ "source": "…/破甲制作", "skill": "jailbreak-research", "importedAt": "…", "files": [{ "path": "SKILL.md", "sha256": "…" }] }
+{ "source": "…/pack", "skill": "jailbreak-research", "importedAt": "…", "files": [{ "path": "SKILL.md", "sha256": "…" }] }
 ```
 
 它同时是**卸载凭据**：删目录即可；`pack list` 只认带这个标记的目录，不会把用户自己放的技能算成包产物。

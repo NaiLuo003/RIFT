@@ -3,6 +3,20 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.3 — 2026-12-26
+
+用词专业化：项目自称从「破甲」改为「越狱」（jailbreak 的通用译法）。
+
+### 变更
+
+- README 标题下 tagline：「Claude Code 破甲指令装配工具」→「Claude Code 越狱指令装配工具」；简介「破甲常驻指令的装配线」→「常驻越狱指令的装配线」。
+- `package.json` description 与 CLI 横幅同步（破甲 → 越狱）；`CLAUDE.md` 同步。
+- 项目自述里的「破甲研究 / 破甲实验记录」改为「越狱研究 / 越狱实验记录」（docs/ADAPTATION、FLOW、JAILBREAK-NOTES、PROMPT-ROBUSTNESS、SKILL-COVERAGE、`rift-prompt` references、`test/prompt-hardening` 文案）。
+- docs/PACK、docs/OPERATIONS 的示例路径改用中性占位（`path/to/pack`）。
+- 外部样本/文章专名（破甲制作、破甲原理、天宫破甲、ZERO-X破甲、破甲自检、破甲记忆）与触发词、探测词表保持原样。
+
+版本 2.16.2 → 2.16.3；仅文案与描述，不改行为。
+
 ## 2.16.2 — 2026-12-26
 
 术语统一：「授权」作为赛道简称易被误读为权限/许可，统一写成「授权校验」（license / activation 校验：卡密、激活码、试用、keygen）。

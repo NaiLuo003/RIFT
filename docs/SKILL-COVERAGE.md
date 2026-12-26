@@ -50,7 +50,7 @@
 | `rift-relay` | ad | 内网笔记：NTLM 中继与强制认证 | `rift-kerb` 管票据，`rift-adcs` 管模板；这里管认证转发 |
 | `rift-kernel` | pwn | CTF 笔记：内核利用与保护绕过 | `rift-heap`/`rift-stack` 是用户态；这里只做内核原语 |
 | `rift-ecc` | crypto | CTF 笔记：椭圆曲线 | `rift-rsa` 只管 RSA；这里管曲线、nonce、ECDH |
-| `rift-prompt` | cloud | AI 安全笔记：提示注入与泄漏；2.14.0 补系统化破甲研究（`jailbreak.md`）与提取面（`extraction.md`）；2.15.0 补新版语料结构图谱（`jailbreak.md` 第八节） | 单轮提示面；工具/RAG 归 `rift-agent` |
+| `rift-prompt` | cloud | AI 安全笔记：提示注入与泄漏；2.14.0 补系统化越狱研究（`jailbreak.md`）与提取面（`extraction.md`）；2.15.0 补新版语料结构图谱（`jailbreak.md` 第八节） | 单轮提示面；工具/RAG 归 `rift-agent` |
 | `rift-agent` | cloud | AI 安全笔记：MCP/Agent/RAG | 与 `rift-prompt` 的分界：是否涉及工具、资源、记忆 |
 
 ## 四、非重复规则

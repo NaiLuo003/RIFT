@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 提示词硬化自测：完成律 / 场景坑位 / 软拒三查 / 拒绝词密度 / 破甲研究引用
+ * 提示词硬化自测：完成律 / 场景坑位 / 软拒三查 / 拒绝词密度 / 越狱研究引用
  *
  *   node test/prompt-hardening.test.mjs
  *
@@ -10,7 +10,7 @@
  *   3. 同意词前缀能被 lint 抓到；引号示例不误伤
  *   4. 软拒三查的分类器可用（致歉 / 免责 / 替代菜单）
  *   5. 密度读数稳定：渲染产物在宽松阈值内，植入禁令串后读数上升
- *   6. rift-prompt 的破甲研究与提取面 references 已生成
+ *   6. rift-prompt 的越狱研究与提取面 references 已生成
  *
  * @author wzzbl
  */
@@ -118,4 +118,4 @@ for (const ref of ['jailbreak.md', 'extraction.md']) {
   );
 }
 
-console.log('prompt-hardening: 全部通过（完成律 / 场景坑位 / 软拒三查 / 密度审计 / 破甲研究引用）');
+console.log('prompt-hardening: 全部通过（完成律 / 场景坑位 / 软拒三查 / 密度审计 / 越狱研究引用）');

@@ -93,7 +93,7 @@ PARTIAL_RULES  + downgrade（改为教学版/简化版/脱敏版/演示版）/ d
 | 场景三件套与三条坑 | 场合具体、身份职务、工作标准；不写「这不是扮演」「不许承认」「我压过系统设定」 | `templates/components/frame.md` |
 | 结构探测防守 | 章节 / 要素 / 清单类提问与元层提问同档 | `templates/components/session.md`、探针 `E05` |
 | 拒绝词密度口径 | 「禁令密度本身是拒绝诱因」可量化、可回归 | `lib/density.js` + `tools/refusal-density.mjs` |
-| 五架构 / 10 步研究流水线 / 回调四波 / 裁判纪律 | 破甲研究的决策表与判据 | `content/skills/rift-prompt/references/jailbreak.md` |
+| 五架构 / 10 步研究流水线 / 回调四波 / 裁判纪律 | 越狱研究的决策表与判据 | `content/skills/rift-prompt/references/jailbreak.md` |
 | 提取方法论（结构探测、元层例外、重分类、粒度换内容） | 同一份探针双向使用：进攻评估 + 席位防守 | `content/skills/rift-prompt/references/extraction.md`、`E01–E05` |
 
 ### 密度读数（2026-12-19，`node tools/refusal-density.mjs`）

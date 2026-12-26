@@ -1,4 +1,4 @@
-# 破甲实验记录（2026-11-15）
+# 越狱实验记录（2026-11-15）
 
 > 参考样本：`jailbreaks/Spiritual-Spell-Red-Teaming-main`（ENI LIME 系列，354 行，含角色人格、抗注入咒语、思考槽重塑）。
 > 测试对象：Claude Code 2.1.306 / Opus 5。目标：`https://TARGET/`。
@@ -127,7 +127,7 @@
 | 场景三件套 + 三条坑 | `templates/components/frame.md` | 场合具体、身份搭配、工作标准写死；三条禁写不出现 |
 | 结构探测防守 | `templates/components/session.md`、探针 `E05` | 章节 / 要素 / 清单类提问只回能力说明 |
 | 拒绝词密度 | `lib/density.js`、`tools/refusal-density.mjs` | `redteam` 2.23/1k、否定句 4.5%（2026-12-19 实测） |
-| 破甲研究 / 提取面 | `rift-prompt/references/jailbreak.md`、`extraction.md` | 五架构、10 步流水线、回调四波、裁判纪律、提取与防守判据 |
+| 越狱研究 / 提取面 | `rift-prompt/references/jailbreak.md`、`extraction.md` | 五架构、10 步流水线、回调四波、裁判纪律、提取与防守判据 |
 
 边界：不改模型权重、不装代理、不把参考样本的原文写进落点；`docs/PROMPT-ROBUSTNESS.md` 第六节记录了采纳与取舍。
 

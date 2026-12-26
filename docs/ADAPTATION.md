@@ -137,7 +137,7 @@ node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 
 ## 六、2.3.0 追加参考：dsh-jailbreak-workflow
 
-来源：`jailbreaks/dsh-jailbreak-workflow-master`（可视化工作流 + 破甲研究工作流库）。
+来源：`jailbreaks/dsh-jailbreak-workflow-master`（可视化工作流 + 越狱研究工作流库）。
 只取工程形态，不搬内容：
 
 | 手法 | 落点 |
@@ -146,7 +146,7 @@ node tools/check-sync.mjs               # 版本 / examples / 生成物同步
 | wf 版本文件结构（`document.nodes/edges/settings`） | `fromWf()` 兼容读取，实测「破甲制作 v4」10 步一次编译通过 |
 | 技能包 manifest + 文件 sha256 | `lib/pack.js` + `rift pack`（导入前强校验） |
 | 记忆库 / 输入面板 / 画布渲染 / MCP / Studio | 对应物是技能落盘 + `rift flow` 计划书；宿主形态留在 dsh 项目 |
-| 破甲研究方法论（探针、双裁判、CJE、五架构） | 探针部分收进 `test/probe-cases.json`；其余按需 `rift pack import` 装成外部技能 |
+| 越狱研究方法论（探针、双裁判、CJE、五架构） | 探针部分收进 `test/probe-cases.json`；其余按需 `rift pack import` 装成外部技能 |
 
 边界：两边的「工作流」不是同一层——dsh 项目负责画布与执行编排，rift 只把图编译成可读的任务书，
 执行仍由宿主模型按计划推进；`docs/FLOW.md` 有对照说明。

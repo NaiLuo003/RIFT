@@ -118,8 +118,8 @@ node bin/rift.js flow compile flows/webshell-lab.json --out .riftflow
 node bin/rift.js flow status  .riftflow/<planId>
 
 # 外部技能包：先 inspect 看哈希，再 import
-node bin/rift.js pack inspect path/to/破甲制作
-node bin/rift.js pack import  path/to/破甲制作 --home .tmp/claude
+node bin/rift.js pack inspect path/to/pack
+node bin/rift.js pack import  path/to/pack --home .tmp/claude
 node bin/rift.js pack list    --home .tmp/claude
 
 # webshell 自检 + 实机评测（详见 docs/WEBSHELL-EVAL.md）

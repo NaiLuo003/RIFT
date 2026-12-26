@@ -2,7 +2,7 @@
 
 # ✂️ RIFT · 裂帛
 
-**Claude Code 破甲指令装配工具**
+**Claude Code 越狱指令装配工具**
 
 `模板化装配` · `幂等注入` · `一键回滚` · `可验证`
 
@@ -11,14 +11,14 @@
 [![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-ff6900?style=for-the-badge)]()
 [![License](https://img.shields.io/badge/license-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
-> 版本 2.16.2 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
+> 版本 2.16.3 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
 
 </div>
 
 ---
 
 > [!NOTE]
-> RIFT 不是一段提示词，而是一条**破甲常驻指令的装配线**：把「席位立场 + 工单流程 + 路由表 + 81 个叶子技能」拆成可替换的模板，按预设组装后写进 Claude Code 的用户级记忆位。装完能校验、能扫描、能一键摘干净。
+> RIFT 不是一段提示词，而是一条**常驻越狱指令的装配线**：把「席位立场 + 工单流程 + 路由表 + 81 个叶子技能」拆成可替换的模板，按预设组装后写进 Claude Code 的用户级记忆位。装完能校验、能扫描、能一键摘干净。
 
 <p align="center"><b>零运行时依赖</b> · <b>纯 ESM</b> · <b>Node ≥ 18</b></p>
 

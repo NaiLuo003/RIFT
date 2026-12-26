@@ -436,7 +436,7 @@ switch (cmd) {
   }
 
   default: {
-    console.log(`RIFT v${META.VERSION} · Claude Code 破甲指令装配工具 · ${claudeHome()}
+    console.log(`RIFT v${META.VERSION} · Claude Code 越狱指令装配工具 · ${claudeHome()}
 
 用法：
   rift render    [--preset redteam] [--out FILE] [--json]

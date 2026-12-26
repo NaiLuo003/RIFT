@@ -99,5 +99,5 @@ node bin/rift.js pack import .tmp/pack --home .tmp/claude
 
 - **不执行**：没有 runner、没有心跳、没有并发控制。要跑命令用 `tools/scan-runner.mjs`。
 - **不画图**：没有画布，图就是 JSON；编辑用编辑器即可。
-- **破甲研究内容走技能包**：`jailbreak-research` 这类外部内容用 `rift pack import` 装成 `<home>/skills` 下的技能，registry 只登记 RIFT 自带技能。
+- **越狱研究内容走技能包**：`jailbreak-research` 这类外部内容用 `rift pack import` 装成 `<home>/skills` 下的技能，registry 只登记 RIFT 自带技能。
 - 条件边是「软」的：判定词之外的自然语言条件依赖执行者判读，rift 不替它做结论。
