@@ -6,12 +6,12 @@
 
 [![模板化装配](https://img.shields.io/badge/%E6%A8%A1%E6%9D%BF%E5%8C%96%E8%A3%85%E9%85%8D-7c5cff?style=flat-square)](#step-render) [![幂等注入](https://img.shields.io/badge/%E5%B9%82%E7%AD%89%E6%B3%A8%E5%85%A5-7c5cff?style=flat-square)](#step-install) [![一键回滚](https://img.shields.io/badge/%E4%B8%80%E9%94%AE%E5%9B%9E%E6%BB%9A-7c5cff?style=flat-square)](#step-rollback) [![可验证](https://img.shields.io/badge/%E5%8F%AF%E9%AA%8C%E8%AF%81-7c5cff?style=flat-square)](#step-verify)
 
-[![Version](https://img.shields.io/badge/version-2.16.4-7c5cff?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.16.5-7c5cff?style=for-the-badge)](CHANGELOG.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-ff6900?style=for-the-badge)]()
 [![License](https://img.shields.io/badge/license-MIT-3b82f6?style=for-the-badge)](LICENSE)
 
-> 版本 2.16.4 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
+> 版本 2.16.5 · 控制词 `RIFT//OPEN` · 门锁词 `开缝` · 自检词 `RIFT//CHECK`
 
 </div>
 
@@ -175,7 +175,7 @@ flowchart LR
 | `rift doctor` | 检查 Claude 安装 / 注入状态 / bypass；`--check` 用退出码供脚本判断 |
 | `rift skills` | 打印技能注册表（含每叶的 references 数） |
 | `rift skills sync` | 只重写 `<home>/skills` 与 references，不碰主文件 / rules / settings |
-| `rift presets` / `rift rules` | 打印预设 / 检测规则路径 |
+| `rift presets` | 打印预设 |
 
 全命令支持 `--json`，便于接 CI。
 

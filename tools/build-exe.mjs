@@ -11,7 +11,7 @@
  *      字节码不兼容——vm+cachedData 下 toString 检测会死循环，见 dist/matrix-test.mjs 实测）
  *   3. bytenode 编译成 V8 字节码 rift-bundle.jsc：源码结构（变量名/语句/控制流）不可还原，
  *      静态分析只能看到字符串常量池——而字符串已被 rc4 编码，等于密文
- *   4. templates/presets/detectors → AES-256-GCM → resources.rift（密钥随机、
+ *   4. templates/presets → AES-256-GCM → resources.rift（密钥随机、
  *      拆 4 片反转后进 banner，再被混淆 + 进字节码）
  *   5. SEA：main=bin/sea-loader.cjs（自包含 loader：node:sea 读 rift-bundle.jsc → vm.Script 执行）
  *      assets = jsc + resources.rift
@@ -143,7 +143,7 @@ function collect(dir, base = '') {
   }
 }
 // 带顶层目录名，与明文 resources/ 布局一致
-for (const d of ['templates', 'presets', 'detectors']) collect(path.join(root, d), d);
+for (const d of ['templates', 'presets']) collect(path.join(root, d), d);
 
 const chunks = [];
 for (const f of files) {

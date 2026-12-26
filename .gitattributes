@@ -15,8 +15,6 @@
 *.cjs text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
-*.yar text eol=lf
-*.kql text eol=lf
 
 LICENSE text eol=lf
 

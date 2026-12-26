@@ -1,6 +1,6 @@
 {
   "name": "rift",
-  "version": "2.16.4",
+  "version": "2.16.5",
   "description": "RIFT — Claude Code 越狱指令装配与注入工具（模板化 / 幂等写入 / 可回滚）",
   "author": "wzzbl",
   "license": "MIT",
@@ -33,7 +33,6 @@
     "lib",
     "templates",
     "presets",
-    "detectors",
     "docs",
     "tools"
   ],

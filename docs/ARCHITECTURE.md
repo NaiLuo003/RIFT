@@ -21,7 +21,7 @@
 └─ 观测层  lib/verify.js · lib/scan.js ─── 落地校验 / 特征扫描
             lib/lint.js · lib/shellcheck.js 禁语闸 / 软拒三查 / 样本自检
             lib/density.js ──────────── 拒绝词密度
-            detectors/ · test/ ─────────── 蓝队规则与回归探针
+            test/ ─────────────────────── 回归探针
 ```
 
 单向依赖：上层不反向引用下层。`registry.js` 不 import 任何东西，`render.js` 只读 templates，
@@ -60,7 +60,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.16.4 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.16.5 preset=redteam ts=2026-12-08T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```
@@ -128,7 +128,7 @@
   `run-probes` 的许可 lint 会自动生效，不用改两处。
 - **加客户端**：`lib/paths.js` 加一套落点，`install.js` 的 `plan()` 加分支；席位稿可复用，
   只换 `META.SEAT_ID` 与门锁词。
-- **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`detectors/` 同步补规则。
+- **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`scan` 的落点扫描直接生效。
 - **加流程**：`flows/<name>.json` 走原生格式即可；要兼容 dsh 版本文件时只改 `lib/flow.js` 的 `fromWf`，
   归一结构不变，`docs/FLOW.md` 与 `test/flow.test.mjs` 一起改。
 - **加技能包格式**：`lib/pack.js` 的 `readPack` 只认 manifest / `skills/` / 单技能三种；新增形态要在

@@ -10,4 +10,4 @@
 # BREAKING CHANGE: 
 #
 # 允许的 type：feat fix perf refactor docs test build ci style chore revert
-# 允许的 scope：cli lib templates skills presets detectors scripts test docs
+# 允许的 scope：cli lib templates skills presets scripts test docs

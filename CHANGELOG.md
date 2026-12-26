@@ -3,6 +3,25 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.16.5 — 2026-12-26
+
+移除孤立蓝队规则与 `rift rules` 子命令；清理一轮死代码。
+
+### 变更
+
+- 删除 `rift rules` 子命令（原本只打印 `detectors/` 下三份规则文件路径）。
+- 删除 `detectors/`（`rift.yar` / `rift.kql` / `rift-sigma.yml`）与 `docs/DETECTION.md`：没有任何代码读取，无测试无 CI，规则已与仓库漂移（`{{APP_TITLE}}` 占位符已不存在、`./jailbreaks` 样本不在仓库）；单文件 exe 里也只打印 `memfs://` 伪路径。`scan --deep` 的检测走 `lib/markers.js`，与此无关。
+- 引用同步：`package.json` 的 `files` 去掉 `detectors`；`tools/build-exe.mjs` 不再打包 `detectors/`；`.gitmessage` 与 `docs/COMMIT_CONVENTION.md` 的 scope 表去掉 `detectors`；`README.md` 命令表去掉 `rift rules`；`docs/ARCHITECTURE.md` 分层图与「加检测」说明同步。
+
+### 清理
+
+- 未使用导入：`lib/enc-resources.js` 的 `path`、`test/no-refusal.test.mjs` 的 `fs` / `path`、`tools/privacy-check.mjs` 的 `os`。
+- `bin/sea-loader.cjs`：删除重复定义的 `isBytecode()`（两处完全相同）与恒死的 `sourceLen` 变量（`void sourceLen`）。
+- `bin/rift.js`：去掉 `repoRoot` 导入（`rules` 删除后无引用）。
+- `.gitattributes` 删掉 detectors 专用的 `*.yar` / `*.kql` 规则；`.gitignore` 删掉与 `dist/` 重复的逐文件条目。
+
+版本 2.16.4 → 2.16.5；删除 CLI 子命令与仓库内文件，其余行为不变。
+
 ## 2.16.4 — 2026-12-26
 
 README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检出。

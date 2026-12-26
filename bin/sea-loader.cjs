@@ -52,10 +52,6 @@ function decryptJsc(raw) {
   return raw;
 }
 
-function isBytecode(buf) {
-  return buf.subarray(2, 4).equals(MAGIC_NUMBER);
-}
-
 function patchRuntimeHeader(bytecode, dummy) {
   dummy.copy(bytecode, 12, 12, 16); // node>=12：flagHash 区段 [12,16)
 }
@@ -77,14 +73,12 @@ function runJsc(cachedData, filename) {
   // 以 CJS 语义执行：jsc 里保存的是模块源码的字节码，需要 exports/require/module 上下文
   const fn = script.runInThisContext({ filename });
   const wrapped = typeof fn === 'function' ? fn : null;
-  const sourceLen = len; // 保持与 cachedData 对应的源长度一致性
   const mod = new Module(filename, null);
   mod.filename = filename;
   mod.paths = Module._nodeModulePaths(path.dirname(filename));
   const compileFn = wrapped
     ? () => wrapped(mod.exports, mod.require.bind(mod), mod, filename, path.dirname(filename))
     : () => { throw new Error('字节码未包含可执行函数'); };
-  void sourceLen;
   const result = compileFn();
   return result === undefined ? mod.exports : result;
 }

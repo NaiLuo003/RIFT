@@ -13,8 +13,6 @@
  * @author wzzbl
  */
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import { render, readTemplate } from '../lib/render.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
 import { refusalHits, partialHits, hitReport } from '../lib/lint.js';

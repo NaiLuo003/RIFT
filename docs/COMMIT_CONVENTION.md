@@ -66,7 +66,6 @@ fix(templates,skills): 修正占位符归属判定
 | `templates` | `templates/` |
 | `skills` | `templates/skills/`、`lib/registry.js` 的技能定义 |
 | `presets` | `presets/` |
-| `detectors` | `detectors/` |
 | `scripts` | `enable.bat`、`disable.bat`、`tools/` |
 | `test` | `test/` |
 | `docs` | `docs/`、`README.md`、`CHANGELOG.md` |

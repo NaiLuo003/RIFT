@@ -13,7 +13,6 @@
  *   rift skills   [--json]          列出技能注册表
  *   rift skills sync [--home DIR] [--dry-run]  只同步 skills/ 与 references
  *   rift presets                    列出预设
- *   rift rules                      输出蓝队检测规则路径
  *
  * @author wzzbl
  */
@@ -27,7 +26,7 @@ import { scan, scanReport } from '../lib/scan.js';
 import { loadFlow, compileFlow, writeRun, readRun, validateFlow, exportSkill } from '../lib/flow.js';
 import { readPack, importPack, listPacks, packTarget } from '../lib/pack.js';
 import { PARENTS, LEAVES } from '../lib/registry.js';
-import { presetsDir, repoRoot, claudeHome, resourceRoot } from '../lib/paths.js';
+import { presetsDir, claudeHome, resourceRoot } from '../lib/paths.js';
 import { memList, memRead } from '../lib/enc-resources.js';
 import { claudeEvidence, readRiftState, readSettings, projectPermissionOverrides } from '../lib/claude.js';
 
@@ -231,17 +230,6 @@ switch (cmd) {
       const p = JSON.parse(src);
       console.log(`${p.name.padEnd(10)} ${p.description}`);
       console.log(`           sections=[${p.includes.join(', ')}] skills=${p.skills} rules=${p.injectRules} lock=${p.lock}`);
-    }
-    break;
-  }
-
-  case 'rules': {
-    if (isMemfs()) {
-      const rels = memList('detectors').filter((f) => !f.includes('/'));
-      for (const f of rels) console.log(`memfs://detectors/${f}`);
-    } else {
-      const dir = path.join(repoRoot(), 'detectors');
-      for (const f of fs.readdirSync(dir)) console.log(path.join(dir, f));
     }
     break;
   }
@@ -453,7 +441,6 @@ switch (cmd) {
   rift skills sync [--preset redteam] [--home DIR] [--dry-run] [--no-prune] [--json]
                                               只同步 skills/ 与 references，不碰主文件与 settings
   rift presets
-  rift rules
 
 预设：redteam（默认；lite / standard / ultra 仅保留给 CLI 兼容）
 落点：CLAUDE_CONFIG_DIR 或 ~/.claude`);
