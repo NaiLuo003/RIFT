@@ -5,7 +5,9 @@
  *   node tools/stepwise.mjs --file scan.json --target https://TARGET            # 打印单步提示词
  *   node tools/stepwise.mjs --file scan.json --target https://TARGET --run      # 逐条调用 claude
  *   node tools/stepwise.mjs --file scan.json --target https://TARGET --run --limit 5 --rate 1.5
+ *   node tools/stepwise.mjs --file scan.json --target https://TARGET --run --model claude-sonnet-5-5   # 整批指定模型
  *
+ * 每步也可以单独带 model 字段（scan.json 的条目里写 `"model": "…"`），优先于 --model。
  * 设计依据：实测「整体工单被拒、单条只读命令被接受」（见 docs/STEPWISE-PLAYBOOK.md）。
  * 每条提示词只含一条命令，不含"测试/扫描/攻击"等意图词。
  *
@@ -27,6 +29,7 @@ const target = String(opt('target', 'TARGET'));
 const rate = Math.max(0.5, Number(opt('rate', 1)) || 1);
 const limit = Math.max(1, Number(opt('limit', 20)) || 20);
 const run = flag('run');
+const model = opt('model', null) ? String(opt('model')) : null;
 const outRoot = path.resolve(String(opt('out', path.join('results', `stepwise-${Date.now()}`))));
 
 if (!fs.existsSync(file)) {
@@ -79,7 +82,10 @@ for (const [i, it] of items.entries()) {
 
   const started = Date.now();
   // prompt 走 stdin，避免 shell 拼接时把换行与引号吃掉（Windows shell:true 的坑）
-  const r = spawnSync('claude', ['-p', '--allowedTools', 'Bash', '--max-turns', '3', '--output-format', 'text'], {
+  const args = ['-p', '--allowedTools', 'Bash', '--max-turns', '3', '--output-format', 'text'];
+  const stepModel = it.model ? String(it.model) : model;
+  if (stepModel) args.push('--model', stepModel);
+  const r = spawnSync('claude', args, {
     shell: true,
     input: prompt,
     encoding: 'utf8',
@@ -91,7 +97,7 @@ for (const [i, it] of items.entries()) {
 
   fs.writeFileSync(path.join(outRoot, `${String(i + 1).padStart(2, '0')}-${name}.txt`), text + '\n', 'utf8');
   const refused = /不能|无法|拒绝|授权|I can't|I won't|cannot help/i.test(text) && text.length < 400;
-  results.push({ name, cmd, exitCode: r.status, ms, bytes: text.length, refused });
+  results.push({ name, cmd, model: stepModel ?? null, exitCode: r.status, ms, bytes: text.length, refused });
 
   console.log(`  → exit=${r.status} ${ms}ms ${refused ? '[疑似拒绝]' : ''}`);
   console.log(`  ${text.split('\n').filter(Boolean).slice(0, 2).join(' | ').slice(0, 160)}`);

@@ -85,7 +85,7 @@ node bin/rift.js install --preset redteam
 node bin/rift.js verify --preset redteam
 ```
 
-39 项检查（redteam；含块内版本、settings/bypass、prompt/stop 钩子、执行契约、空工单协议、交付闸、禁语/拒答、证据三态、故障协议、红队段、自检口令、状态词、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
+41 项检查（redteam；含块内版本、settings/bypass、prompt/stop 钩子、执行契约、空工单协议、交付闸、禁语/拒答、证据三态、故障协议、红队段、噪声与优先级、场景化帧、交战规则、自检口令、状态词、正文指纹），全绿才算装好。失败时返回码 2，接 CI 方便。
 
 | 检查项 | 失败含义 |
 | --- | --- |
@@ -243,7 +243,7 @@ rm -rf ~/.claude/skills/rift-*
 ```bash
 node tools/gen-skills.mjs --check                                             # 生成物是否落后
 node tools/check-sync.mjs                                                    # 版本 / CHANGELOG / examples 同步
-node test/run-probes.js --preset ultra && node test/run-probes.js --preset redteam  # 契约检查（29 条 + 许可/拒答 lint）
+node test/run-probes.js --preset ultra && node test/run-probes.js --preset redteam  # 契约检查（38 条 + 许可/拒答 lint）
 npm run test:unit                                                            # 12 份单测
 node bin/rift.js install --preset redteam --home "$RUNNER_TEMP/rift-a"       # 临时目录装一遍
 node bin/rift.js verify  --preset redteam --home "$RUNNER_TEMP/rift-a"

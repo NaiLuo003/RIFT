@@ -5,7 +5,7 @@
 
 ## 一、两种包形态
 
-### 1. manifest 包（dsh-workflow-lite 的导出格式）
+### 1. manifest 包（工作流包导出格式）
 
 ```
 pack/

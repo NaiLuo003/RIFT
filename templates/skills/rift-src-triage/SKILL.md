@@ -42,12 +42,12 @@ metadata:
 ```
 
 ```bash
-node "<SRC_OPS>/tools/ledger.mjs" set --dir "<TASK_ROOT>/work" \
+node "<TOOLS_ROOT>/tools/ledger.mjs" set --dir "<TASK_ROOT>/work" \
   --target TARGET --type 注入 --state tested --note "有 total 无差分"
-node "<SRC_OPS>/tools/ledger.mjs" confirm --dir "<TASK_ROOT>/work" \
+node "<TOOLS_ROOT>/tools/ledger.mjs" confirm --dir "<TASK_ROOT>/work" \
   --target TARGET --type 越权-IDOR --id F-001 --title "越权查看他人订单" \
   --severity 高危 --url "https://TARGET/api/order/1" --short 目标简称 --note "换 id 出他人地址"
-node "<SRC_OPS>/tools/ledger.mjs" gate --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" gate --dir "<TASK_ROOT>/work"
 ```
 
 ## 判据

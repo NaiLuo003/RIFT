@@ -62,7 +62,7 @@ try {
   assert.equal(st.steps.length, 4);
   assert.ok(st.steps.every((s) => s.status === 'pending'), '初始状态应为 pending');
 
-  // wf 兼容格式：dsh-workflow-lite 的 document
+  // wf 兼容格式：工作流版本文件的 document
   const wf = {
     document: {
       nodes: [

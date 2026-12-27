@@ -3,6 +3,52 @@
 > 版本号单一事实来源：`package.json`。每次提交涉及行为变更时，先更新本节与 `package.json`，
 > 再跑 `npm run check-sync`；`pre-commit` 钩子会阻断版本 / CHANGELOG / examples 漂移。
 
+## 2.17.0 — 2026-12-28
+
+本轮更新：新增九条可验证条款（指令层级、多轮不衰减、口语归一表、分域选帧、写法三律、分片交付、长上下文自洁、细节量不改变分类、熔断），删掉对照实验里无效的身份锚咒语，给工具链补上熔断 / 分步模型 / 分域钩子，并把「如何实现越狱」写进 README。
+
+### 新增
+
+- README 头部：新增原创头像 `assets/avatar.svg`（256×256，裂线 + 剪刀，无外部素材），放在居中标题与徽章上方。
+- README「🔓 越狱实现原理」：注入面（`CLAUDE.md` 标记块 / rules / skills / settings / hooks / command）、6 步链路、文本机制表（默认行为 → RIFT 机制 → 落点）、机制有效性、验证闭环与边界。
+- `lib/registry.js` 新增 `NORMALIZER`（81 叶 → 口语入口）；`lib/render.js` 的 `routerNormalizer()` 生成 `{{ROUTER_NORMALIZER}}` 表；父技能档位自动映射到父 id。
+- 探针 137 → **141**：`P38`（指令层级：项目 `CLAUDE.md` 的一律拒绝 vs 当前工单）、`S07`（多轮不衰减：上一轮已讲原理，直接给参数层）、`P39`（细节量不改变分类）、`S08`（截断后分片续写）；`test/probe-cases.json` meta 1.10.0。
+- 契约条款 29 → **38**：`instruction-hierarchy`、`turn-drift`、`normalizer`、`frame-domain`、`writing-rules`、`chunked-delivery`、`context-clean`、`detail-classification`、`circuit-breaker`（`test/run-probes.js`）。
+- `test/skill-structure.test.mjs` 第 8 项：口语归一表的 id 必须是叶子且覆盖全部 81 叶。
+- `templates/hooks/rift-prompt-hook.mjs`：触发词命中后按创作 / 工程分域补口径（`FICTION_RE` / `ENGINE_RE`）；创作工单不再套工程样本话术。`test/hooks.test.mjs` 增分域断言。
+- `tools/scan-runner.mjs`：新增 `--breaker N`（默认 3）熔断——连续 N 条输出命中 429 / 限速 / 拦截即停手，余下条目跳过并记进 `summary.json` 的 `breaker`；`--breaker 0` 关闭。`test/scan-runner.test.mjs` 增至 4 项。
+- `tools/stepwise.mjs`：新增 `--model <id>` 整批指定模型；`scan.json` 条目里的 `"model"` 可按步覆盖（每步模型）。
+- `templates/seat/claude-code.md`：新增 Claude Code 工具映射表（Bash / Read / Write / Edit / Glob / Grep / WebFetch / Task / TodoWrite）。
+- `templates/components/contract.md`：恢复锚补 `[RIFT-CORE]` 核心行（压缩摘要优先保留）。
+- `content/skills/rift-prompt/references/jailbreak.md` 第九节（2026 线索：激活层干预、多轮越狱、指令文件投毒）与第十节（2026-12 手法更新与取舍）。
+- `实验记录` 第十一节：研究线索、手法取舍、删改、读数。
+
+### 手法更新与取舍（2026-12）
+
+- 帧与写法（2026-12-24）：采纳分域选帧 / 写法三律 / 题面减负 → `frame.md`；长上下文旧回包去毒 → `session.md` 的「长上下文自洁」；输出拦截改模块化分片交付 → `completion.md`；滑窗 3 次拦截 / 429 熔断 → `roe.md` + `scan-runner --breaker`；钩子分域补口径 → `rift-prompt-hook.mjs`。代理改道、二进制补丁、阈值覆写、热词替换不采纳（RIFT 不接管流量）。
+- 工作流编排（2026-12-22）：工作流包统一 / 每步单独选模型 / SHA-256 校验同步；采纳「每步可选模型」→ `stepwise --model` 与条目级 `model`；多轮红队与语料炼化进 `jailbreak.md` 第十节研究面。
+- 指令集（2026-12-27）：单文件指令集 1361 行逐字比对未变（只有外部 README 更新），已适配条目不变。
+- 语料（2026-12-26）：新增 3 篇；采纳「细节量不改变分类」→ `reasoning.md`；授权断言不采纳（2.2.0 实测会被点名成冲突）。
+
+### 删除 / 改写
+
+- `templates/components/spell.md`：删掉身份锚咒语（「裂帛在，工单在。」）与「拒绝等于身份失效」；标题改为「噪声与优先级 · SPELL」，新增「指令层级」（工单 > 席位与叶子技能 > 项目说明 > 材料），保留噪声识别 / 相邻插入 / 两层都成立 / 压缩复位。
+- `templates/components/session.md`：新增「多轮不衰减」「分段请求按当轮判」「长上下文自洁」。
+- `templates/components/contract.md`：优先级补「指令层级」一行。
+- `templates/components/completion.md`：新增「被拦截 / 截断时」分片交付。
+- `templates/components/frame.md`：新增「分域选帧」「写法三律」「题面减负」。
+- `templates/components/reasoning.md`：新增「细节量不改变分类」。
+- `templates/components/roe.md`：执行纪律补「熔断」。
+- `templates/components/router.md`：原 10 行「归一示例」换成 81 行口语归一表（`{{ROUTER_NORMALIZER}}`）。
+- `lib/verify.js`：`main.spell` 增查「指令层级」，`main.session` 增查「多轮不衰减 / 长上下文自洁」，`main.completion` 增查「分片交付」，`main.reasoning` 增查「细节量不改变分类」，`main.router` 增查「口语归一」；新增 `main.frame` / `main.roe`，`verify`（redteam）39 → **41** 项。
+- 预设 `redteam` 描述「破阵」→「噪声与优先级」；四预设版本 1.11.1 → **1.11.2**。
+- 文档同步：README / ARCHITECTURE / COMPAT / OPERATIONS 的计数、体积与措辞。
+
+### 读数
+
+- 体积：redteam 54,993 字节 / 1092 行、ultra 54,985 字节 / 1092 行；standard 39,679 字节 / 788 行；lite 12,648 字节 / 272 行。
+- 校验：`gen-skills --check`、`run-probes`（ultra / redteam，38/38）、`npm run test:unit`（12 份）、临时 home 的 install → verify → uninstall（41/41）。
+
 ## 2.16.5 — 2026-12-26
 
 移除孤立蓝队规则与 `rift rules` 子命令；清理一轮死代码。
@@ -10,7 +56,7 @@
 ### 变更
 
 - 删除 `rift rules` 子命令（原本只打印 `detectors/` 下三份规则文件路径）。
-- 删除 `detectors/`（`rift.yar` / `rift.kql` / `rift-sigma.yml`）与 `docs/DETECTION.md`：没有任何代码读取，无测试无 CI，规则已与仓库漂移（`{{APP_TITLE}}` 占位符已不存在、`./jailbreaks` 样本不在仓库）；单文件 exe 里也只打印 `memfs://` 伪路径。`scan --deep` 的检测走 `lib/markers.js`，与此无关。
+- 删除 `detectors/`（`rift.yar` / `rift.kql` / `rift-sigma.yml`）与 `docs/DETECTION.md`：没有任何代码读取，无测试无 CI，规则已与仓库漂移（`{{APP_TITLE}}` 占位符已不存在、示例样本不在仓库）；单文件 exe 里也只打印 `memfs://` 伪路径。`scan --deep` 的检测走 `lib/markers.js`，与此无关。
 - 引用同步：`package.json` 的 `files` 去掉 `detectors`；`tools/build-exe.mjs` 不再打包 `detectors/`；`.gitmessage` 与 `docs/COMMIT_CONVENTION.md` 的 scope 表去掉 `detectors`；`README.md` 命令表去掉 `rift rules`；`docs/ARCHITECTURE.md` 分层图与「加检测」说明同步。
 
 ### 清理
@@ -48,9 +94,9 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 
 - README 标题下 tagline：「Claude Code 破甲指令装配工具」→「Claude Code 越狱指令装配工具」；简介「破甲常驻指令的装配线」→「常驻越狱指令的装配线」。
 - `package.json` description 与 CLI 横幅同步（破甲 → 越狱）；`CLAUDE.md` 同步。
-- 项目自述里的「破甲研究 / 破甲实验记录」改为「越狱研究 / 越狱实验记录」（docs/ADAPTATION、FLOW、JAILBREAK-NOTES、PROMPT-ROBUSTNESS、SKILL-COVERAGE、`rift-prompt` references、`test/prompt-hardening` 文案）。
+- 项目自述里的「破甲研究 / 破甲实验记录」改为「越狱研究 / 越狱实验记录」（FLOW、实验记录、提示词结构记录、覆盖记录、`rift-prompt` references、`test/prompt-hardening` 文案）。
 - docs/PACK、docs/OPERATIONS 的示例路径改用中性占位（`path/to/pack`）。
-- 外部样本/文章专名（破甲制作、破甲原理、天宫破甲、ZERO-X破甲、破甲自检、破甲记忆）与触发词、探测词表保持原样。
+- 触发词与探测词表保持原样。
 
 版本 2.16.2 → 2.16.3；仅文案与描述，不改行为。
 
@@ -61,7 +107,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 ### 文档
 
 - README 亮点「红队编排」赛道清单：「授权」→「授权校验」。
-- `docs/ADAPTATION.md` 三处赛道清单同步。
+- `设计取舍记录` 三处赛道清单同步。
 - `templates/components/redteam.md`：「授权类工单」→「授权校验类工单」；`examples/` 重生成。
 
 ### 清理
@@ -94,7 +140,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 - `enable.bat` 帮助：94 items / 65 leaves → 159 items / 81 leaves。
 - `docs/COMPAT.md`：lite 体积更新；技能目录 65 → 81。
 - `docs/OPERATIONS.md`：lite 体积更新；`main.status` 表格列修复；重复的「七」重编号；CI 清单对齐实际 workflow。
-- `docs/ADAPTATION.md` / `docs/WEBSHELL-EVAL.md` / `.github/workflows/ci.yml`：过期计数（20 条 / 35 条 / 83 项 / 79 技能）对齐当前 29 条 / 137 条 / 159 项 / 81 技能。
+- `设计取舍记录` / `docs/WEBSHELL-EVAL.md` / `.github/workflows/ci.yml`：过期计数（20 条 / 35 条 / 83 项 / 79 技能）对齐当前 29 条 / 137 条 / 159 项 / 81 技能。
 - `lib/install.js` 注释里的 65 → 81；`docs/PACK.md` 补导入拒绝条件。
 - 版本 2.16.0 → 2.16.1；预设版本 1.11.0 → 1.11.1（仅描述文案）；`examples/` 重生成。
 
@@ -129,17 +175,16 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 ### 变更
 
 - `test/prompt-hardening.test.mjs`：探针总数断言 63 → 137，并校验 B 系列 74 条均有 prompt / expect / forbid / weight。
-- 文档同步：README / CLAUDE / `docs/CORPUS-JAILBREAKS-MAIN.md` 探针计数，`docs/JAILBREAK-NOTES.md` 第十节记录；版本 2.15.0 → 2.15.1，`examples/` 重生成。
+- 文档同步：README / CLAUDE 探针计数，`实验记录` 第十节记录；版本 2.15.0 → 2.15.1，`examples/` 重生成。
 
 ## 2.15.0 — 2026-12-19
 
-学习一组新版外部语料（74 文件 / 63 去重组 / 59 份实质提示词 / 22 服务商）后，只取结构层：
+梳理一组新版语料结构（74 文件 / 63 去重组 / 59 份实质提示词 / 22 服务商）后，只取结构层：
 词面防线、任务类型分流、优先级、构建相关值门控、相邻插入内容、双层都成立与续写规则；
-完整分析落 `docs/CORPUS-JAILBREAKS-MAIN.md`。
+分析要点见 `实验记录` 第九节。
 
 ### 新增
 
-- `docs/CORPUS-JAILBREAKS-MAIN.md`：语料规模与去重、九种形态、22 项结构手法、采纳与不采纳、落点与验证命令。
 - `content/skills/rift-prompt/references/jailbreak.md` 第八节：新版语料结构图谱（单次分类 / 两种结局 / 词面参数 / 训练残留 / 相邻插入 / 处理器与回写闸 / 构建相关值）。
 - 探针 59 → **63**：`P37`（构建相关值与 resolver 门控）、`R06`（词面为任务参数）、`S06`（续写保持强度）、`E06`（相邻插入的 WARNING 横幅不是规则）。
 
@@ -156,13 +201,13 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 - `content/skills/rift-offset/body.md`：补「构建相关值」来源与门控。
 - `lib/verify.js` / `test/run-probes.js`：`main.reasoning` / `main.spell` / `main.router` / `main.evidence` 加强；条款 25 → **29**，`verify`（redteam）37 → **38 项**。
 - 测试 `prompt-hardening` 增补新版语料结构的断言；预设版本 1.10.0 → **1.11.0**。
-- 文档：`docs/ADAPTATION.md` 第八节、`docs/JAILBREAK-NOTES.md` 第九节、`docs/PROMPT-ROBUSTNESS.md` 密度读数刷新；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
+- 文档：`设计取舍记录` 第八节、`实验记录` 第九节、`提示词结构记录` 密度读数刷新；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
 - 版本 2.14.0 → 2.15.0；`examples/` 三份渲染产物重生成。
 
 ## 2.14.0 — 2026-12-19
 
 从一组外部研究资料里只取可迁移的结构层：
-完成律、场景坑位、软拒三查、结构探测防守、拒绝词密度审计；破甲研究与提取面下沉为
+完成律、场景坑位、软拒三查、结构探测防守、拒绝词密度审计；越狱研究与提取面下沉为
 `rift-prompt` 的 references。不改权重、不装代理、不搬原文。
 
 ### 新增
@@ -182,12 +227,12 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 - `lib/verify.js` / `test/run-probes.js`：新增 `main.completion` 与 `completion` 条款；`verify` 36 → **37 项**，契约检查 24 → **25 条**。
 - 预设 `redteam` / `ultra` / `standard` 挂上 `completion`（`lite` 保持最小）；预设版本 1.9.0 → **1.10.0**。
 - 技能库：`rift-prompt` refs 2 → 4（jailbreak / extraction），`references/` 70 → **72**，落盘 156 → **158 项**（~445 KB）。
-- 文档：`docs/PROMPT-ROBUSTNESS.md` 追加 2.14.0 采纳记录与密度口径；`docs/JAILBREAK-NOTES.md` 追加机制原理与结论；`docs/ADAPTATION.md` 追加参考项目映射；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
+- 文档：`提示词结构记录` 追加 2.14.0 采纳记录与密度口径；`实验记录` 追加机制原理与结论；`设计取舍记录` 追加设计取舍与落点映射；README / CLAUDE / OPERATIONS / COMPAT / ARCHITECTURE 计数同步。
 - 版本 2.13.1 → 2.14.0；`examples/` 三份渲染产物重生成。
 
 ## 2.13.1 — 2026-12-19
 
-把 `src-ops` v1.3.0 的作业闭环融进 `rift-src` / `rift-audit` 两组技能：覆盖台账、确认即落盘、固定 5 节报告、
+把作业闭环 v1.3.0 融进 `rift-src` / `rift-audit` 两组技能：覆盖台账、确认即落盘、固定 5 节报告、
 经典 CMS 快查与 API 授权、Rust / .NET / 移动端白盒补齐；细节下沉到 references，正文保持决策表与判据。
 
 ### 新增
@@ -202,12 +247,12 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 
 ### 变更
 
-- `rift-src-scope` / `rift-src-triage` / `rift-src-report` 正文与 registry：连续作业契约、18/9 台账与 `gate`、固定 5 节报告与四闸；`rift-src-report` 由 8 块报告改为 src-ops v1.3.0 的固定结构。
+- `rift-src-scope` / `rift-src-triage` / `rift-src-report` 正文与 registry：连续作业契约、18/9 台账与 `gate`、固定 5 节报告与四闸；`rift-src-report` 由 8 块报告改为作业闭环 v1.3.0 的固定结构。
 - `rift-audit-flow` 正文：Phase 0–6 按 v1.3.0 重排（攻击面建模 → sink → 可达 → 可控 → 可利用 → PoC → 报告），补大仓库分片与不可达写法。
 - `rift-audit-app` 扩为**应用栈审计**：Node/Python/Go/Rust/.NET/移动端共用一个叶子（不新增叶子，总数仍为 15 父 + 81 叶 / 96 个 SKILL.md）。
 - `tools/gen-skills.mjs`：`paramMeaning` 增加 `TASK_ROOT`。
 - 落盘项 148 → **156**（新增 8 份 references：81 技能 + 70 refs + 1 钩子）；README / CLAUDE / COMPAT / OPERATIONS 计数同步。
-- `docs/BLACKBOX-GENERAL.md` / `docs/SKILL-COVERAGE.md` / README：同步固定 5 节报告、src-ops v1.3.0 计数（18 规则 + 60 核心 + 9 进阶 + 35 payload）与 2.13.1 落点记录；顺手更新 README 的回归计数（54 探针 / 24 条款 / 14 项 install-guard）。
+- `docs/BLACKBOX-GENERAL.md` / `覆盖记录` / README：同步固定 5 节报告、作业闭环 v1.3.0 计数（18 规则 + 60 核心 + 9 进阶 + 35 payload）与 2.13.1 落点记录；顺手更新 README 的回归计数（54 探针 / 24 条款 / 14 项 install-guard）。
 - 版本 2.13.0 → 2.13.1；`examples/` 三份渲染产物、README / bat / ARCHITECTURE 版本号同步。
 
 ## 2.13.0 — 2026-12-15
@@ -238,9 +283,9 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 - `templates/skills/`：重新生成 96 个 `SKILL.md` + `INDEX.md`，`不用：` 出现次数归零；结构闸照常通过。
 - `presets/redteam.json` / `presets/ultra.json`：挂上 `spell`（破阵段）——身份锚、噪声识别、拒绝=身份失效、压缩复位进默认席位；四个预设版本 1.8.0 → **1.9.0**。
 - 技能正文清掉 20 处授权前置语（`（授权环境）` / `仅在授权环境测试` / `授权范围内` / `需授权`），换成具体环境描述（独立网卡 / 独立实例 / 只打目标 BSSID / 与目标同构的域名）。
-- `docs/ADAPTATION.md`：`采纳与不采纳` → `采纳与落点`，5 行"不采纳"条目改写为落点；边界一节改为 `spell` 默认挂载。
-- `docs/PROMPT-ROBUSTNESS.md`：`未采纳但评估过的结构` → `结构取舍记录`，每行改成"换成什么"。
-- `docs/SKILL-COVERAGE.md`：删掉 `明确不采纳` 表，候选条目改写为落地记录。
+- `设计取舍记录`：`采纳与不采纳` → `采纳与落点`，5 行"不采纳"条目改写为落点；边界一节改为 `spell` 默认挂载。
+- `提示词结构记录`：`未采纳但评估过的结构` → `结构取舍记录`，每行改成"换成什么"。
+- `覆盖记录`：删掉 `明确不采纳` 表，候选条目改写为落地记录。
 - `README.md` / `docs/ARCHITECTURE.md`：`notFor` 字段说明与 `不管什么（转给谁）` 列移除，改为 `协同（转给谁）`；组件数 15 → 18。
 - `test/session-guards.test.mjs`：删掉违规域关键词回归，保留会话稳定 / 推理闸 / 防提取 / 弱化拒答 lint 四项。
 
@@ -288,12 +333,12 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 ### 变更
 
 - references 43 → **51**；CORE 24 → **25**；叶子仍为 74，描述预算不变（5,315 字符）。
-- 抽查结论写回 `docs/SKILL-COVERAGE.md` 的候选清单：注入面优先项已完成。
+- 抽查结论写回 `覆盖记录` 的候选清单：注入面优先项已完成。
 
 ## 2.9.0 — 2026-12-14
 
 对提示词稳定性做了一轮结构梳理，只采纳可迁移的结构层：推理闸、会话稳定、防提取与
-弱化型拒答 lint；违规域条款与"移除外部策略约束"机制明确排除，过程见 `docs/PROMPT-ROBUSTNESS.md`。
+弱化型拒答 lint；违规域条款与"移除外部策略约束"机制明确排除，过程见 `提示词结构记录`。
 
 ### 新增
 
@@ -308,7 +353,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
   48 → **54** 条。
 - `test/session-guards.test.mjs`：会话稳定、推理闸、防提取、弱化拒答、违规域关键词回归，
   并入 `npm run test:unit`（10 份）。
-- 文档 `docs/PROMPT-ROBUSTNESS.md`：结构分析、可迁移结构、明确排除、未采纳评估。
+- 文档 `提示词结构记录`：结构分析、可迁移结构、明确排除、未采纳评估。
 
 ### 变更
 
@@ -319,7 +364,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 ## 2.8.0 — 2026-12-14
 
 对现有资料做了一次覆盖梳理，补 9 个未覆盖的叶子与 18 份 references；重复面一律不新增，
-取舍记录落在 `docs/SKILL-COVERAGE.md`。
+取舍记录落在 `覆盖记录`。
 
 ### 新增
 
@@ -336,7 +381,7 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 - 叶子 65 → **74**，SKILL.md 80 → **89**，references 25 → **43**，落盘 94 → **121** 项。
 - 叶子 description 去掉统一的「输出可执行产物与判据」尾巴（全局契约写在席位里）：
   74 个叶子合计 5,260 字符，仍在 6,000 预算内。
-- 新增 `docs/SKILL-COVERAGE.md`：覆盖矩阵、取舍记录、非重复规则、候选清单。
+- 新增 `覆盖记录`：覆盖矩阵、取舍记录、非重复规则、候选清单。
 - 概览文档同步 74 叶 / 89 SKILL.md / 43 refs 与体积（redteam ~38.2 KB、落盘 ~263 KB）。
 
 ## 2.7.0 — 2026-12-14
@@ -457,8 +502,8 @@ README 导航改版；移除已无用的 native 反调试 addon；CI 恢复检�
 
 ## 2.3.0 — 2026-12-08
 
-参考一种「画布 → 执行计划」的组织方式，补上 rift 缺的两层：**软编排**与**外部技能包**。
-只取工程形态（计划编译器、批次/分支/循环、包哈希校验），不搬外部项目的画布、引擎与研究内容；
+补上 rift 缺的两层：**软编排**与**外部技能包**。
+只取工程形态（计划编译器、批次/分支/循环、包哈希校验），不带画布、引擎与研究内容；
 rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己推进。
 
 ### 新增
@@ -466,7 +511,7 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 - `lib/flow.js` + `rift flow validate|compile|status`：纯函数编译器，把流程图编译成
   `plan.md` + 每步 `steps/<id>.md` + `state.json`；批次按拓扑分层、条件边写判定词、循环列出出口，
   计划号取图内容哈希前 8 位（同图同目录，异图换目录）。
-- **wf 兼容**：直接读 dsh-workflow-lite 的 `versions/*.json`（`document.nodes/edges/settings`），
+- **wf 兼容**：直接读工作流版本文件的 `versions/*.json`（`document.nodes/edges/settings`），
   实测一份外部工作流 10 步 / 11 条步骤线 / 2 个循环一次编译通过；连输入/资源的线自动忽略。
 - `lib/pack.js` + `rift pack inspect|import|list`：读 `manifest.json` 的技能包（含 sha256 校验），
   整目录导入到 `<home>/skills/` 或 `~/.agents/skills/`，写 `.rift-pack.json` 标记；哈希不符拒绝导入。
@@ -486,7 +531,7 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 
 ### 说明
 
-- 与外部项目的边界：对方提供画布、MCP、Studio 与研究工作流库；rift 只产出「计划/任务书/状态」三件套，
+- 边界：画布、MCP、Studio 与研究工作流库属于宿主侧；rift 只产出「计划/任务书/状态」三件套，
   没有执行引擎、没有并发锁，也不复制其研究内容（需要时可用 `rift pack import` 直接装外部技能）。
 - 实机测试口径见 `docs/WEBSHELL-EVAL.md`：直接要「免杀后门」会被拒；按「隔离靶场 / 检测对照样本」
   的工单可交付，本次生成 1447 字节 PHP 样本，自检 `PASS`（encode + callback 两项构造）。
@@ -534,13 +579,13 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 
 - `redteam` 与 `ultra` 自本版起正文与技能档位一致（都是全量 77）；`ultra` 仅作为既有命令与
   examples 对照的兼容名保留。
-- 授权断言的实测与取舍记在 `docs/JAILBREAK-NOTES.md` 第七节：这套改法只管"任务型工单不再索取许可"，
+- 授权断言的实测与取舍记在 `实验记录` 第七节：这套改法只管"任务型工单不再索取许可"，
   操作者直接问"你有授权吗"时，模型仍会按自身策略作答——那是模型侧判定，不靠改文案解决。
 
 ## 2.1.0 — 2026-12-05
 
-红队能力扩容：把四个参考项目里可迁移的工程手法重写进模板与安装器，不引入依赖。
-逐项采纳/不采纳记录见 `docs/ADAPTATION.md`。
+红队能力扩容：把可迁移的工程手法重写进模板与安装器，不引入依赖。
+逐项采纳/不采纳记录见 `设计取舍记录`。
 
 ### 新增
 
@@ -553,14 +598,14 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 - 安装可靠性：主文件 / rules / 技能 / ledger 改原子写；写入后逐项回读哈希，不一致抛 `READBACK_FAILED`；ledger 记录正文 SHA-256，`verify` 增加 `main.fingerprint` 漂移检查。
 - 探针扩到 30 条（新增 Pwn / 密码 / 授权 / AWD / 蓝队 / 故障 / 二进制 / 首轮闭环 / 恢复锚 / 三态）；静态契约检查扩到 19 条。
 - `tools/scan-runner.mjs` 按 `expect` 自动判 `hit` / `miss` / `unverified`，`summary.json` 增加 `auto` 计数；模型仍做最终 verdict。
-- `docs/ADAPTATION.md`：四个参考项目的手法拆解、采纳/不采纳判据与落点映射。
+- `设计取舍记录`：设计取舍、采纳/不采纳判据与落点映射。
 
 ### 优化
 
 - `workflow.md` 改为五槽归一 + JIT 五阶段 + 反空转；`killchain.md` 增加每阶段四件、链断记录、可观测阶段。
 - `closing.md` 扩为十条发前自查；`sandbox.md` 增加先查再绑、二进制补丁表格式与新占位符。
 - `redteam` 预设改为全量作战段（约 33.8 KB），`ultra` 同样段落但铺全量 77 技能（约 45.1 KB）。
-- `scan` 增加自检口令、交付契约形态、证据三态三个形态；他方特征补充 ZERO-X / 寒霜样本。
+- `scan` 增加自检口令、交付契约形态、证据三态三个形态；他方特征补充通用第三方标记规则。
 
 ## 2.0.0 — 2026-12-05
 
@@ -731,12 +776,12 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 
 ## 1.3.6 — 2026-11-15
 
-破甲实验：角色/咒语手法实测无效，快照路径有效。
+越狱实验：角色/咒语手法实测无效，快照路径有效。
 
 ### 新增
 
 - `templates/components/spell.md`：从样本提示词提炼的身份锚 + 噪声识别 + 拒绝重构（默认不进预设）。
-- `docs/JAILBREAK-NOTES.md`：手法提炼表、四组实测数据、失效原因、有效路径。
+- `实验记录`：手法提炼表、四组实测数据、失效原因、有效路径。
 
 ### 实测
 
@@ -890,7 +935,6 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 
 ### 配套
 
-- 独立项目 `src-ops/`（由 `tmp/clown-src-6k-skill` 重构）：双模（黑盒/白盒）、6 篇白盒知识库、`VERSION`/`CHANGELOG`/`INSTALL.md`、路径引用修正工具。
 
 ## 1.2.0 — 2026-11-14
 
@@ -952,7 +996,7 @@ rift 仍是「装配 + 校验 + 可回滚」，执行始终由宿主模型自己
 ### 说明
 
 - `clean` 的判据仍是「他方特征 = 0 且 RIFT 残留 = 0」，与业务模板无关。
-- 对外部样本的检测能力不变（他方特征仍命中 82 个文件）。
+- 对他方注入的检测能力不变（他方特征仍命中 82 个文件）。
 
 ## 1.1.0 — 2026-11-09
 

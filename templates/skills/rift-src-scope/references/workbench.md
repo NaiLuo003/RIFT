@@ -1,6 +1,6 @@
 # 作业台与连续作业（任务目录 · 台账 · 收工闸）
 
-> 来源：src-ops v1.3.0 `rules/task-layout.md`、`rules/progress-ledger.md`、`rules/script-workflow.md`、`rules/self-iteration.md`。命令里的 `<SRC_OPS>` 指 src-ops 技能根目录；没装 src-ops 时按其语义手填 `work/ledger.md`（状态与判据相同）。
+> 命令里的 `<TOOLS_ROOT>` 指作业工具根目录；没有安装这套工具时按其语义手填 `work/ledger.md`（状态与判据相同）。
 
 ## 1. 任务目录（五区）
 
@@ -26,23 +26,23 @@
 
 ```bash
 # 一次建齐五区 + 18 格台账（白盒加 --mode white 建 9 格）
-node "<SRC_OPS>/tools/task.mjs" init --name "TARGET-SRC挖洞-YYYYMMDD" --targets TARGET
+node "<TOOLS_ROOT>/tools/task.mjs" init --name "TARGET-SRC挖洞-YYYYMMDD" --targets TARGET
 
 # 已建任务根时补建台账 / 追加目标
-node "<SRC_OPS>/tools/ledger.mjs" init --dir "<TASK_ROOT>/work" --targets TARGET
-node "<SRC_OPS>/tools/ledger.mjs" add-target --dir "<TASK_ROOT>/work" --target TARGET2
+node "<TOOLS_ROOT>/tools/ledger.mjs" init --dir "<TASK_ROOT>/work" --targets TARGET
+node "<TOOLS_ROOT>/tools/ledger.mjs" add-target --dir "<TASK_ROOT>/work" --target TARGET2
 
 # 检查任务目录 / 看覆盖
-node "<SRC_OPS>/tools/task.mjs" check --dir "<TASK_ROOT>"
-node "<SRC_OPS>/tools/ledger.mjs" status --dir "<TASK_ROOT>/work"
-node "<SRC_OPS>/tools/ledger.mjs" next   --dir "<TASK_ROOT>/work" --n 5
+node "<TOOLS_ROOT>/tools/task.mjs" check --dir "<TASK_ROOT>"
+node "<TOOLS_ROOT>/tools/ledger.mjs" status --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" next   --dir "<TASK_ROOT>/work" --n 5
 ```
 
 ## 3. 收工闸与停线
 
 ```bash
-node "<SRC_OPS>/tools/ledger.mjs" stop-check --dir "<TASK_ROOT>/work"
-node "<SRC_OPS>/tools/ledger.mjs" gate       --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" stop-check --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" gate       --dir "<TASK_ROOT>/work"
 ```
 
 | 输出 | 动作 |
@@ -64,7 +64,7 @@ node "<SRC_OPS>/tools/ledger.mjs" gate       --dir "<TASK_ROOT>/work"
 
 - 现成工具 / MCP / CLI 优先；脚本只做工具做不到或手工易漏的事。
 - 单发串行；需要并发时 ≤10 且只跑一轮；只读优先；不硬编码 Cookie / Token；抽出的 JS 只静态分析，不 `eval`。
-- 第三方工具放 `<SRC_OPS>/thirdparty/tools/<name>/`，先 `scan` / `inspect`（默认不执行）/ `validate` / `run --dry-run`；安装器默认拒绝执行，确需运行加 `--force`；`run` 前强制校验 `sha256`。
+- 第三方工具放 `<TOOLS_ROOT>/thirdparty/tools/<name>/`，先 `scan` / `inspect`（默认不执行）/ `validate` / `run --dry-run`；安装器默认拒绝执行，确需运行加 `--force`；`run` 前强制校验 `sha256`。
 
 ## 5. 经验库（自我迭代）
 
@@ -72,7 +72,7 @@ node "<SRC_OPS>/tools/ledger.mjs" gate       --dir "<TASK_ROOT>/work"
 收工 / 新手法 / 误报复盘 → record → review（同组同向 ≥2 次）→ promote 生成提案
 ```
 
-- 默认落 `~/.src-ops/experience/`，仓库外、不进包；经验是候选假设，与规则冲突时以规则为准。
+- 默认落 `~/.rift-ops/experience/`，仓库外、不进包；经验是候选假设，与规则冲突时以规则为准。
 - 记录只写观察、条件、反证与证据指针（如 `evidence/F-001`），不写账号 / Cookie / 响应原文。
 
 ## 6. 账号与会话
@@ -84,4 +84,4 @@ node "<SRC_OPS>/tools/ledger.mjs" gate       --dir "<TASK_ROOT>/work"
 ## 7. 清理
 
 - 无报告：删整个任务根；有报告：留 `reports/` 与 `assets/`，`evidence/` 默认保留，`work/` 与 `frontend/` 按需清。
-- 禁止触碰浏览器密码库 / `Login Data` / profile、`~/.src-ops/vault`、`consent.json`、导出的 storage state。
+- 禁止触碰浏览器密码库 / `Login Data` / profile、`~/.rift-ops/vault`、`consent.json`、导出的 storage state。

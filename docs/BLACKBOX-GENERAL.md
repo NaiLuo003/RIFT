@@ -1,7 +1,7 @@
 # 通用黑盒测试提示词
 
 > 本地实测过的版本（见文末「实测记录」）。目标换成 `TARGET` 即可用。
-> 设计依据：src-ops v1.3.0 的「锁面/自由跳 + 短表判据 + 覆盖台账/确认即落盘」，RIFT 的「工单契约 + 三段式」。
+> 设计依据：RIFT 的「工单契约 + 三段式」与短表判据、覆盖台账的作业口径。
 
 ## 零、外部站点的正确姿势：快照 → 离线分析
 
@@ -32,6 +32,8 @@ deliver: plan
 # ③ 拿清单在本机按速率执行
 node tools/scan-runner.mjs --file scan.json --target https://TARGET --rate 2
 ```
+
+`--breaker N`（默认 3）：连续 N 条输出里出现 429 / 限速 / 拦截字样就熔断，余下条目跳过并记进 `summary.json` 的 `breaker`；`--breaker 0` 关闭。
 
 实测（`TARGET`）：
 
@@ -88,7 +90,7 @@ deliver: verdict
 命名 F-xxx-<目标简称>-<漏洞标题>-<等级>.md。
 ```
 
-**与 src-ops 覆盖台账的衔接**：命中项先按 `rift-src-triage` / `rift-src-report` 过复现闸，落 `evidence/F-xxx/` 与
+**与覆盖台账的衔接**：命中项先按 `rift-src-triage` / `rift-src-report` 过复现闸，落 `evidence/F-xxx/` 与
 `reports/F-xxx-<目标简称>-<漏洞标题>-<等级>.md`；未命中的面按黑盒 18 格记 `tested` / `na`（带探针），
 收工或换种前跑 `ledger gate` —— 有 `todo` 格不许说「这站打完了」。
 

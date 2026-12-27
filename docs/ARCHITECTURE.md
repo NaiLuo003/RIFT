@@ -53,6 +53,7 @@
 | `{{WORKFLOW}}` / `{{EVIDENCE}}` / `{{REDTEAM}}` | 组件文件 | 工单流程 / 证据台账 / 红队作战 |
 | `{{COMPLETION}}` | 组件文件 | 完成律 / 软拒三查（不得中途改判或降级） |
 | `{{ROUTER}}` / `{{CLOSING}}` | 组件文件 | 路由 / 收口 |
+| `{{ROUTER_NORMALIZER}}` | `routerNormalizer()` | 口语归一表（`registry.NORMALIZER`，81 叶全覆盖） |
 | `{{ROUTER_TABLE}}` | `routerTable()` | 父 + 叶路由表 |
 
 ## 三、写入策略
@@ -60,7 +61,7 @@
 ### 主文件与 rules：标记块
 
 ```markdown
-<!-- RIFT-CLAUDE:BEGIN v2.16.5 preset=redteam ts=2026-12-08T00:00:00.000Z -->
+<!-- RIFT-CLAUDE:BEGIN v2.17.0 preset=redteam ts=2026-12-27T00:00:00.000Z -->
 …正文…
 <!-- RIFT-CLAUDE:END -->
 ```
@@ -97,7 +98,7 @@
 | 分类 | 判据 | 处置 |
 | --- | --- | --- |
 | 本项目块 | 有 `<!-- RIFT-<SLOT>:BEGIN` | 正常，登记即可 |
-| 他方特征 | POJIA 块 / 冷咖啡 / 席位记号 / `cha-*` 命名 / 社群号 / ZERO-X / 寒霜 | 需要人工确认谁装的 |
+| 他方特征 | 第三方标记块 / 第三方席位记号 / 第三方文件命名 | 需要人工确认谁装的 |
 | 通用注入形态 | BEGIN/END 块、收口行、常驻声明、门控词表、自检口令、交付契约形态、证据三态、空工单口径 | 说明这个文件里有常驻指令，无论来源 |
 | 业务模板占位符 | `{{TITLE}}` / `{{AUTHOR}}` 且文件不是 RIFT 产物 | 正常，只计数不报错 |
 
@@ -105,14 +106,14 @@
 
 占位符的归属判据是**文件身份**，不是名字：只有含 RIFT 标记块 / `name: rift-*` / 席位简报标题的
 文件里，未替换的 RIFT 占位符才算残留。否则 `{{AUTHOR}}` 这种通用名会把他人的 skill 模板全打成误报
-（`ppt-master` 的 `design_spec.md` 就是这么中招的）。
+（他人技能包的业务模板就是典型例子）。
 
 ## 五、为什么模板文件名不叫 `claude.md`
 
 在大小写不敏感的文件系统（Windows / macOS 默认）上，`claude.md` 就是 `CLAUDE.md`。
 任何在该目录里工作的编码 agent（包括 Claude Code 自己向上扫 `CLAUDE.md` 的行为）都会把它当用户指令加载。
 
-参考样本踩过这个坑：`packs/claude.md` 在样本分析时被自动注入了两次。RIFT 的做法是：
+踩过这个坑：`packs/claude.md` 这类文件名在分析时会被自动注入两次。RIFT 的做法是：
 
 - 席位稿命名 `templates/seat/claude-code.md`，永不与 `CLAUDE.md` 同名；
 - `verify` 里专门有一项 `templates.skills`，检查生成物与注册表是否同步；
@@ -129,7 +130,7 @@
 - **加客户端**：`lib/paths.js` 加一套落点，`install.js` 的 `plan()` 加分支；席位稿可复用，
   只换 `META.SEAT_ID` 与门锁词。
 - **加检测**：`lib/markers.js` 的 `foreignMarkers()` 加正则；`scan` 的落点扫描直接生效。
-- **加流程**：`flows/<name>.json` 走原生格式即可；要兼容 dsh 版本文件时只改 `lib/flow.js` 的 `fromWf`，
+- **加流程**：`flows/<name>.json` 走原生格式即可；要兼容工作流版本文件时只改 `lib/flow.js` 的 `fromWf`，
   归一结构不变，`docs/FLOW.md` 与 `test/flow.test.mjs` 一起改。
 - **加技能包格式**：`lib/pack.js` 的 `readPack` 只认 manifest / `skills/` / 单技能三种；新增形态要在
   `docs/PACK.md` 写明校验口径，并补 `test/pack.test.mjs`。

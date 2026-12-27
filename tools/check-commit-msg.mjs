@@ -61,7 +61,7 @@ const warnings = [];
 const examples = [
   'feat(cli): 新增 --skills 覆盖技能档位',
   'fix(scan): 按文件身份判定占位符归属',
-  'docs(readme): 删除与参考样本的对比章节',
+  'docs(readme): 删除与历史样本的对比章节',
 ];
 
 const re = /^([a-z]+)(\(([^)]*)\))?(!)?: (.+)$/;

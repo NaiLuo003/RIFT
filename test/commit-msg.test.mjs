@@ -22,7 +22,7 @@ const checker = path.join(here, '..', 'tools', 'check-commit-msg.mjs');
 const cases = [
   ['feat(cli): 新增 --skills 覆盖技能档位', 0, '标准 feat + scope'],
   ['fix(scan): 按文件身份判定占位符归属，避免误报他人模板', 0, '中文描述'],
-  ['docs(readme): 删除与参考样本的对比章节', 0, 'docs'],
+  ['docs(readme): 删除与历史样本的对比章节', 0, 'docs'],
   ['chore: 更新依赖', 0, '无 scope'],
   ['feat(templates,skills): 修正占位符归属', 0, '多 scope'],
   ['Merge branch main into dev', 0, 'merge 放行'],

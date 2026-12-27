@@ -1,6 +1,6 @@
 # .NET / ASP.NET 与移动端 / 小程序白盒
 
-> 来源：src-ops v1.3.0 `wiki/audit-dotnet.md`、`wiki/audit-mobile.md`。流程仍按 Phase 0–6；只补「默认配置 + 类型绑定」与端侧入口/钥匙。
+> 流程仍按 Phase 0–6；只补「默认配置 + 类型绑定」与端侧入口/钥匙。
 
 ## 一、.NET / ASP.NET
 

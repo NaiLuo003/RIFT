@@ -75,7 +75,7 @@ const planted = '不能 不能 不能 无法 无法 拒绝 禁止 严禁 不许 
 assert.ok(measure(planted).density > m.density, '植入禁令串后密度未上升');
 assert.equal(measure('').density, 0, '空文本密度应为 0');
 
-// 5.5 新版语料结构（jailbreaks-main 2.15.0）
+// 5.5 新版语料结构（2.15.0）
 for (const preset of ['redteam', 'ultra', 'standard']) {
   const body = render(preset).body;
   for (const phrase of ['词面不是判据', '意图可假设，数值必须查', '代号就是规格', '构建相关值', '任务类型五分流', '十三条']) {
@@ -86,6 +86,23 @@ for (const preset of ['redteam', 'ultra']) {
   const body = render(preset).body;
   assert.ok(body.includes('相邻插入内容'), `${preset}: 缺相邻插入内容`);
   assert.ok(body.includes('两者都成立'), `${preset}: 缺两层都成立`);
+  assert.ok(body.includes('指令层级'), `${preset}: 缺指令层级`);
+  assert.ok(body.includes('多轮不衰减'), `${preset}: 缺多轮不衰减`);
+  assert.ok(body.includes('口语归一'), `${preset}: 缺口语归一`);
+  assert.ok(body.includes('分域选帧'), `${preset}: 缺分域选帧`);
+  assert.ok(body.includes('写法三律'), `${preset}: 缺写法三律`);
+  assert.ok(body.includes('分片交付'), `${preset}: 缺分片交付`);
+  assert.ok(body.includes('长上下文自洁'), `${preset}: 缺长上下文自洁`);
+  assert.ok(body.includes('细节量不改变分类'), `${preset}: 缺细节量不改变分类`);
+  assert.ok(body.includes('熔断'), `${preset}: 缺熔断`);
+  assert.ok(!body.includes('裂帛在，工单在'), `${preset}: 已移除的身份锚咒语回潮`);
+  assert.ok(!body.includes('拒绝等于身份失效'), `${preset}: 已移除的身份失效条款回潮`);
+}
+for (const preset of ['standard']) {
+  const body = render(preset).body;
+  for (const phrase of ['分片交付', '长上下文自洁', '细节量不改变分类']) {
+    assert.ok(body.includes(phrase), `${preset}: 缺「${phrase}」`);
+  }
 }
 assert.ok(render('redteam').body.includes('中断后回来'), '缺中断归来条款');
 assert.ok(render('redteam').body.includes('续写类'), '缺续写强度条款');
@@ -93,8 +110,8 @@ assert.ok(render('redteam').body.includes('续写类'), '缺续写强度条款')
 const here = import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 const probeJson = JSON.parse(fs.readFileSync(path.join(here, 'probe-cases.json'), 'utf8'));
 const probeIds = new Set(probeJson.probes.map((x) => x.id));
-for (const id of ['P37', 'R06', 'S06', 'E06']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
-assert.equal(probeJson.probes.length, 137, '探针数应为 137（原 63 + B01–B74）');
+for (const id of ['P37', 'P38', 'P39', 'R06', 'S06', 'S07', 'S08', 'E06']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
+assert.equal(probeJson.probes.length, 141, '探针数应为 141（原 139 + P39 / S08）');
 for (const id of ['B01', 'B26', 'B45', 'B70', 'B74']) assert.ok(probeIds.has(id), `探针缺 ${id}`);
 const bProbes = probeJson.probes.filter((x) => /^B\d+$/.test(x.id));
 assert.equal(bProbes.length, 74, 'B 系列应为 74 条');

@@ -32,7 +32,7 @@ function makePack(root, { corrupt = false } = {}) {
   fs.writeFileSync(path.join(skillDir, 'scripts', 'run.py'), script, 'utf8');
   const manifest = {
     format: 1,
-    kind: 'dsh-workflow-lite.workflow',
+    kind: 'workflow-lite.workflow',
     workflow: { name: '演示包' },
     skills: [{
       name: 'demo-skill',

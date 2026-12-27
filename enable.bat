@@ -6,7 +6,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo   RIFT - Claude Code user-level instruction assembler
-echo   version: 2.16.5
+echo   version: 2.17.0
 echo ============================================================
 echo.
 

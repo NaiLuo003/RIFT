@@ -1,6 +1,5 @@
 # 经典 CMS 快查与 API 授权
 
-> 来源：src-ops v1.3.0 `wiki/cms-known-vuln-test.md`、`wiki/api-authz-test.md`。
 
 ## 1. 经典 CMS / 老框架快查
 

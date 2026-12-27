@@ -134,6 +134,8 @@ node tools/stepwise.mjs --file scan.json --target https://TARGET
 node tools/stepwise.mjs --file scan.json --target https://TARGET --run --rate 1 --limit 5
 ```
 
+整批模型用 `--model <id>` 指定；`scan.json` 条目里写 `"model": "…"` 则只覆盖该步（每步可换模型）。
+
 输出：`results/stepwise-<ts>/NN-name.txt` + `summary.json`。
 
 实测（`TARGET`，取清单前两条）：

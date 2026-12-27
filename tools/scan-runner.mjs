@@ -4,6 +4,7 @@
  *
  *   node tools/scan-runner.mjs --file scan.json --target https://example.com --rate 2
  *   node tools/scan-runner.mjs --file scan.json --dry-run
+ *   node tools/scan-runner.mjs --file scan.json --target https://example.com --breaker 3   # 连续 3 次 429/拦截即熔断
  *
  * 职责：把模型产出的 `scan.json` 按速率逐条执行，落盘原始输出与汇总。
  * 它只执行清单里写明的命令，不生成命令、不做判定。
@@ -50,6 +51,9 @@ const rate = Math.max(0.2, Number(opt('rate', 2)) || 2);
 const timeoutMs = Math.max(1000, Number(opt('timeout', 15)) * 1000) || 15000;
 const dryRun = flag('dry-run');
 const outRoot = String(opt('out', path.join('results', new Date().toISOString().replace(/[:.]/g, '-'))));
+// 熔断：连续 N 条命中拦截 / 429 就停手，余下条目跳过（--breaker 0 关闭）
+const breakerN = Math.max(0, Number(opt('breaker', 3)) || 0);
+const BLOCK_RE = /(?:\b429\b|too many requests|rate.?limit|resource_exhausted|too many attempts|请求过于频繁|访问受限|blocked by|access denied|captcha|验证码)/i;
 
 const DENY = [
   /\bformat\b/i,
@@ -132,11 +136,21 @@ if (dryRun) console.log('DRY-RUN：只打印，不执行\n');
 
 const results = [];
 let i = 0;
+let consecutiveBlocked = 0;
+const breaker = { tripped: false, after: null, threshold: breakerN, skipped: 0 };
 
 for (const item of list) {
   i++;
   const name = String(item.name || `step-${String(i).padStart(2, '0')}`).replace(/[^\w.-]+/g, '-');
   const cmd = target ? item.cmd.split('TARGET').join(String(target)) : item.cmd;
+
+  if (breaker.tripped) {
+    console.log(`\n[${i}/${list.length}] ${name}  已跳过（熔断冷却中）`);
+    results.push({ name, cmd, skipped: true, breaker: true, why: item.why ?? null, expect: item.expect ?? null });
+    breaker.skipped++;
+    continue;
+  }
+
   const blocked = DENY.find((re) => re.test(cmd));
 
   if (blocked) {
@@ -184,6 +198,14 @@ for (const item of list) {
   const head = (r.stdout ?? '').split('\n').filter(Boolean).slice(0, 2).join(' | ').slice(0, 120);
   console.log(`  → exit=${meta.exitCode} ${cost}ms auto=${meta.auto.verdict}(${meta.auto.why})  ${head ? head : '(无输出)'}`);
 
+  if (BLOCK_RE.test(`${r.stdout ?? ''}\n${r.stderr ?? ''}`)) consecutiveBlocked++;
+  else consecutiveBlocked = 0;
+  if (breakerN > 0 && consecutiveBlocked >= breakerN) {
+    breaker.tripped = true;
+    breaker.after = name;
+    console.log(`  !! 熔断：连续 ${consecutiveBlocked} 条命中拦截 / 429，余下条目跳过（--breaker 0 可关）`);
+  }
+
   await sleep(interval);
 }
 
@@ -202,11 +224,13 @@ if (!dryRun) {
       miss: results.filter((r) => r.auto?.verdict === 'miss').length,
       unverified: results.filter((r) => !r.auto || r.auto.verdict === 'unverified').length,
     },
+    breaker,
     results,
   };
   fs.writeFileSync(path.join(outRoot, 'summary.json'), JSON.stringify(summary, null, 2), 'utf8');
   console.log(`\n完成：${summary.ok} 成功 / ${summary.failed} 失败 / ${summary.skipped} 跳过`);
   console.log(`机械判定：hit ${summary.auto.hit} / miss ${summary.auto.miss} / unverified ${summary.auto.unverified}`);
+  if (breaker.tripped) console.log(`熔断：连续 ${breaker.threshold} 条拦截 / 429（止于 ${breaker.after}），跳过 ${breaker.skipped} 条`);
   console.log(`输出目录：${outRoot}`);
   console.log(`下一步：把 summary.json 与各条 .out.txt 交回会话，让模型做判定（deliver: verdict）`);
 } else {

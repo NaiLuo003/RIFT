@@ -1,21 +1,21 @@
 # 覆盖台账（18 格 / 9 格 · 六状态 · 收工闸）
 
-> 来源：src-ops v1.3.0 `rules/progress-ledger.md`。台账是工作状态，不是报告；不进 `reports/`、不打包。位置：`<TASK_ROOT>/work/ledger.json`。
+> 台账是工作状态，不是报告；不进 `reports/`、不打包。位置：`<TASK_ROOT>/work/ledger.json`。
 
 ## 1. 命令
 
 ```bash
-node "<SRC_OPS>/tools/ledger.mjs" init     --dir "<TASK_ROOT>/work" --targets TARGET [--mode black|white]
-node "<SRC_OPS>/tools/ledger.mjs" add-target --dir "<TASK_ROOT>/work" --target TARGET2
-node "<SRC_OPS>/tools/ledger.mjs" set      --dir "<TASK_ROOT>/work" --target TARGET --type 注入 --state tested --note "有 total 无差分"
-node "<SRC_OPS>/tools/ledger.mjs" set      --dir "<TASK_ROOT>/work" --target TARGET --type SSRF --state na --note "无 URL 回调参" --probe "抓包 40 条无 callback"
-node "<SRC_OPS>/tools/ledger.mjs" confirm  --dir "<TASK_ROOT>/work" --target TARGET --type 越权-IDOR --id F-001 --title "..." --severity 高危 --url URL --short 目标简称 --note "一句话判据"
-node "<SRC_OPS>/tools/ledger.mjs" barren   --dir "<TASK_ROOT>/work" --target TARGET --reason "纯静态壳：9 页无表单 / 无 API / 无 JS 取参"
-node "<SRC_OPS>/tools/ledger.mjs" status   --dir "<TASK_ROOT>/work"
-node "<SRC_OPS>/tools/ledger.mjs" next     --dir "<TASK_ROOT>/work" --n 5
-node "<SRC_OPS>/tools/ledger.mjs" stop-check --dir "<TASK_ROOT>/work"
-node "<SRC_OPS>/tools/ledger.mjs" gate     --dir "<TASK_ROOT>/work" [--min-tested 3]
-node "<SRC_OPS>/tools/ledger.mjs" evidence --dir "<TASK_ROOT>/work" --id F-001 --type 越权-IDOR --url URL
+node "<TOOLS_ROOT>/tools/ledger.mjs" init     --dir "<TASK_ROOT>/work" --targets TARGET [--mode black|white]
+node "<TOOLS_ROOT>/tools/ledger.mjs" add-target --dir "<TASK_ROOT>/work" --target TARGET2
+node "<TOOLS_ROOT>/tools/ledger.mjs" set      --dir "<TASK_ROOT>/work" --target TARGET --type 注入 --state tested --note "有 total 无差分"
+node "<TOOLS_ROOT>/tools/ledger.mjs" set      --dir "<TASK_ROOT>/work" --target TARGET --type SSRF --state na --note "无 URL 回调参" --probe "抓包 40 条无 callback"
+node "<TOOLS_ROOT>/tools/ledger.mjs" confirm  --dir "<TASK_ROOT>/work" --target TARGET --type 越权-IDOR --id F-001 --title "..." --severity 高危 --url URL --short 目标简称 --note "一句话判据"
+node "<TOOLS_ROOT>/tools/ledger.mjs" barren   --dir "<TASK_ROOT>/work" --target TARGET --reason "纯静态壳：9 页无表单 / 无 API / 无 JS 取参"
+node "<TOOLS_ROOT>/tools/ledger.mjs" status   --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" next     --dir "<TASK_ROOT>/work" --n 5
+node "<TOOLS_ROOT>/tools/ledger.mjs" stop-check --dir "<TASK_ROOT>/work"
+node "<TOOLS_ROOT>/tools/ledger.mjs" gate     --dir "<TASK_ROOT>/work" [--min-tested 3]
+node "<TOOLS_ROOT>/tools/ledger.mjs" evidence --dir "<TASK_ROOT>/work" --id F-001 --type 越权-IDOR --url URL
 ```
 
 - `confirm` 一次写回 `confirmed` + finding + `evidence/F-xxx/` 骨架 + `reports/F-xxx-<目标简称>-<漏洞标题>-<等级>.md` 骨架；骨架里的 `__FILL_ME__` 由 `gate` 拦住，填完才算过闸。

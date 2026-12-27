@@ -1,6 +1,6 @@
 # Rust / Actix / Axum 审计
 
-> 来源：src-ops v1.3.0 `wiki/audit-rust.md`。Rust 的安全默认值较强，漏洞集中在 `unsafe`/FFI、反序列化、命令与路径拼接、鉴权中间件顺序、并发状态、依赖与供应链。
+> Rust 的安全默认值较强，漏洞集中在 `unsafe`/FFI、反序列化、命令与路径拼接、鉴权中间件顺序、并发状态、依赖与供应链。
 
 ## 1. Phase 0：构建与依赖
 

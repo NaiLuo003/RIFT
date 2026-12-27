@@ -28,7 +28,7 @@
 ### 升 minor
 
 - 新增技能叶子、组件、预设、探针组、verify 检查项、CLI 子命令或参数。
-- 新增文档能力（如 `docs/SKILL-COVERAGE.md`、`docs/PROMPT-ROBUSTNESS.md`）且伴随行为变化。
+- 新增文档能力（如 `docs/FLOW.md`、`docs/PACK.md`）且伴随行为变化。
 - 席位新增段落，但不改变门锁/自检/状态词的语义。
 - 默认值**新增**（不是改变）：例如给某个已有字段加默认，不影响旧行为。
 

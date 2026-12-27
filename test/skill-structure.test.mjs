@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PARENTS, LEAVES, CORE_SKILLS, skillPool } from '../lib/registry.js';
+import { PARENTS, LEAVES, NORMALIZER, CORE_SKILLS, skillPool } from '../lib/registry.js';
 import { templatesDir } from '../lib/paths.js';
 
 const root = path.join(templatesDir(), 'skills');
@@ -88,6 +88,15 @@ for (const s of [...PARENTS, ...LEAVES]) {
     check(new RegExp(`\\*\\*${k}\\*\\*`).test(text), `${s.id}: 四步缺「${k}」`);
   }
   check(!/^## 三拍$/m.test(text), `${s.id}: 仍在用「三拍」`);
+}
+
+// 8. 口语归一表：id 必须是叶子，且覆盖全部叶子
+const leafIds = new Set(LEAVES.map((l) => l.id));
+for (const [say, id] of NORMALIZER) {
+  check(leafIds.has(id), `normalizer: 「${say}」→ ${id} 不是叶子`);
+}
+for (const l of LEAVES) {
+  check(NORMALIZER.some(([, id]) => id === l.id), `normalizer: 叶子 ${l.id} 没有口语入口`);
 }
 
 if (problems.length) {

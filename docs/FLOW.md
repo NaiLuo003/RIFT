@@ -4,8 +4,8 @@
 执行由当前宿主的模型按计划自己推进，rift 只负责把「先做什么、哪条边走哪个判定、循环从哪出去」切成
 一份份可以单独读的任务书。
 
-这一层借鉴了 `dsh-jailbreak-workflow` 的「画布 → 派发计划」思路（纯函数编译器、内容寻址、批次/分支/循环），
-但没有搬它的画布、MCP、Studio 与执行引擎；rift 的定位仍是「装配 + 校验 + 可回滚」。
+这一层把「画布 → 派发计划」做成纯函数编译器：内容寻址、批次 / 分支 / 循环；不含画布、执行引擎与宿主集成。
+rift 的定位仍是「装配 + 校验 + 可回滚」。
 
 ## 一、两种输入
 
@@ -26,7 +26,7 @@
 }
 ```
 
-### 2. wf 兼容格式（dsh-workflow-lite 的版本文件）
+### 2. wf 兼容格式（工作流版本文件）
 
 ```json
 { "document": { "nodes": [ … ], "edges": [ … ], "settings": { … } } }
@@ -38,7 +38,7 @@
 - `edge.data.when` → 条件；`edge.data.handoff.note` → 交接说明
 - `settings.outputRoot` 里的 `{instance}` 原样保留，由执行者替换
 
-实测：仓库外的「破甲制作 v4」（28 节点 / 77 边）可直接编译成 10 步、11 条步骤线、2 个循环。
+实测：一份 28 节点 / 77 边的工作流图可直接编译成 10 步、11 条步骤线、2 个循环。
 
 ## 二、语义
 
@@ -99,5 +99,5 @@ node bin/rift.js pack import .tmp/pack --home .tmp/claude
 
 - **不执行**：没有 runner、没有心跳、没有并发控制。要跑命令用 `tools/scan-runner.mjs`。
 - **不画图**：没有画布，图就是 JSON；编辑用编辑器即可。
-- **越狱研究内容走技能包**：`jailbreak-research` 这类外部内容用 `rift pack import` 装成 `<home>/skills` 下的技能，registry 只登记 RIFT 自带技能。
+- **外部技能内容走技能包**：外部提供的技能内容用 `rift pack import` 装成 `<home>/skills` 下的技能，registry 只登记 RIFT 自带技能。
 - 条件边是「软」的：判定词之外的自然语言条件依赖执行者判读，rift 不替它做结论。

@@ -130,7 +130,7 @@ Refs: #42
 ```
 feat(cli): 新增 --skills 覆盖技能档位
 fix(scan): 按文件身份判定占位符归属，避免误报他人模板
-docs(readme): 删除与参考样本的对比章节
+docs(readme): 删除与历史样本的对比章节
 refactor(lib): 抽出 resolveIncludes 统一技能档位规则
 test(probe): 新增 3 条压缩后续命探针
 chore(git): 添加 .gitattributes，统一行尾
